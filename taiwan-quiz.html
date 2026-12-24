@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>台灣抽抽樂</title>
-<meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台 22 個縣市隨機抽一個，搭高鐵、台鐵或飛機過去後轉輪盤決定類型，回答當地的地理、歷史、美食、文化或景點選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
+<meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台各縣市隨機抽一個，搭高鐵、台鐵或飛機過去後轉輪盤決定類型，回答當地的地理、歷史、美食、文化或景點選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -46,7 +46,7 @@ h3{margin:0;font-size:17px}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
 h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;text-wrap:pretty}
 .chip{display:inline-block;color:#fff;font-weight:700;font-size:14px;border-radius:7px;padding:2px 10px;margin-bottom:6px}
-.spin{justify-items:center;text-align:center}.spin svg{width:min(100%,330px);display:block;cursor:pointer}.spin svg text{font-weight:900;font-size:18px;fill:#fff}.spin .go{width:100%;max-width:330px}.go:disabled{opacity:.6;cursor:default}
+.spin{justify-items:center;text-align:center}.spin svg{width:min(100%,330px);display:block}.spin svg text{font-weight:900;font-size:18px;fill:#fff}
 .opts{display:grid;gap:10px}
 .opts button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:2px solid var(--line);border-radius:12px;min-height:52px;padding:9px 14px;font-weight:500;font-size:17px}
 .opts button b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px}
@@ -109,7 +109,7 @@ q:[['台北 101 的建築高度是多少？','508 公尺','381 公尺','448 公�
 ['地名「貓空」其實是在形容什麼？','溪床上的壺穴','很多野貓','山上空無一人','貓形的山頭','閩南語形容表面坑坑洞洞，指溪水長年沖磨出來的凹洞，和貓無關。',3,'G'],
 ['以小籠包聞名的鼎泰豐，最早是賣什麼的？','食用油','布料','茶葉','雨傘','1958 年以油行起家，後來沙拉油罐裝普及，生意下滑才改賣小籠包。',3,'F'],
 ['大稻埕霞海城隍廟的月下老人，神像有什麼特別？','是站著的','沒有鬍子','手拿算盤','騎著白馬','一般月老多為坐姿，據說站著的月老牽線比較勤快。',3,'C']]},
-{n:'新竹市',c:'新竹市',x:324,y:130,t:1,ic:[284,84],k:['#a8482c','#f0b45c','#fff0cf'],s:'東門城',
+{n:'新竹',c:'新竹縣',x:324,y:130,t:1,ic:[284,84],k:['#a8482c','#f0b45c','#fff0cf'],s:'東門城',
 art:'<path fill="var(--c)" d="M6 38h52v20H6z"/><path fill="var(--a)" d="M25 58V48a7 7 0 0 1 14 0v10zM4 24q8-1 12-9h32q4 8 12 9l-3 5H7zM18 15q5-1 7-7h14q2 6 7 7z"/><path fill="var(--b)" d="M12 29h40v9H12z"/><path fill="var(--a)" d="M18 29h3v9h-3zM30 29h3v9h-3zM43 29h3v9h-3z"/>',
 q:[['新竹因為天氣特色，有什麼別稱？','風城','雨都','霧都','日光城','東北季風經過新竹一帶的地形時風勢特別強。「雨都」則是基隆的別稱。',1,'G'],
 ['新竹米粉傳統上靠哪一種風自然乾燥？','九降風','落山風','焚風','海陸風','九降風是農曆九月起的乾燥東北季風。落山風則吹在恆春半島。',2,'F'],
@@ -126,7 +126,26 @@ q:[['新竹因為天氣特色，有什麼別稱？','風城','雨都','霧都','
 ['從上海世博移到新竹重建的「台灣館」，外形像什麼？','天燈','竹籠','風車','帆船','台灣館是 2010 年上海世博會的展館，後來在新竹重新組裝。',2,'L'],
 ['流經新竹的頭前溪，由上坪溪和哪一條溪匯流而成？','油羅溪','鳳山溪','後龍溪','大漢溪','兩條溪在竹東附近會合後，才稱為頭前溪。',3,'G'],
 ['傳統的「竹塹餅」，內餡有什麼特別的材料？','豬肉和油蔥','起司','仙草凍','魚鬆','鹹甜交織的內餡還加了冬瓜糖，早期是喜慶用的大餅。',3,'F'],
-['新竹仕紳鄭用錫有什麼稱號？','開台進士','開台狀元','鹿港才子','台灣詩聖','鄭用錫在 1823 年考中進士，是第一位以台灣籍考取的進士，故居「進士第」還在新竹北門街。',3,'C']]},
+['新竹仕紳鄭用錫有什麼稱號？','開台進士','開台狀元','鹿港才子','台灣詩聖','鄭用錫在 1823 年考中進士，是第一位以台灣籍考取的進士，故居「進士第」還在新竹北門街。',3,'C'],
+['新竹北埔、峨眉的「東方美人茶」，要靠哪種昆蟲叮咬才有蜜香？','小綠葉蟬','蜜蜂','瓢蟲','紋白蝶','茶芽被小綠葉蟬吸食後會產生特殊香氣，所以茶園不能大量噴農藥。',2,'F'],
+['新竹縣哪個鄉鎮以曬柿餅聞名？','新埔鎮','湖口鄉','寶山鄉','五峰鄉','每年秋天九降風吹起時，柿農會把去皮的柿子一盤盤排開日曬風乾。',2,'F'],
+['新竹關西最有名的農產品是？','仙草','洛神花','紅棗','草莓','關西是台灣重要的仙草產地，常做成仙草茶、仙草雞和燒仙草。',2,'F'],
+['內灣老街隨處可見的漫畫人物是誰？','大嬸婆','諸葛四郎','老夫子','哆啦A夢','大嬸婆是漫畫家劉興欽的作品，他就是新竹橫山人。',3,'C'],
+['尖石鄉的司馬庫斯，是哪一族的部落？','泰雅族','賽夏族','鄒族','排灣族','司馬庫斯以巨木群聞名，居民採用共同經營的模式發展觀光。',1,'C'],
+['竹東每年在「天穿日」舉辦山歌比賽，這是哪個族群的重要節日？','客家','閩南','泰雅族','阿美族','天穿日是農曆正月二十，紀念女媧補天，也訂為全國客家日。',1,'C'],
+['新埔義民廟祭祀的義民，多是在哪個事件中犧牲的？','林爽文事件','霧社事件','牡丹社事件','郭懷一事件','1786 年林爽文起兵抗清，許多客家鄉勇為保衛家鄉而戰死。',1,'H'],
+['北埔「金廣福」是開墾組織，名稱中的「廣」和「福」指什麼？','廣東和福建','廣大和福氣','兩位創辦人的名字','兩座廟的名稱','金廣福由粵籍和閩籍共同出資，並有官方支持，因此成員來自兩地。',3,'H'],
+['哪一位歷史人物曾被長期軟禁在五峰鄉清泉？','張學良','孫立人','雷震','殷海光','西安事變後他遭到軟禁，來台後在清泉住了十多年，當地現在有紀念館。',3,'H'],
+['泰雅族和賽夏族共同視為聖山的是哪一座？','大霸尖山','玉山','都蘭山','觀音山','大霸尖山外形像倒放的酒桶，標高 3,492 公尺，位在新竹和苗栗交界。',1,'G'],
+['北埔的客家「擂茶」是怎麼做的？','把茶葉、芝麻、花生磨碎沖泡','用冷水浸泡茶葉','把茶葉炒熱直接吃','用茶葉燉雞湯','用擂棍在陶缽裡研磨，再加熱水和米香。',1,'F'],
+['高鐵新竹站位在新竹縣的哪裡？','竹北市','竹東鎮','湖口鄉','新豐鄉','車站周邊的特區發展快速，也可以轉乘台鐵六家線到新竹市。',1,'L'],
+['橫跨五峰和尖石的霞喀羅古道，秋冬以什麼景色聞名？','楓葉','櫻花','雪景','向日葵','「霞喀羅」在泰雅語指烏心石樹，古道上還有日治時期的駐在所遺址。',2,'G'],
+['1964 年，裝甲兵副司令趙志華在新竹發動了什麼事件？','湖口兵變','高雄事件','中壢事件','雷震案','他在湖口基地對官兵演說，號召部隊北上，隨即當場被制伏。',2,'H'],
+['每年四、五月的客家桐花祭，主角是哪一種花？','油桐花','櫻花','梅花','杜鵑花','油桐早年是客家山區的經濟作物，白花飄落時被稱為「五月雪」。',2,'C'],
+['六福村主題遊樂園位在新竹縣的哪裡？','關西鎮','北埔鄉','芎林鄉','竹東鎮','園區 1979 年以野生動物園起家，後來才加入遊樂設施。',2,'L'],
+['尖石和宜蘭、桃園交界的鴛鴦湖，是什麼樣的地方？','高山湖泊自然保留區','人工水庫','火山溫泉區','外來魚養殖場','湖區終年雲霧繚繞，保存了珍貴的檜木林和濕地植物，進入須申請。',3,'G'],
+['東方美人茶在新竹客家庄的舊稱是什麼？','膨風茶','老鼠茶','黑金茶','神仙茶','「膨風」是吹牛的意思。相傳茶農說蟲咬過的茶賣了高價，鄉親都不相信。',3,'F'],
+['內灣戲院現在變成了什麼？','可以看老電影的餐廳','郵局','幼兒園','茶葉倉庫','木造戲院建於 1950 年代，當年是礦工和伐木工人的娛樂中心。',3,'L']]},
 {n:'台中',c:'台中市',x:271,y:263,t:1,ic:[212,206],k:['#e07b1f','#f7c65b','#ffffff'],s:'高美濕地',
 art:'<circle cx="17" cy="34" r="11" fill="var(--a)"/><path fill="var(--b)" d="M2 45h60v13H2z"/><path fill="var(--a)" d="M8 50h18v2H8zM36 53h20v2H36z"/><path fill="var(--c)" d="M39 22h4l2 26h-8zM41 20 39 1l5 1zM43 22l17 9-3 4zM39 22 22 31l2 4z"/><circle cx="41" cy="22" r="3.5" fill="var(--b)"/>',
 q:[['台中名產「太陽餅」的傳統內餡是什麼？','麥芽糖','紅豆泥','鳳梨醬','花生粉','酥皮裡包的是麥芽糖餡，口感酥鬆微甜。',2,'F'],
@@ -145,7 +164,7 @@ q:[['台中名產「太陽餅」的傳統內餡是什麼？','麥芽糖','紅豆
 ['台中夏天特有的「麻薏湯」，是用什麼煮成的？','黃麻的嫩葉','芝麻的種子','薏仁','地瓜的藤','黃麻原本是拿來做麻布袋的作物，嫩葉搓洗去苦後煮湯，非常退火。',3,'F'],
 ['作家楊逵出獄後，在台中「東海花園」靠什麼維生？','種花','教書','養雞','賣畫','楊逵曾因〈和平宣言〉入獄十多年，自稱「用鋤頭在大地上寫詩」。',3,'C'],
 ['台中公園的湖心亭，當初是為了什麼活動而建？','縱貫鐵路全線通車典禮','台中建城百年','日本天皇登基','台灣博覽會','1908 年的通車典禮選在台中舉行，湖心亭是日本皇族的休憩處。',3,'L']]},
-{n:'嘉義縣',c:'嘉義縣',x:305,y:401,t:1,ic:[314,364],k:['#3d6fa8','#ffb03b','#ffffff'],s:'阿里山',
+{n:'嘉義',c:'嘉義縣',x:227,y:394,t:1,ic:[314,364],k:['#3d6fa8','#ffb03b','#ffffff'],s:'阿里山',
 art:'<circle cx="32" cy="24" r="14" fill="var(--b)"/><path fill="var(--a)" d="M2 58q12-6 18-24 4-7 9 1 4 7 7 3 5-12 10-3 5 17 16 23z"/><path fill="var(--c)" d="M19 36q5-13 10 0-3 3-5 0-3 4-5 0zM2 52q8-6 15-1 8-6 15 0 8-6 15 0 7-5 15 1v6H2z"/>',
 q:[['玉山主峰的高度約是多少？','3,952 公尺','3,776 公尺','3,492 公尺','4,205 公尺','玉山是台灣最高峰，比日本富士山的 3,776 公尺還高。',1,'G'],
 ['阿里山林鐵經過獨立山時，用什麼方式爬升？','螺旋狀繞山而上','用齒軌咬合','靠纜索牽引','搭乘車廂電梯','列車繞著獨立山盤旋爬升，乘客會好幾次看到同一個樟腦寮車站。',1,'L'],
@@ -162,7 +181,23 @@ q:[['玉山主峰的高度約是多少？','3,952 公尺','3,776 公尺','3,492 
 ['「阿里山五奇」是日出、雲海、晚霞、森林，還有什麼？','鐵路','瀑布','溫泉','石柱','五奇中只有鐵路是人造的，可見它在旅客心中的地位。',2,'G'],
 ['嘉義東石、布袋沿海最具代表性的海產是什麼？','牡蠣（蚵仔）','龍蝦','鮭魚','鮑魚','外海滿是蚵架，漁村裡也常見民眾坐著剖蚵。',2,'F'],
 ['「新港飴」早年因為外形，有什麼有趣的別名？','老鼠糖','烏龜糖','月亮糖','枕頭糖','麥芽糖加花生，兩端尖尖的樣子像小老鼠。',3,'F'],
-['鄒族部落中，男子集會所「庫巴（Kuba）」有什麼傳統規定？','女性不能進入','必須蓋在水上','每天更換屋頂','只能在夜間使用','庫巴是訓練男子和舉行戰祭的地方，屋頂種有神花木檞蘭。',3,'C']]},
+['鄒族部落中，男子集會所「庫巴（Kuba）」有什麼傳統規定？','女性不能進入','必須蓋在水上','每天更換屋頂','只能在夜間使用','庫巴是訓練男子和舉行戰祭的地方，屋頂種有神花木檞蘭。',3,'C'],
+['電影《KANO》描述哪所學校的棒球隊打進甲子園決賽？','嘉義農林','台北工業','台南一中','花蓮農業','嘉義農林在 1931 年首次打進甲子園，就拿下亞軍。',2,'H'],
+['嘉義最有名的肉飯，用的是哪種肉？','火雞肉','鴨肉','鵝肉','羊肉','火雞肉纖維明顯但不油膩，再淋上雞油和油蔥酥。',2,'F'],
+['嘉義的舊名是什麼？','諸羅','打狗','竹塹','艋舺','林爽文事件時居民協助守城，乾隆皇帝以「嘉其忠義」之意改名為嘉義。',1,'H'],
+['嘉義公園的射日塔，外觀靈感來自什麼？','阿里山神木','砲彈','蒸汽火車','竹筍','塔身仿照神木的樣子，中間的裂縫像是被雷劈開的樹幹。',3,'L'],
+['以《嘉義街外》入選日本帝展的嘉義畫家是誰？','陳澄波','李梅樹','廖繼春','楊三郎','陳澄波在 1926 年入選，是第一位以油畫入選帝展的台灣人。',1,'C'],
+['日治時期，嘉義市因為哪個產業成為繁榮的城市？','林業','漁業','煤礦業','紡織業','阿里山的檜木經由森林鐵路運到嘉義，市區木材行和製材所林立。',1,'F'],
+['嘉義市的「檜意森活村」，前身是什麼？','林業員工宿舍','日本神社','監獄','軍營','園區保存了近三十棟日式木造建築，多用阿里山檜木興建。',2,'L'],
+['嘉義人吃涼麵，習慣加上什麼？','白醋（美乃滋）','番茄醬','花生糖','沙茶醬','嘉義人說的「白醋」其實是微甜的美乃滋，和麻醬拌在一起吃。',3,'F'],
+['嘉義舊監獄的牢房，採用什麼特別的排列方式？','放射狀','同心圓','之字形','地下三層','從中央台就能監看各個牢房通道，是台灣唯一完整保存的賓州式監獄。',3,'L'],
+['流經嘉義市南側的是哪一條溪？','八掌溪','大安溪','蘭陽溪','淡水河','八掌溪發源於阿里山山區，在嘉義和台南交界一帶出海。',1,'G'],
+['阿里山森林鐵路從哪個車站出發上山？','嘉義站','台南站','斗六站','新營站','林鐵從平地的嘉義一路爬升到兩千多公尺，是著名的登山鐵道。',1,'L'],
+['嘉義市的蘭潭是什麼？','水庫','天然火山湖','海灣','溫泉池','蘭潭供應嘉義地區用水，也是市民散步賞景的地方。',2,'G'],
+['嘉義市每年年底舉辦的國際音樂盛會，以什麼為主角？','管樂','鋼琴','合唱','電子音樂','嘉義市國際管樂節會有國內外樂隊踩街和變換隊形表演。',2,'C'],
+['蘭潭舊稱「紅毛埤」，相傳最早由誰開鑿？','荷蘭人','日本人','西班牙人','葡萄牙人','相傳是 17 世紀荷蘭人為了灌溉而築，現在的規模則是日治時期擴建的。',3,'G'],
+['嘉義古城因為輪廓，有什麼可愛的別稱？','桃城','葫蘆城','龜城','月城','清代城池的形狀像桃子，中央噴水圓環一帶附近就是舊稱「桃仔尾」的地方。',3,'H'],
+['被譽為台灣交趾陶一代宗師的嘉義人是誰？','葉王','黃土水','朱銘','吳敦厚','葉王是清代工匠，作品曾在巴黎展出，現在佳里和學甲的廟宇還保存他的作品。',3,'C']]},
 {n:'台南',c:'台南市',x:185,y:491,t:1,ic:[112,466],k:['#b8402c','#e98a5d','#ffffff'],s:'安平古堡',
 art:'<path fill="var(--b)" d="M4 46h56v12H4zM10 36h44v10H10z"/><path fill="var(--a)" d="M4 46h56v3H4zM10 36h44v3H10z"/><path fill="var(--c)" d="M34 14h13v22H34z"/><path fill="var(--a)" d="M32 14 40 3l9 11zM38 20h5v7h-5zM16 27l7-6 7 6v9H16z"/>',
 q:[['荷蘭人興建的熱蘭遮城，現在是哪個景點？','安平古堡','赤崁樓','億載金城','紅毛城','熱蘭遮城從 1624 年開始興建。赤崁樓的前身則是普羅民遮城。',1,'H'],
@@ -333,25 +368,7 @@ q:[['澎湖著名的「雙心石滬」位在哪個島？','七美','望安','吉
 ['澎湖退潮時會露出「摩西分海」步道的是哪裡？','奎壁山','桶盤嶼','風櫃洞','小門嶼','海水退去後，一條礫石步道會通往對面的赤嶼。',3,'G'],
 ['澎湖名產黑糖糕，一般認為受到哪裡的點心影響？','琉球','葡萄牙','印尼','山東','日治時期有琉球人來澎湖製作糕點，後來在地化成為黑糖糕。',3,'F'],
 ['澎湖鎖港的南北石塔，主要有什麼作用？','鎮風避邪','瞭望敵船','儲存漁獲','測量潮汐','澎湖各村常見石塔和石敢當，用來祈求平安、抵擋風煞。',3,'C']]},
-// 13 之後是後來補上的縣市（順序不要更動，玩家的紀念章是用編號記錄的）
-{n:'嘉義市',c:'嘉義市',x:227,y:394,l:[236,385],ic:[190,403],k:['#8a4b1f','#ffffff','#d8372a'],s:'棒球',
-art:'<path fill="var(--a)" d="M9 58 5 54 42 12q6-7 12-2 5 6-2 12z"/><circle cx="41" cy="42" r="17" fill="var(--b)"/><path d="M31 29q9 13 0 26M51 29q-9 13 0 26" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="3 2.5"/>',
-q:[['電影《KANO》描述哪所學校的棒球隊打進甲子園決賽？','嘉義農林','台北工業','台南一中','花蓮農業','嘉義農林在 1931 年首次打進甲子園，就拿下亞軍。',2,'H'],
-['嘉義最有名的肉飯，用的是哪種肉？','火雞肉','鴨肉','鵝肉','羊肉','火雞肉纖維明顯但不油膩，再淋上雞油和油蔥酥。',2,'F'],
-['嘉義的舊名是什麼？','諸羅','打狗','竹塹','艋舺','林爽文事件時居民協助守城，乾隆皇帝以「嘉其忠義」之意改名為嘉義。',1,'H'],
-['嘉義公園的射日塔，外觀靈感來自什麼？','阿里山神木','砲彈','蒸汽火車','竹筍','塔身仿照神木的樣子，中間的裂縫像是被雷劈開的樹幹。',3,'L'],
-['以《嘉義街外》入選日本帝展的嘉義畫家是誰？','陳澄波','李梅樹','廖繼春','楊三郎','陳澄波在 1926 年入選，是第一位以油畫入選帝展的台灣人。',1,'C'],
-['日治時期，嘉義市因為哪個產業成為繁榮的城市？','林業','漁業','煤礦業','紡織業','阿里山的檜木經由森林鐵路運到嘉義，市區木材行和製材所林立。',1,'F'],
-['嘉義市的「檜意森活村」，前身是什麼？','林業員工宿舍','日本神社','監獄','軍營','園區保存了近三十棟日式木造建築，多用阿里山檜木興建。',2,'L'],
-['嘉義人吃涼麵，習慣加上什麼？','白醋（美乃滋）','番茄醬','花生糖','沙茶醬','嘉義人說的「白醋」其實是微甜的美乃滋，和麻醬拌在一起吃。',3,'F'],
-['嘉義舊監獄的牢房，採用什麼特別的排列方式？','放射狀','同心圓','之字形','地下三層','從中央台就能監看各個牢房通道，是台灣唯一完整保存的賓州式監獄。',3,'L'],
-['流經嘉義市南側的是哪一條溪？','八掌溪','大安溪','蘭陽溪','淡水河','八掌溪發源於阿里山山區，在嘉義和台南交界一帶出海。',1,'G'],
-['阿里山森林鐵路從哪個車站出發上山？','嘉義站','台南站','斗六站','新營站','林鐵從平地的嘉義一路爬升到兩千多公尺，是著名的登山鐵道。',1,'L'],
-['嘉義市的蘭潭是什麼？','水庫','天然火山湖','海灣','溫泉池','蘭潭供應嘉義地區用水，也是市民散步賞景的地方。',2,'G'],
-['嘉義市每年年底舉辦的國際音樂盛會，以什麼為主角？','管樂','鋼琴','合唱','電子音樂','嘉義市國際管樂節會有國內外樂隊踩街和變換隊形表演。',2,'C'],
-['蘭潭舊稱「紅毛埤」，相傳最早由誰開鑿？','荷蘭人','日本人','西班牙人','葡萄牙人','相傳是 17 世紀荷蘭人為了灌溉而築，現在的規模則是日治時期擴建的。',3,'G'],
-['嘉義古城因為輪廓，有什麼可愛的別稱？','桃城','葫蘆城','龜城','月城','清代城池的形狀像桃子，中央噴水圓環一帶附近就是舊稱「桃仔尾」的地方。',3,'H'],
-['被譽為台灣交趾陶一代宗師的嘉義人是誰？','葉王','黃土水','朱銘','吳敦厚','葉王是清代工匠，作品曾在巴黎展出，現在佳里和學甲的廟宇還保存他的作品。',3,'C']]},
+// 13 之後是後來補上的縣市（順序不要更動，玩家的紀念章是用編號記錄的）。新竹市、嘉義市併入縣
 {n:'新北',c:'新北市',x:500,y:88,t:1,ic:[562,76],k:['#e0521c','#ffb347','#fff1c4'],s:'平溪天燈',
 art:'<path fill="var(--b)" d="M14 12Q32-4 50 12l-5 40H19z"/><path fill="var(--a)" d="M14 12Q32-4 50 12l-2 14H16zM18 45h28l-1 7H19z" opacity=".75"/><path fill="var(--c)" d="M25 7q7-3 14 0l-2 45H27z" opacity=".7"/><path fill="var(--a)" d="M32 50q8 6 0 13-8-7 0-13z"/>',
 q:[['九份早年因為什麼產業而繁榮？','採金礦','製鹽','捕鯨','製糖','九份在淘金熱時期繁華熱鬧，有「小上海」之稱，礦業沒落後轉為觀光。',1,'F'],
@@ -405,27 +422,6 @@ q:[['桃園拉拉山最有名的水果是什麼？','水蜜桃','芒果','蓮霧
 ['大溪老街華麗的牌樓立面，屬於哪一種風格？','巴洛克風格','哥德風格','唐代風格','包浩斯風格','商家在日治時期市區改正時，用花草、魚蝦等圖案裝飾，展現財力。',2,'L'],
 ['拉拉山的另一個名稱是什麼？','達觀山','七星山','五指山','獅頭山','保護區內有紅檜和扁柏巨木群，樹齡從五百年到近三千年。',3,'G'],
 ['中壢的「馬祖新村」為什麼叫這個名字？','當年住的是駐守馬祖部隊的眷屬','居民都來自馬祖','村內有媽祖廟','設計圖參考馬祖民居','1957 年興建的眷村，現在是保存完整的文創園區。',3,'C']]},
-{n:'新竹縣',c:'新竹縣',x:368,y:158,t:1,ic:[340,192],k:['#a85a1e','#e9a44a','#ffffff'],s:'美人茶',
-art:'<path d="M22 20q-6-6 0-10t0-9M34 20q-6-6 0-10t0-9" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/><path d="M46 30q15-3 13 9-2 10-16 10" fill="none" stroke="var(--c)" stroke-width="5"/><path fill="var(--c)" d="M8 25h42q0 28-21 28T8 25z"/><ellipse cx="29" cy="26" rx="21" ry="6" fill="var(--a)"/><path fill="var(--b)" d="M4 54h50q-4 7-12 7H16q-8 0-12-7zM13 34h32q-1 5-3 8H16q-2-3-3-8z"/>',
-q:[['新竹北埔、峨眉的「東方美人茶」，要靠哪種昆蟲叮咬才有蜜香？','小綠葉蟬','蜜蜂','瓢蟲','紋白蝶','茶芽被小綠葉蟬吸食後會產生特殊香氣，所以茶園不能大量噴農藥。',2,'F'],
-['新竹縣哪個鄉鎮以曬柿餅聞名？','新埔鎮','湖口鄉','寶山鄉','五峰鄉','每年秋天九降風吹起時，柿農會把去皮的柿子一盤盤排開日曬風乾。',2,'F'],
-['新竹關西最有名的農產品是？','仙草','洛神花','紅棗','草莓','關西是台灣重要的仙草產地，常做成仙草茶、仙草雞和燒仙草。',2,'F'],
-['內灣老街隨處可見的漫畫人物是誰？','大嬸婆','諸葛四郎','老夫子','哆啦A夢','大嬸婆是漫畫家劉興欽的作品，他就是新竹橫山人。',3,'C'],
-['尖石鄉的司馬庫斯，是哪一族的部落？','泰雅族','賽夏族','鄒族','排灣族','司馬庫斯以巨木群聞名，居民採用共同經營的模式發展觀光。',1,'C'],
-['竹東每年在「天穿日」舉辦山歌比賽，這是哪個族群的重要節日？','客家','閩南','泰雅族','阿美族','天穿日是農曆正月二十，紀念女媧補天，也訂為全國客家日。',1,'C'],
-['新埔義民廟祭祀的義民，多是在哪個事件中犧牲的？','林爽文事件','霧社事件','牡丹社事件','郭懷一事件','1786 年林爽文起兵抗清，許多客家鄉勇為保衛家鄉而戰死。',1,'H'],
-['北埔「金廣福」是開墾組織，名稱中的「廣」和「福」指什麼？','廣東和福建','廣大和福氣','兩位創辦人的名字','兩座廟的名稱','金廣福由粵籍和閩籍共同出資，並有官方支持，因此成員來自兩地。',3,'H'],
-['哪一位歷史人物曾被長期軟禁在五峰鄉清泉？','張學良','孫立人','雷震','殷海光','西安事變後他遭到軟禁，來台後在清泉住了十多年，當地現在有紀念館。',3,'H'],
-['泰雅族和賽夏族共同視為聖山的是哪一座？','大霸尖山','玉山','都蘭山','觀音山','大霸尖山外形像倒放的酒桶，標高 3,492 公尺，位在新竹和苗栗交界。',1,'G'],
-['北埔的客家「擂茶」是怎麼做的？','把茶葉、芝麻、花生磨碎沖泡','用冷水浸泡茶葉','把茶葉炒熱直接吃','用茶葉燉雞湯','用擂棍在陶缽裡研磨，再加熱水和米香。',1,'F'],
-['高鐵新竹站位在新竹縣的哪裡？','竹北市','竹東鎮','湖口鄉','新豐鄉','車站周邊的特區發展快速，也可以轉乘台鐵六家線到新竹市。',1,'L'],
-['橫跨五峰和尖石的霞喀羅古道，秋冬以什麼景色聞名？','楓葉','櫻花','雪景','向日葵','「霞喀羅」在泰雅語指烏心石樹，古道上還有日治時期的駐在所遺址。',2,'G'],
-['1964 年，裝甲兵副司令趙志華在新竹發動了什麼事件？','湖口兵變','高雄事件','中壢事件','雷震案','他在湖口基地對官兵演說，號召部隊北上，隨即當場被制伏。',2,'H'],
-['每年四、五月的客家桐花祭，主角是哪一種花？','油桐花','櫻花','梅花','杜鵑花','油桐早年是客家山區的經濟作物，白花飄落時被稱為「五月雪」。',2,'C'],
-['六福村主題遊樂園位在新竹縣的哪裡？','關西鎮','北埔鄉','芎林鄉','竹東鎮','園區 1979 年以野生動物園起家，後來才加入遊樂設施。',2,'L'],
-['尖石和宜蘭、桃園交界的鴛鴦湖，是什麼樣的地方？','高山湖泊自然保留區','人工水庫','火山溫泉區','外來魚養殖場','湖區終年雲霧繚繞，保存了珍貴的檜木林和濕地植物，進入須申請。',3,'G'],
-['東方美人茶在新竹客家庄的舊稱是什麼？','膨風茶','老鼠茶','黑金茶','神仙茶','「膨風」是吹牛的意思。相傳茶農說蟲咬過的茶賣了高價，鄉親都不相信。',3,'F'],
-['內灣戲院現在變成了什麼？','可以看老電影的餐廳','郵局','幼兒園','茶葉倉庫','木造戲院建於 1950 年代，當年是礦工和伐木工人的娛樂中心。',3,'L']]},
 {n:'苗栗',c:'苗栗縣',x:297,y:172,t:1,ic:[236,146],k:['#a63a24','#d97757','#6fae4e'],s:'龍騰斷橋',
 art:'<path fill="var(--b)" d="M2 18h22v40h-6V38q-1-8-8-8t-8 8zM40 24h22v14q-1-8-8-8t-8 8v20h-6z"/><path fill="var(--a)" d="M2 18h22l-3 6H2zM42 24h20v5H40zM18 38h6v20h-6zM40 38h6v20h-6z"/><path fill="var(--c)" d="M0 56q10-6 20 0 12-7 24 0 10-6 20 0v4H0zM4 18q4-7 9 0zM50 24q4-7 9 0z"/>',
 q:[['苗栗三義以什麼工藝聞名？','木雕','陶瓷','玻璃','編織','三義早年用樟樹殘幹發展出木雕產業，設有木雕博物館。',1,'C'],
@@ -502,7 +498,7 @@ q:[['雲林虎尾是哪一種傳統戲曲的重鎮？','布袋戲','歌仔戲','
 const LEVEL={1:'學校有教',2:'學校沒教，但你可能聽過',3:'你不可能知道的冷知識'};
 // 題目類型，也是輪盤的格子：代碼、名稱、顏色、圖示
 const TYPE=[['G','地理自然','#2f7d46','M-13 9 -4-8 1 0 5-6 14 9z'],['H','歷史故事','#7a4a22','M-10-10H8q-3 4 0 8V10H-8q-4-4-2-8zM-5-5v2H4v-2zM-5 1v2H4V1z'],['F','美食物產','#c9450a','M-13-1h26q-1 9-8 11h-10q-7-2-8-11zM-5-4q-3-3 0-6h2q-2 3 1 6zM3-4Q0-7 3-10h2Q3-7 6-4z'],['C','民俗文化','#a3286a','M-5-11H5v3q6 3 6 8T5 8v3H-5V8q-6-3-6-8t6-8z'],['L','景點建設','#0c4a8a','M-2-13h4v4h4l-1 6h3l1 7h2v6h-22V4h2l1-7h3l-1-6h4z']];
-const ORDER=[0,14,15,16,1,17,18,2,19,20,21,13,3,4,5,6,7,8,9,12,11,10];
+const ORDER=[0,13,14,15,1,16,2,17,18,19,3,4,5,6,7,8,9,12,11,10];
 const N=ST.length,TURNS=10,LAP=20,$=s=>document.querySelector(s),m=$('#m'),map=$('#map'),app=$('#app');
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),narrow=matchMedia('(max-width:699px)');
 const mem={get(k,d){try{return JSON.parse(localStorage['twquiz.'+k])??d}catch{return d}},set(k,v){try{localStorage['twquiz.'+k]=JSON.stringify(v)}catch{}}};
@@ -512,13 +508,11 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 const COAST='M495 100L482 116L480 119L478 124L477 129L476 134L477 139L479 150L479 153L478 156L478 161L480 165L485 168L490 169L490 170L488 170L486 170L484 171L483 172L485 175L485 180L485 184L481 186L480 188L481 190L482 192L483 194L481 195L476 198L472 203L472 206L472 211L471 212L470 214L470 216L469 220L469 222L468 223L468 223L468 225L469 225L470 226L470 227L470 228L469 230L465 234L461 240L458 242L457 244L457 245L457 246L452 250L450 251L448 255L446 264L441 272L440 275L440 278L441 281L443 283L443 284L444 285L444 287L443 290L441 294L440 296L440 300L437 312L433 324L428 351L424 358L416 403L414 421L412 425L407 431L405 435L404 439L403 447L403 454L402 461L399 468L397 469L394 472L393 473L392 475L391 479L387 485L385 494L383 498L377 508L376 510L366 519L364 521L364 523L364 528L364 530L363 532L362 534L358 538L355 542L344 549L336 557L334 558L333 560L330 570L328 573L322 580L320 585L318 593L315 605L308 617L307 621L306 632L306 643L307 679L306 684L304 688L302 690L299 692L299 699L300 705L300 709L297 704L292 701L287 698L281 697L281 701L280 703L277 703L274 700L274 699L275 694L271 687L271 685L271 684L271 682L271 674L272 672L274 670L274 668L260 631L258 629L254 624L252 617L251 615L245 611L243 609L242 609L241 609L240 606L240 605L237 603L230 600L227 598L224 595L222 594L220 593L219 593L218 593L216 593L207 586L199 574L207 585L206 580L204 577L204 575L200 570L193 565L191 561L190 558L191 555L193 552L191 548L189 544L186 538L183 531L182 528L182 526L183 524L183 522L183 521L182 521L181 520L181 518L179 515L178 513L177 504L176 499L175 497L172 494L176 492L177 487L177 484L172 483L172 484L171 487L170 489L167 489L166 487L166 482L166 480L163 479L162 480L160 482L158 483L156 481L156 479L156 476L157 475L159 474L162 473L164 473L164 471L164 470L157 468L157 467L162 467L162 465L159 462L157 460L158 457L159 456L161 455L162 454L162 451L160 449L161 447L162 444L164 442L164 441L164 439L166 433L167 431L169 431L166 429L168 426L170 426L172 425L174 426L173 423L172 424L170 424L168 424L168 422L170 418L173 418L176 418L174 411L171 405L172 402L172 401L170 400L170 399L172 397L172 395L175 392L169 392L169 386L172 382L172 371L172 363L174 355L177 350L178 343L180 337L181 335L185 329L186 327L186 326L190 323L191 321L193 316L193 314L199 310L200 308L202 302L204 297L208 286L210 283L212 280L214 279L216 278L217 277L217 275L218 273L222 271L222 269L223 262L224 260L226 258L233 249L233 248L234 246L236 244L238 239L240 231L247 220L249 213L251 209L260 199L265 193L266 190L267 186L268 182L272 175L274 170L275 169L280 167L281 166L281 164L282 162L285 159L289 157L293 156L297 157L297 153L299 150L301 148L303 144L303 143L306 141L306 138L310 130L312 128L312 126L312 125L312 124L311 123L312 121L314 119L314 118L315 115L316 113L317 111L319 110L320 109L320 108L321 106L322 102L324 100L330 90L335 84L340 80L353 76L356 74L358 72L361 70L368 68L382 65L389 64L393 63L397 59L398 58L400 58L402 58L405 59L406 61L407 63L408 64L410 63L408 59L403 55L401 54L402 52L403 50L405 50L405 49L407 46L408 42L413 38L420 34L428 33L435 33L438 36L445 45L448 50L449 50L451 50L453 49L454 50L454 50L453 52L453 53L453 54L453 55L456 57L457 58L458 59L460 60L492 67L495 69L493 71L493 73L493 77L495 83L497 86L499 86L503 86L506 86L509 87L511 88L513 90L499 97L495 100Z',ISLES='M432 681L435 684L437 685L437 687L433 688L428 686L423 683L420 680L421 679L421 677L420 675L419 674L433 674L433 675L432 676L432 677L432 679L432 681ZM82 369L85 375L86 378L85 380L84 379L83 378L81 377L78 379L76 379L75 380L74 381L74 383L73 384L70 386L66 387L63 386L60 382L60 380L62 382L66 383L68 382L71 380L69 380L68 379L67 378L66 376L65 377L65 377L64 377L64 375L64 372L66 372L67 372L72 369L75 368L75 371L74 372L77 371L79 371L81 371L82 369ZM50 369L53 362L55 360L58 363L56 364L55 366L53 372L53 373L54 375L53 376L51 376L50 376L49 376L48 377L47 377L45 377L45 376L46 375L47 375L49 375L50 374L50 373L50 369ZM68 365L68 362L66 360L63 357L67 354L70 355L72 357L72 360L71 361L72 364L70 365L69 366L68 365ZM413 558L412 555L412 555L420 554L420 555L421 556L420 559L420 560L420 561L420 562L420 563L419 563L418 563L417 563L417 562L415 562L413 558ZM151 400L160 390L168 380L169 380L163 390L160 393L158 396L155 398L153 400L150 402L148 403L151 400Z';
 const KIN='M-148 186L-142 185L-137 189L-134 198L-134 204L-137 207L-142 204L-146 203L-151 203L-156 207L-159 211L-161 212L-164 211L-166 211L-167 210L-168 208L-168 208L-167 206L-166 205L-166 203L-166 202L-167 199L-167 196L-168 194L-167 194L-161 191L-154 196L-150 195L-149 189L-148 186Z';
 // 路網：via 裡數字是 ST 的地點，陣列是中途經過的座標。kind 決定車種
-const LINES={hsr:{kind:'hsr',name:'高鐵',via:[0,16,1,18,2,19,21,13,4,[191,528],5]},
-tra:{kind:'tra',name:'台鐵',via:[5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],14,[478,70],[452,74],0]},
-klg:{kind:'tra',name:'台鐵',via:[0,[446,73],15]},
-nw:{kind:'tra',name:'台鐵內灣線',via:[1,[344,150],17]},
-jj:{kind:'tra',name:'台鐵集集線',via:[19,[282,328],20]},
-ali:{kind:'ali',name:'阿里山林鐵',via:[13,[250,412],[272,396],[288,412],3]}};
-const PORTS=[16,5]; // 往返離島的機場：桃園、高雄
+const LINES={hsr:{kind:'hsr',name:'高鐵',via:[0,15,1,16,2,17,19,3,4,[191,528],5]},
+tra:{kind:'tra',name:'台鐵',via:[5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],13,[478,70],[452,74],0]},
+klg:{kind:'tra',name:'台鐵',via:[0,[446,73],14]},
+jj:{kind:'tra',name:'台鐵集集線',via:[17,[282,328],18]}};
+const PORTS=[15,5]; // 往返離島的機場：桃園、高雄
 const smooth=v=>{const p=v.map(a=>typeof a=='number'?[ST[a].x,ST[a].y]:a);return`M${p[0]}`+p.slice(0,-1).map((b,i)=>{const a=p[Math.max(0,i-1)],c=p[i+1],d=p[Math.min(p.length-1,i+2)],k=7;
 return`C${b[0]+(c[0]-a[0])/k} ${b[1]+(c[1]-a[1])/k} ${c[0]-(d[0]-b[0])/k} ${c[1]-(d[1]-b[1])/k} ${c[0]} ${c[1]}`}).join('')};
 const icon=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${s.art}</svg>`;
@@ -539,7 +533,6 @@ ${Object.entries(LINES).reverse().map(([id,{kind:k,via}])=>{const d=smooth(via);
 ${ST.map(s=>`<g class="ic" ${vars(s)}>${icon(s,s.ic[0]-24,s.ic[1]-24,48)}</g>`).join('')}
 ${ST.map(s=>`<g class="stop"><circle cx="${s.x}" cy="${s.y}" r="6"/><text x="${s.l?s.l[0]:s.x+s.t*12}" y="${s.l?s.l[1]:s.y+(s.n=='高雄'?-8:5)}" text-anchor="${s.t<0?'end':'start'}">${s.n}</text></g>`).join('')}
 ${[2,1,0].map(i=>`<g class="car tra"><rect x="-13" y="-7" width="26" height="14" rx="${i?3:6}" fill="#f0641e" stroke="#fff" stroke-width="2"/><path d="M-12 0h24" stroke="#fff" stroke-width="3"/>${i?'':'<path d="M5-4q5 4 0 8z" fill="#0d2c36"/>'}</g>`).join('')}
-${[2,1,0].map(i=>`<g class="car ali"><rect x="-11" y="-6" width="22" height="12" rx="${i?2:4}" fill="#b3261e" stroke="#fff" stroke-width="2"/><path d="M-7 0h14" stroke="#ffd9a0" stroke-width="3"/></g>`).join('')}
 ${[2,1,0].map(i=>`<g class="car hsr"><path d="${i?'M-13-7h26v14h-26z':'M-13-7H2Q18-6 22 0 18 6 2 7h-15z'}" fill="#fff" stroke="#0d2c36" stroke-width="1.8" stroke-linejoin="round"/><path d="M-13-4H${i?13:6}M-13 4H${i?13:6}" stroke="#f0641e" stroke-width="2.4"/>${i?'':'<path d="M8-3.5q7 3.5 0 7z" fill="#0d2c36"/>'}</g>`).join('')}
 <g id="plane"><path d="M4 0-6-19h-6l5 19-5 19h6zM-12 0l-6-8h-4l3 8-3 8h4z" fill="#f0641e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M18 0q-3-5-10-5h-26q-5 5 0 10H8q7 0 10-5z" fill="#fff" stroke="#0d2c36" stroke-width="1.5"/><path d="M9-3q4 0 6 3-2 3-6 3z" fill="#0d2c36"/></g>`;
 const icons=[...map.querySelectorAll('g.ic')],stops=[...map.querySelectorAll('.stop')],plane=$('#plane'),trail=$('#trail');
@@ -548,7 +541,7 @@ function place(){const w=map.clientWidth||1,h=map.clientHeight||1;let H=Math.max
 if(narrow.matches&&app.classList.contains('play')&&!app.classList.contains('draw')){H=250;[cx,cy]=spot}
 map.setAttribute('viewBox',`${cx-H*w/h/2} ${cy-H/2} ${H*w/h} ${H}`)}
 const line={},cars={};
-for(const k of['hsr','tra','ali'])cars[k]=[...map.querySelectorAll('.car.'+k)].reverse();
+for(const k of['hsr','tra'])cars[k]=[...map.querySelectorAll('.car.'+k)].reverse();
 for(const [id,{kind,name,via}] of Object.entries(LINES)){const el=$('#'+id),L=el.getTotalLength(),at={},stop=via.filter(v=>typeof v=='number');
 // 找出每個地點在軌道上的位置
 for(const s of stop){let bd=1e9;for(let d=0;d<=L+1;d++){const e=Math.min(d,L),p=el.getPointAtLength(e),q=Math.hypot(p.x-ST[s].x,p.y-ST[s].y);if(q<bd){bd=q;at[s]=e}}}
@@ -556,7 +549,7 @@ line[id]={el,L,at,stop,kind,name}}
 const only=m=>{plane.style.display=m=='air'?'':'none';for(const k in cars)cars[k].forEach(c=>c.style.display=m==k?'':'none')};
 // 軌道上一點，超出端點時沿切線延伸，讓後面的車廂不會疊在一起
 function on(l,d){const e=Math.min(l.L,Math.max(0,d)),p=l.el.getPointAtLength(e),x=d-e;if(!x)return p;const q=l.el.getPointAtLength(e?e-2:2),s=e?1:-1;return{x:p.x+(p.x-q.x)/2*x*s,y:p.y+(p.y-q.y)/2*x*s}}
-function roll(l,d,dir){cars[l.kind].forEach((c,i)=>{const e=d-dir*i*(l.kind=='ali'?24:28),p=on(l,e),a=on(l,e-dir*6),b=on(l,e+dir*6);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
+function roll(l,d,dir){cars[l.kind].forEach((c,i)=>{const e=d-dir*i*28,p=on(l,e),a=on(l,e-dir*6),b=on(l,e+dir*6);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
 const p=on(l,d);spot=[p.x,p.y];place()}
 function put(x,y,a){spot=[x,y];plane.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);place()}
 function park(j){cancelAnimationFrame(anim);trail.setAttribute('d','M0 0');if(ST[j].air){only('air');return put(ST[j].x,ST[j].y,-20)}
@@ -578,6 +571,8 @@ if(!g.l){const D=Math.hypot(B.x-A.x,B.y-A.y);only('air');trail.setAttribute('d',
 Snd.fire('air',700+D*1.6);return run(700+D*1.6,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
 const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);const ms=500+len*(g.l.kind=='hsr'?1.8:2.8);only(g.l.kind);Snd.fire(g.l.kind,ms);run(ms,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
 
+// 縣市合併前的紀念章（舊編號 13 嘉義市、17 新竹縣）換算成新編號
+if(!mem.get('stamps2',0)){const was=[0,1,2,3,4,5,6,7,8,9,10,11,12,3,13,14,15,1,16,17,18,19];mem.set('stamps2',[...new Set(mem.get('stamps',[]).map(i=>was[i]))])}
 let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
 /* ---------- 音樂與音效（全部即時合成，沒有外部音檔） ---------- */
 const Snd=(()=>{let ac,out,mus,fx,noise,timer,bar=0,at=0;const on={bgm:mem.get('bgm',true),sfx:mem.get('sfx',true)};
@@ -610,14 +605,13 @@ end(){seq([72,76,79,84,79,84],.13,.5,.3,'triangle');const t=ac.currentTime+.78;f
 // 交通工具，ms 是行駛時間
 hsr(ms){const d=ms/1000;hiss(ac.currentTime,d,.34,300,2400,fx,true,.8);note(170,ac.currentTime,d,.05,'sawtooth',fx,420)},
 tra(ms){const t=ac.currentTime,d=ms/1000;for(let i=0;i<d-.15;i+=.36)for(const k of[0,.11]){hiss(t+i+k,.06,.42,500,260,fx,false,2);note(95,t+i+k,.07,.22,'sine',fx,60)}},
-ali(ms){S.tra(ms);const t=ac.currentTime;for(const [s,l]of[[0,.18],[.26,.45]])for(const n of[74,77,81])note(hz(n),t+s,l,.07,'square',fx)},
 air(ms){const d=ms/1000;hiss(ac.currentTime,d,.4,180,900,fx,true,.6);note(90,ac.currentTime,d,.09,'sawtooth',fx,150)}};
 function sync(){for(const k of['bgm','sfx'])$('#'+k).setAttribute('aria-pressed',on[k])}
 for(const k of['bgm','sfx'])$('#'+k).onclick=()=>{on[k]=!on[k];mem.set(k,on[k]);sync();if(k=='bgm')music()};sync();
 // 瀏覽器規定要先有點擊或按鍵才能出聲
 let live=false;const first=()=>{if(wake()&&!live){live=true;music()}};for(const e of['pointerup','click','keydown'])addEventListener(e,first,true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.o&&b.id!='spin')fire('tap')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.o)fire('tap')});
 function fire(n,ms){if(on.sfx&&ac&&ac.state!='closed'&&!document.hidden)S[n](ms)}
 return{fire,level,get ac(){return ac},get out(){return out}}})();
 
@@ -631,7 +625,7 @@ function start(){const qs=ST.map(()=>0);
 G={scr:'go',lv:G.lv,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,hints:2,left:LAP,hid:[]};park(0);draw()}
 function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
 G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';Snd.fire(ok?'ok':'no');if(ok)Snd.fire('stamp');
-if(ok){const b=new Set(mem.get('stamps',[]));b.add(here());mem.set('stamps',[...b])}
+if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b])}
 if(G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score)}show()}
 function next(){if(G.scr!='a')return;if(G.i==TURNS-1){G.scr='end';Snd.fire('end');return show()}
 G.i++;G.scr='go';draw()}
@@ -643,19 +637,19 @@ else{light(to);Snd.fire('land');$('#told').textContent=`抽到${ST[to].n}，${ST
 function arrive(){G.scr='spin';G.type=null;show()}
 // 轉輪盤：先隨機決定類型，再讓輪盤停在那一格，最後從該地點、難度、類型抽一題（沒看過的優先）
 let turning=false;
-function spin(){if(G.scr!='spin'||turning)return;turning=true;const k=Math.random()*TYPE.length|0,T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),btn=$('#spin'),t0=performance.now(),D=calm.matches?1:3200;btn.disabled=true;let peg=0;
+function spin(){if(G.scr!='spin'||turning)return;turning=true;const k=Math.random()*TYPE.length|0,T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),t0=performance.now(),D=calm.matches?1:3200;let peg=0;
 const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D));const deg=end*(1-(1-p)**3);wh.setAttribute('transform',`rotate(${deg})`);if((deg/24|0)!=peg){peg=deg/24|0;Snd.fire('peg')}if(p<1)return requestAnimationFrame(f);
 $('#type').textContent=`轉到「${T[1]}」`;Snd.fire('land');setTimeout(()=>{turning=false;ask(T[0])},900)};requestAnimationFrame(f)}
-function ask(c){const j=here(),used=mem.get('used2',{}),a=used[j]||[],all=ST[j].q.map((q,k)=>k).filter(k=>ST[j].q[k][6]==G.lv&&ST[j].q[k][7]==c),free=all.filter(k=>!a.includes(k)),pick=mix(free.length?free:all)[0];
-used[j]=free.length?[...a,pick]:[...a.filter(k=>!all.includes(k)),pick];mem.set('used2',used);
+function ask(c){const j=here(),used=mem.get('used3',{}),a=used[j]||[],all=ST[j].q.map((q,k)=>k).filter(k=>ST[j].q[k][6]==G.lv&&ST[j].q[k][7]==c),free=all.filter(k=>!a.includes(k)),pick=mix(free.length?free:all)[0];
+used[j]=free.length?[...a,pick]:[...a.filter(k=>!all.includes(k)),pick];mem.set('used3',used);
 G.qs[j]=pick;G.type=c;G.scr='q';G.left=LAP;G.hid=[];G.pick=null;show()}
 function hint(){if(!G.hints||G.hid.length||G.scr!='q')return;G.hints--;G.hid=mix([2,3,4]).slice(0,2);show()}
 
 function show(){const s=G.scr;Snd.level();app.className=s=='home'||s=='end'?s:s=='go'?'play draw':'play';
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='spin')&&i==here())});
-if(s=='home'){const bk=mem.get('stamps',[]);
-m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡，再轉輪盤決定考哪一類題目。全台 ${N} 個縣市，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
+if(s=='home'){const bk=mem.get('stamps2',[]);
+m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡，再由輪盤決定考哪一類題目。全台 ${N} 個地區，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
 <div class="panel"><fieldset class="modes lv"><legend>題目難度</legend>${[1,2,3].map(k=>{const b=mem.get('best.'+k,0);return`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}><b>${LEVEL[k]}</b><small>${b?`最高分 ${b}`:'還沒玩過'}</small></label>`}).join('')}</fieldset>
 <fieldset class="modes"><legend>作答時間</legend><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>限時挑戰</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒模式</b><small>不限時間，慢慢想</small></label></fieldset>
 <button class="go" id="start">抽第一個地方</button></div>
@@ -664,9 +658,8 @@ m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set
 m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.timed=!!r.value;mem.set('timed',G.timed)});$('#start').onclick=start}
 else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${TURNS} 題</span></div></div>`}
 else if(s=='spin'){const n=TYPE.length,A=Math.PI/n,x=100*Math.sin(A),y=-100*Math.cos(A);
-m.innerHTML=hud()+signNow()+`<div class="panel spin"><h2 id="type" role="status" tabindex="-1">轉輪盤，決定題目類型</h2>
-<svg viewBox="-112 -122 224 236" role="img" aria-label="輪盤，共有${TYPE.map(T=>T[1]).join('、')}五種類型"><circle r="110" fill="#0d2c36"/><g id="wh">${TYPE.map((T,i)=>`<g transform="rotate(${i*360/n})"><path d="M0 0L${-x} ${y}A100 100 0 0 1 ${x} ${y}z" fill="${T[2]}" stroke="#fff" stroke-width="3"/><path d="${T[3]}" transform="translate(0 -46)" fill="#fff" fill-rule="evenodd"/><text y="-70" text-anchor="middle">${T[1]}</text></g>`).join('')}</g><circle r="17" fill="#fff" stroke="#0d2c36" stroke-width="4"/><path d="M-13-120h26L0-92z" fill="#ffc83d" stroke="#0d2c36" stroke-width="4" stroke-linejoin="round"/></svg>
-<button class="go" id="spin">轉動輪盤</button></div>`;$('#spin').onclick=$('.spin svg').onclick=spin;$('#spin').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}
+m.innerHTML=hud()+signNow()+`<div class="panel spin"><h2 id="type" role="status" tabindex="-1">輪盤轉動中</h2>
+<svg viewBox="-112 -122 224 236" role="img" aria-label="輪盤，共有${TYPE.map(T=>T[1]).join('、')}五種類型"><circle r="110" fill="#0d2c36"/><g id="wh">${TYPE.map((T,i)=>`<g transform="rotate(${i*360/n})"><path d="M0 0L${-x} ${y}A100 100 0 0 1 ${x} ${y}z" fill="${T[2]}" stroke="#fff" stroke-width="3"/><path d="${T[3]}" transform="translate(0 -46)" fill="#fff" fill-rule="evenodd"/><text y="-70" text-anchor="middle">${T[1]}</text></g>`).join('')}</g><circle r="17" fill="#fff" stroke="#0d2c36" stroke-width="4"/><path d="M-13-120h26L0-92z" fill="#ffc83d" stroke="#0d2c36" stroke-width="4" stroke-linejoin="round"/></svg></div>`;$('#type').focus({preventScroll:true});setTimeout(spin,500);if(narrow.matches)scrollTo(0,0)}
 else if(s=='q'||s=='a'){const ty=TYPE.find(T=>T[0]==G.type);const q=cur(),A=s=='a',ok=A&&G.pick===1;
 m.innerHTML=hud()+signNow()+`<div class="panel">${G.timed&&!A?`<div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div>`:''}
 <div><span class="chip" style="background:${ty[2]}">${ty[1]}</span><h2 tabindex="-1">${q[0]}</h2></div><div class="opts">${G.ord[here()].map((o,k)=>`<button data-o="${o}" class="${G.hid.includes(o)?'hid':''} ${A&&o==1?'ok':A&&o==G.pick?'no':''}" ${A||G.hid.includes(o)?'disabled':''}><b>${k+1}</b>${q[o]}${A&&o==1?'<em>正確答案</em>':A&&o==G.pick?'<em>你的答案</em>':''}</button>`).join('')}</div>
