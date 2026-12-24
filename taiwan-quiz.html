@@ -97,6 +97,7 @@ dialog form{display:grid;gap:14px}dialog textarea,.link{width:100%;font:inherit;
 .ach li{display:grid}.ach li>*{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:none;line-height:1.4;width:100%}
 .ach svg{grid-row:span 2;width:40px;height:40px}.ach small{color:var(--soft);font-size:14px}.ach [aria-pressed=true]{border-color:var(--blue);background:light-dark(#e4effa,#15405f)}.ach .off b{color:var(--soft)}
 summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+*{margin-top:12px!important}.ttl{align-self:start;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 10px;font-weight:700;font-size:15px}
+.follow{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.follow svg{flex:none;width:48px;height:48px}.follow div{flex:1;min-width:0;line-height:1.45}.follow b{display:block;font-size:18px}.follow small{color:var(--soft);font-size:15px}.follow span{flex:none;background:#c13584;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
 /* 我的數據 */
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.nums div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column-reverse;justify-content:flex-end}.nums dt{color:var(--soft);font-size:14px;line-height:1.4}.nums dd{margin:0;font-size:26px;font-weight:900;line-height:1.25}.nums dd small{font-size:15px;margin-left:2px}
 #me h4{margin:20px 0 6px!important;font-size:16px}.hb{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;line-height:1.4}.hb i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:light-dark(#dfe9eb,#25444e);overflow:hidden}.hb i::before{content:"";display:block;height:100%;width:var(--v);background:light-dark(#1d66ad,#5aa0e6);border-radius:0 4px 4px 0}.hb span{color:var(--soft);font-variant-numeric:tabular-nums}.hb span b{color:var(--ink)}
@@ -1121,6 +1122,8 @@ function achPanel(){const x=achNow(),got=mem.get('ach',[]),now=mem.get('title','
 function wireAch(){const box=$('#ach');if(!box)return;box.ontoggle=()=>G.achOpen=box.open;box.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const k=b.dataset.ach;mem.set('title',mem.get('title','')==k?'':k);G.achOpen=true;box.outerHTML=achPanel();wireAch();$(`[data-ach="${k}"]`).focus({preventScroll:true});nameTag()})}
 const nameTag=()=>{const e=$('#ttl');if(e){e.textContent=title();e.hidden=!title()}};
 
+/* ---------- 官方 Instagram ---------- */
+const IG='douknowtaiwan',follow=()=>`<a class="panel follow" href="https://www.instagram.com/${IG}/" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c13584"/><g fill="none" stroke="#fff" stroke-width="3.2"><rect x="11" y="11" width="26" height="26" rx="8"/><circle cx="24" cy="24" r="6.4"/></g><circle cx="31.3" cy="16.7" r="2" fill="#fff"/></svg><div><b>@${IG}</b><small>每日一題、更新消息，都在 Instagram</small></div><span>追蹤</span></a>`;
 /* ---------- 我的數據：只存在這個瀏覽器 ---------- */
 // pd：a 類型、l 難度、p 地點都是 {代號:[答對, 作答]}，g 各模式場數，d 每日挑戰分數（最近 30 天），t [作答秒數總和, 題數]，r 目前連對，m 最長連對，s 開始統計的日期
 const diary=()=>{const y=mem.get('dy',null);return{a:{},l:{},p:{},g:{},d:y?{[y.d]:y.s}:{},t:[0,0],r:0,m:0,s:dayNo(),...mem.get('pd',{})}};
@@ -1283,7 +1286,7 @@ m.innerHTML=vs()+`<div class="panel">${A?'':`<div class="bar" role="img" aria-la
 ${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分`:G.pick?'答錯了':'時間到'}。對手${G.og?`+${G.og} 分`:'沒有得分'}</b><p>${q[5]}</p></div><p class="hint">${G.i==DUEL-1?'馬上公布結果':'下一題馬上開始'}</p>`:done?'<p role="status"><b>已送出，等對手作答</b></p>':'<div class="row"><button class="ghost" id="give">認輸離開</button></div>'}</div>`;
 if(!done){m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.o));$('#give').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？再按一次離開';return}dbPut(`rooms/${d.id}/q/${d.z}`,true).catch(()=>{});duelEnd(d,true)};$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}
 else if(A&&narrow.matches)$('.fact').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
-else{const miss=G.res.filter(x=>!x.ok);m.innerHTML=`<h1 class="res">${{w:'你贏了',l:'你輸了',d:'平手'}[G.out]}</h1>${vs()}<div class="panel">${G.why?`<p>${G.why}</p>`:''}<div id="gain" role="status"><p>段位分數計算中</p></div><div class="row"><button class="go" id="again">${d.fr&&G.why?'重新邀請朋友':'再戰一場'}</button><button class="ghost" id="home">回到首頁</button></div></div><div id="fresh"></div>
+else{const miss=G.res.filter(x=>!x.ok);m.innerHTML=`<h1 class="res">${{w:'你贏了',l:'你輸了',d:'平手'}[G.out]}</h1>${vs()}<div class="panel">${G.why?`<p>${G.why}</p>`:''}<div id="gain" role="status"><p>段位分數計算中</p></div><div class="row"><button class="go" id="again">${d.fr&&G.why?'重新邀請朋友':'再戰一場'}</button><button class="ghost" id="home">回到首頁</button></div></div><div id="fresh"></div>${follow()}
 ${d.fr?'':'<div class="panel"><h3>對戰排行榜</h3><div id="board" role="status"></div></div>'}
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
 $('#again').onclick=()=>!d.fr?findDuel():G.why?friend():friend({id:nextRoom(d.id),z:d.z,again:true,tally:d.tally});$('#home').onclick=()=>toHome();if(G.rk)rankBox();else rankBoard();scrollTo(0,0)}
@@ -1431,7 +1434,7 @@ m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵
 <div class="panel"><fieldset class="modes lv four"><legend>遊戲模式</legend>${[['day','t3','每日挑戰',dayDone()?`今天 ${dayDone().s} 分，連續 ${streak()} 天`:streak()?`已連續 ${streak()} 天，今天還沒玩`:`大家今天都考同樣 ${DAYLV.length} 題`],['week','t1','週榜挑戰模式',`每題 ${LAP} 秒，越快越高分`],['free','t0','悠閒模式','不限時間，慢慢想'],...LIVE?[['duel','t2','排位對戰','隨機配對，或邀朋友對戰']]:[]].map(([v,i,b,t])=>`<label><input type="radio" name="t" id="${i}" value="${v}" ${G.mode==v?'checked':''}><b>${b}</b><small>${t}</small></label>`).join('')}</fieldset>
 <fieldset class="modes lv" id="lvs"><legend>題目難度</legend>${[1,2,3].map(k=>{const b=mem.get('best.'+k,0);return`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}><b>${LEVEL[k]}</b><small>${b?`最高分 ${b}`:'還沒玩過'}</small></label>`}).join('')}</fieldset>
 ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(mem.get('nick',''))}"><p class="hint" id="tip" role="status">會公開顯示在排行榜上，請不要用真實姓名或電話。</p></div>`:''}
-<button class="go" id="start">抽第一個地方</button><button class="ghost" id="friend" hidden>邀請朋友對戰</button></div>
+<button class="go" id="start">抽第一個地方</button><button class="ghost" id="friend" hidden>邀請朋友對戰</button></div>${follow()}
 <div id="slot"></div>
 ${mePanel()}<div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3></div>${stamps(bk)}</div>${achPanel()}`;wireAch();nameTag();$('#me').ontoggle=e=>G.meOpen=e.target.open;
 m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set('lv',G.lv)});
@@ -1451,7 +1454,7 @@ m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="�
 <div class="panel"><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['Instagram','#c13584','https://www.instagram.com/'],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
 <p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
-<div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>
+<div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>${follow()}
 ${achFresh(fresh)}${day?dayPanel():G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
