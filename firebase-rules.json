@@ -35,6 +35,33 @@
         }
       }
     },
+    "months": {
+      "$m": {
+        "$lv": {
+          ".read": true,
+          ".indexOn": "s",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            ".validate": "$lv.matches(/^[123]$/) && newData.hasChildren(['n', 's', 'w', 't']) && newData.child('w').isNumber() && newData.child('w').val() >= 300 && newData.child('w').val() < 1200 && newData.child('w').val() % 1 === 0 && 'm' + newData.child('w').val() === $m && now + 28800000 >= (11017 + 365 * ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) + (((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) - ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) % 4) / 4 + ((153 * (newData.child('w').val() % 12) + 2) - (153 * (newData.child('w').val() % 12) + 2) % 5) / 5) * 86400000 && now + 28800000 < (11017 + 365 * (((newData.child('w').val() + 1) - ((newData.child('w').val() + 1) % 12)) / 12) + ((((newData.child('w').val() + 1) - ((newData.child('w').val() + 1) % 12)) / 12) - (((newData.child('w').val() + 1) - ((newData.child('w').val() + 1) % 12)) / 12) % 4) / 4 + ((153 * ((newData.child('w').val() + 1) % 12) + 2) - (153 * ((newData.child('w').val() + 1) % 12) + 2) % 5) / 5) * 86400000",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12 && !newData.val().contains('/') && !newData.val().contains('<') && !newData.val().contains(' ') && root.child('names/' + newData.val().toLowerCase()).val() === auth.uid"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 2000 && newData.val() % 5 === 0"
+            },
+            "w": {
+              ".validate": "newData.isNumber()"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "lobby": {
       ".read": "auth != null",
       ".indexOn": "t",
@@ -230,7 +257,7 @@
       "$uid": {
         ".read": true,
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && newData.val().matches(/^([a-zA-Z0-9]{2,5}|d[0-9]{5}_[0-9]{1,2}|w[0-9]{4}_[123]_[0-9]{1,2})$/)"
+        ".validate": "newData.isString() && newData.val().matches(/^([a-zA-Z0-9]{2,5}|d[0-9]{5}_[0-9]{1,2}|m[0-9]{3}_[123]_[0-9]{1,2})$/)"
       }
     }
   }
