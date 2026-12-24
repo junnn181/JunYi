@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>台灣抽抽樂</title>
-<meta name="claude:search" content="台灣知識問答小遊戲。每題先從 13 個縣市地點隨機抽一個，飛機飛過去後回答當地的地理、歷史、美食或文化選擇題，答對收集紀念章，答錯扣一個便當，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
+<meta name="claude:search" content="台灣知識問答小遊戲。每題先從 13 個縣市地點隨機抽一個，搭高鐵、台鐵或飛機過去後回答當地的地理、歷史、美食或文化選擇題，答對收集紀念章，答錯扣一個便當，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -75,7 +75,7 @@ main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
 .go{flex:1}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 </style></head><body>
-<div id="app"><svg id="map" role="img" aria-label="台灣地圖，馬祖和金門以小框呈現"></svg><main id="m"></main></div>
+<div id="app"><svg id="map" role="img" aria-label="台灣地圖，西部有高鐵，東部與南部有台鐵，馬祖和金門以小框呈現"></svg><main id="m"></main></div>
 <script>
 {
 // 題庫：每個地點 5 題，格式 [題目, 正確答案, 錯誤, 錯誤, 錯誤, 解說]。選項順序會自動洗牌，要加題直接往陣列加一行即可。
@@ -182,6 +182,12 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 /* ---------- 地圖 ---------- */
 const COAST='M495 100L482 116L480 119L478 124L477 129L476 134L477 139L479 150L479 153L478 156L478 161L480 165L485 168L490 169L490 170L488 170L486 170L484 171L483 172L485 175L485 180L485 184L481 186L480 188L481 190L482 192L483 194L481 195L476 198L472 203L472 206L472 211L471 212L470 214L470 216L469 220L469 222L468 223L468 223L468 225L469 225L470 226L470 227L470 228L469 230L465 234L461 240L458 242L457 244L457 245L457 246L452 250L450 251L448 255L446 264L441 272L440 275L440 278L441 281L443 283L443 284L444 285L444 287L443 290L441 294L440 296L440 300L437 312L433 324L428 351L424 358L416 403L414 421L412 425L407 431L405 435L404 439L403 447L403 454L402 461L399 468L397 469L394 472L393 473L392 475L391 479L387 485L385 494L383 498L377 508L376 510L366 519L364 521L364 523L364 528L364 530L363 532L362 534L358 538L355 542L344 549L336 557L334 558L333 560L330 570L328 573L322 580L320 585L318 593L315 605L308 617L307 621L306 632L306 643L307 679L306 684L304 688L302 690L299 692L299 699L300 705L300 709L297 704L292 701L287 698L281 697L281 701L280 703L277 703L274 700L274 699L275 694L271 687L271 685L271 684L271 682L271 674L272 672L274 670L274 668L260 631L258 629L254 624L252 617L251 615L245 611L243 609L242 609L241 609L240 606L240 605L237 603L230 600L227 598L224 595L222 594L220 593L219 593L218 593L216 593L207 586L199 574L207 585L206 580L204 577L204 575L200 570L193 565L191 561L190 558L191 555L193 552L191 548L189 544L186 538L183 531L182 528L182 526L183 524L183 522L183 521L182 521L181 520L181 518L179 515L178 513L177 504L176 499L175 497L172 494L176 492L177 487L177 484L172 483L172 484L171 487L170 489L167 489L166 487L166 482L166 480L163 479L162 480L160 482L158 483L156 481L156 479L156 476L157 475L159 474L162 473L164 473L164 471L164 470L157 468L157 467L162 467L162 465L159 462L157 460L158 457L159 456L161 455L162 454L162 451L160 449L161 447L162 444L164 442L164 441L164 439L166 433L167 431L169 431L166 429L168 426L170 426L172 425L174 426L173 423L172 424L170 424L168 424L168 422L170 418L173 418L176 418L174 411L171 405L172 402L172 401L170 400L170 399L172 397L172 395L175 392L169 392L169 386L172 382L172 371L172 363L174 355L177 350L178 343L180 337L181 335L185 329L186 327L186 326L190 323L191 321L193 316L193 314L199 310L200 308L202 302L204 297L208 286L210 283L212 280L214 279L216 278L217 277L217 275L218 273L222 271L222 269L223 262L224 260L226 258L233 249L233 248L234 246L236 244L238 239L240 231L247 220L249 213L251 209L260 199L265 193L266 190L267 186L268 182L272 175L274 170L275 169L280 167L281 166L281 164L282 162L285 159L289 157L293 156L297 157L297 153L299 150L301 148L303 144L303 143L306 141L306 138L310 130L312 128L312 126L312 125L312 124L311 123L312 121L314 119L314 118L315 115L316 113L317 111L319 110L320 109L320 108L321 106L322 102L324 100L330 90L335 84L340 80L353 76L356 74L358 72L361 70L368 68L382 65L389 64L393 63L397 59L398 58L400 58L402 58L405 59L406 61L407 63L408 64L410 63L408 59L403 55L401 54L402 52L403 50L405 50L405 49L407 46L408 42L413 38L420 34L428 33L435 33L438 36L445 45L448 50L449 50L451 50L453 49L454 50L454 50L453 52L453 53L453 54L453 55L456 57L457 58L458 59L460 60L492 67L495 69L493 71L493 73L493 77L495 83L497 86L499 86L503 86L506 86L509 87L511 88L513 90L499 97L495 100Z',ISLES='M432 681L435 684L437 685L437 687L433 688L428 686L423 683L420 680L421 679L421 677L420 675L419 674L433 674L433 675L432 676L432 677L432 679L432 681ZM82 369L85 375L86 378L85 380L84 379L83 378L81 377L78 379L76 379L75 380L74 381L74 383L73 384L70 386L66 387L63 386L60 382L60 380L62 382L66 383L68 382L71 380L69 380L68 379L67 378L66 376L65 377L65 377L64 377L64 375L64 372L66 372L67 372L72 369L75 368L75 371L74 372L77 371L79 371L81 371L82 369ZM50 369L53 362L55 360L58 363L56 364L55 366L53 372L53 373L54 375L53 376L51 376L50 376L49 376L48 377L47 377L45 377L45 376L46 375L47 375L49 375L50 374L50 373L50 369ZM68 365L68 362L66 360L63 357L67 354L70 355L72 357L72 360L71 361L72 364L70 365L69 366L68 365ZM413 558L412 555L412 555L420 554L420 555L421 556L420 559L420 560L420 561L420 562L420 563L419 563L418 563L417 563L417 562L415 562L413 558ZM151 400L160 390L168 380L169 380L163 390L160 393L158 396L155 398L153 400L150 402L148 403L151 400Z';
 const KIN='M-148 186L-142 185L-137 189L-134 198L-134 204L-137 207L-142 204L-146 203L-151 203L-156 207L-159 211L-161 212L-164 211L-166 211L-167 210L-168 208L-168 208L-167 206L-166 205L-166 203L-166 202L-167 199L-167 196L-168 194L-167 194L-161 191L-154 196L-150 195L-149 189L-148 186Z';
+// 軌道：數字為 ST 的地點，陣列為中途經過的座標。ST 的 0~5 有高鐵，5~9 再回到 0 是台鐵，10 之後是離島
+const HSR=5,RING=10;
+const smooth=v=>{const p=v.map(a=>typeof a=='number'?[ST[a].x,ST[a].y]:a);return`M${p[0]}`+p.slice(0,-1).map((b,i)=>{const a=p[Math.max(0,i-1)],c=p[i+1],d=p[Math.min(p.length-1,i+2)],k=7;
+return`C${b[0]+(c[0]-a[0])/k} ${b[1]+(c[1]-a[1])/k} ${c[0]-(d[0]-b[0])/k} ${c[1]-(d[1]-b[1])/k} ${c[0]} ${c[1]}`}).join('')};
+const WEST=[0,[372,92],1,[298,190],2,[250,330],3,[207,445],4,[191,528],5];
+const EAST=[5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],[502,87],[476,68],0];
 const icon=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${s.art}</svg>`;
 const vars=s=>`style="--A:${s.k[0]};--B:${s.k[1]};--C:${s.k[2]}"`;
 const hills=[[428,190,20],[395,200,24],[418,222,26],[365,238,24],[392,262,30],[350,285,26],[380,312,30],[346,335,26],[376,362,28],[352,400,30],[318,430,24],[340,448,28],[300,470,24],[322,492,26],[288,515,22],[306,540,24],[284,565,18],[292,592,15]];
@@ -194,22 +200,47 @@ map.innerHTML=`<path class="wave" d="${waves.join('')}" fill="none" stroke="var(
 ${hills.map(([x,y,s])=>`<path fill="var(--hill)" d="M${x-s} ${y}q${s*.6}-${s*.2} ${s*.8}-${s} ${s*.2}-${s*.3} ${s*.4} 0 ${s*.25} ${s*.8} ${s*.8} ${s}z"/><path fill="var(--hill2)" d="M${x} ${y-s*1.14}q${s*.12} 0 ${s*.2} ${s*.14} ${s*.25} ${s*.8} ${s*.8} ${s}h-${s*.9}q${s*.3}-${s*.5}-${s*.1}-${s*1.14}z"/>`).join('')}
 ${[[10,8],[10,142]].map(([x,y])=>`<rect x="${x}" y="${y}" width="162" height="122" rx="12" fill="var(--sea2)" stroke="var(--foam)" stroke-width="2"/>`).join('')}
 <g fill="var(--land)" stroke="var(--sand)" stroke-width="3" stroke-linejoin="round"><path d="M36 74q4-9 14-6 8-6 17 0 6 5-2 9-8 1-12 6-6 4-9-2-9 0-8-7zM80 50q6-9 14-5 9-5 13 2-2 8-11 7-9 5-16-4zM128 30q7-7 14-2 8 1 5 7-8 5-13 1-8 1-6-6zM40 110q5-6 11-2 4 6-4 8-8 0-7-6zM62 104q6-5 10 0 1 6-5 6-7 0-5-6zM20 200q3-8 9-4 5 6 1 12-7 3-10-8z"/><path d="${KIN}" transform="translate(391 -218) scale(2.1)" stroke-width="1.4"/></g>
+<path d="${smooth(EAST)}" fill="none" stroke="#0d2c36" stroke-width="6"/><path id="tra" d="${smooth(EAST)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="${smooth(WEST)}" fill="none" stroke="#fff" stroke-width="8"/><path id="hsr" d="${smooth(WEST)}" fill="none" stroke="#f0641e" stroke-width="4"/>
+<text x="234" y="334" text-anchor="end">高鐵</text><text x="374" y="450" text-anchor="end">台鐵</text>
 <path id="trail" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
 ${ST.map(s=>`<g class="ic" ${vars(s)}>${icon(s,s.ic[0]-29,s.ic[1]-29,58)}</g>`).join('')}
 ${ST.map(s=>`<g class="stop"><circle cx="${s.x}" cy="${s.y}" r="6"/><text x="${s.l?s.l[0]:s.x+s.t*12}" y="${s.l?s.l[1]:s.y+(s.n=='台北'?-20:s.n=='高雄'?-8:5)}" text-anchor="${s.t<0?'end':'start'}">${s.n}</text></g>`).join('')}
+${[2,1,0].map(i=>`<g class="car tra"><rect x="-13" y="-7" width="26" height="14" rx="${i?3:6}" fill="#f0641e" stroke="#fff" stroke-width="2"/><path d="M-12 0h24" stroke="#fff" stroke-width="3"/>${i?'':'<path d="M5-4q5 4 0 8z" fill="#0d2c36"/>'}</g>`).join('')}
+${[2,1,0].map(i=>`<g class="car hsr"><path d="${i?'M-13-7h26v14h-26z':'M-13-7H2Q18-6 22 0 18 6 2 7h-15z'}" fill="#fff" stroke="#0d2c36" stroke-width="1.8" stroke-linejoin="round"/><path d="M-13-4H${i?13:6}M-13 4H${i?13:6}" stroke="#f0641e" stroke-width="2.4"/>${i?'':'<path d="M8-3.5q7 3.5 0 7z" fill="#0d2c36"/>'}</g>`).join('')}
 <g id="plane"><path d="M4 0-6-19h-6l5 19-5 19h6zM-12 0l-6-8h-4l3 8-3 8h4z" fill="#f0641e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M18 0q-3-5-10-5h-26q-5 5 0 10H8q7 0 10-5z" fill="#fff" stroke="#0d2c36" stroke-width="1.5"/><path d="M9-3q4 0 6 3-2 3-6 3z" fill="#0d2c36"/></g>`;
 const icons=[...map.querySelectorAll('g.ic')],stops=[...map.querySelectorAll('.stop')],plane=$('#plane'),trail=$('#trail');
 let spot=[0,0],anim=0;
 function place(){const w=map.clientWidth||1,h=map.clientHeight||1;let H=Math.max(740,590*h/w),cx=295,cy=352;
 if(narrow.matches&&app.classList.contains('play')&&!app.classList.contains('draw')){H=250;[cx,cy]=spot}
 map.setAttribute('viewBox',`${cx-H*w/h/2} ${cy-H/2} ${H*w/h} ${H}`)}
+const line={};
+for(const [m,v] of [['hsr',WEST],['tra',EAST]]){const el=$('#'+m),at={};v.forEach((s,i)=>{if(typeof s!='number')return;
+// 找出地點在軌道上的位置
+let best=0,bd=1e9;const L=el.getTotalLength();for(let d=0;d<=L;d++){const p=el.getPointAtLength(d),q=Math.hypot(p.x-ST[s].x,p.y-ST[s].y);if(q<bd){bd=q;best=d}}at[m=='tra'&&!s?RING:s]=best});
+line[m]={el,at,L:el.getTotalLength(),cars:[...map.querySelectorAll('.car.'+m)].reverse()}}
+const only=m=>{plane.style.display=m=='air'?'':'none';for(const k in line)line[k].cars.forEach(c=>c.style.display=m==k?'':'none')};
+// 軌道上一點，超出端點時沿切線延伸，讓後面的車廂不會疊在一起
+function on(l,d){const e=Math.min(l.L,Math.max(0,d)),p=l.el.getPointAtLength(e),x=d-e;if(!x)return p;const q=l.el.getPointAtLength(e?e-2:2),s=e?1:-1;return{x:p.x+(p.x-q.x)/2*x*s,y:p.y+(p.y-q.y)/2*x*s}}
+function roll(m,d,dir){const l=line[m];l.cars.forEach((c,i)=>{const e=d-dir*i*28,p=on(l,e),a=on(l,e-dir*6),b=on(l,e+dir*6);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
+const p=on(l,d);spot=[p.x,p.y];place()}
 function put(x,y,a){spot=[x,y];plane.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);place()}
-function park(j){cancelAnimationFrame(anim);trail.setAttribute('d','M0 0');put(ST[j].x,ST[j].y,-20)}
-// 從地點 a 飛到地點 b
-function fly(a,b,done){const A=ST[a],B=ST[b],D=Math.hypot(B.x-A.x,B.y-A.y);if(a==b||calm.matches){park(b);return done()}
-trail.setAttribute('d',`M${A.x} ${A.y}Q${(A.x+B.x)/2} ${(A.y+B.y)/2-D*.22} ${B.x} ${B.y}`);
-const l=trail.getTotalLength(),T=700+D*1.6,t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T)),d=(k<.5?2*k*k:1-(2-2*k)**2/2)*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));
-put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI);k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+function park(j){cancelAnimationFrame(anim);trail.setAttribute('d','M0 0');const m=j>=RING?'air':j<=HSR?'hsr':'tra';only(m);m=='air'?put(ST[j].x,ST[j].y,-20):roll(m,line[m].at[j],j?1:-1)}
+const ease=k=>k<.5?2*k*k:1-(2-2*k)**2/2;
+function run(T,step,done){const t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T));step(ease(k));k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+// 本島路線：比較順時針與逆時針，回傳較快的 [{m:高鐵或台鐵, a, b}]
+function route(a,b){const go=dir=>{const legs=[];let i=a,cost=0;while(i!=b){let x=i,y;if(dir>0)y=x+1;else{x=x||RING;y=x-1}const m=Math.min(x,y)<HSR?'hsr':'tra',l=line[m];
+cost+=Math.abs(l.at[y]-l.at[x])/(m=='hsr'?3:1);const z=legs.at(-1);z?.m==m?z.b=y:legs.push({m,a:x,b:y});i=y%RING}return{legs,cost}};
+const p=go(1),q=go(-1);return(p.cost<=q.cost?p:q).legs}
+// 從地點 a 移動到地點 b：離島搭飛機，本島搭高鐵或台鐵
+function travel(a,b,say,done){if(a==b||calm.matches){park(b);return done()}
+const A=ST[a],B=ST[b];trail.setAttribute('d','M0 0');
+if(a>=RING||b>=RING){const D=Math.hypot(B.x-A.x,B.y-A.y);only('air');say(`搭飛機，${A.n} → ${B.n}`);
+trail.setAttribute('d',`M${A.x} ${A.y}Q${(A.x+B.x)/2} ${(A.y+B.y)/2-D*.22} ${B.x} ${B.y}`);const l=trail.getTotalLength();
+return run(700+D*1.6,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},done)}
+const legs=route(a,b),next=n=>{const g=legs[n];if(!g)return done();const l=line[g.m],x=l.at[g.a],y=l.at[g.b],len=Math.abs(y-x);only(g.m);
+say(`${n?'轉乘':'搭'}${g.m=='hsr'?'高鐵':'台鐵'}，${ST[g.a%RING].n} → ${ST[g.b%RING].n}`);
+run(g.m=='hsr'?500+len*1.8:500+len*2.8,k=>roll(g.m,x+(y-x)*k,Math.sign(y-x)),()=>setTimeout(()=>next(n+1),legs[n+1]?350:150))};next(0)}
 
 /* ---------- 遊戲 ---------- */
 let G={scr:'home',timed:mem.get('timed',true)};
@@ -228,11 +259,11 @@ if(ok){const b=new Set(mem.get('stamps',[]));b.add(here());mem.set('stamps',[...
 if(!G.lives||G.i==TURNS-1){G.best=mem.get('best10',0);if(G.score>G.best)mem.set('best10',G.score)}show()}
 function next(){if(G.scr!='a')return;if(!G.lives||G.i==TURNS-1){G.scr='end';return show()}
 G.i++;G.scr='go';draw()}
-// 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再飛過去
+// 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
 function draw(){show();const pool=G.tour.slice(0,G.i),rest=[...ST.keys()].filter(j=>!pool.includes(j)),to=here(),from=G.i?G.tour[G.i-1]:0,big=$('#pick'),hops=calm.matches?0:15;let last=-1,k=0;
 const light=j=>{stops.forEach((e,i)=>e.classList.toggle('pick',i==j));big.textContent=ST[j].n;last=j};
 const hop=()=>{if(k++<hops){light(mix(rest.filter(j=>j!=last&&(k<hops||j!=to)))[0]??to);setTimeout(hop,60+k*k*1.3)}
-else{light(to);$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');fly(from,to,arrive)},800)}};hop()}
+else{light(to);$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');travel(from,to,s=>$('#told').textContent=s,arrive)},800)}};hop()}
 function arrive(){const j=here(),u=mem.get('used',{}),a=u[j]||[];u[j]=a.length>=ST[j].q.length-1?[G.qs[j]]:[...a,G.qs[j]];mem.set('used',u);
 G.scr='q';G.left=LAP;G.hid=[];G.pick=null;show()}
 function hint(){if(!G.hints||G.hid.length||G.scr!='q')return;G.hints--;G.hid=mix([2,3,4]).slice(0,2);show()}
@@ -241,7 +272,7 @@ function show(){const s=G.scr;app.className=s=='home'||s=='end'?s:s=='go'?'play 
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a')&&i==here())});
 if(s=='home'){const best=mem.get('best10',0),bk=mem.get('stamps',[]);
-m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就飛去哪裡答題。每局隨機抽 ${TURNS} 個地方，答對收集當地紀念章，答錯少一個便當，三個便當都沒了就得回家。</p>
+m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。每局隨機抽 ${TURNS} 個地方，答對收集當地紀念章，答錯少一個便當，三個便當都沒了就得回家。</p>
 <div class="panel"><fieldset class="modes" aria-label="遊戲模式"><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>限時挑戰</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒模式</b><small>不限時間，慢慢想</small></label></fieldset>
 <button class="go" id="start">抽第一個地方</button></div>
 <div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3>${best?`<span>最高分 <b>${best}</b></span>`:''}</div>${stamps(bk)}</div>`;
