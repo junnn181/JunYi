@@ -620,7 +620,10 @@ return new Promise(r=>c.toBlob(r,'image/png'))}
 // 結算畫面的圖卡與按鈕
 async function wireShare(){const run=G,img=$('#card'),blob=await drawCard();if(G!=run||G.scr!='end'||!img.isConnected)return;const src=URL.createObjectURL(blob);img.src=src;
 const file=new File([blob],`taiwan-quiz-${run.score}.png`,{type:'image/png'}),save=$('#save'),sys=$('#sys'),say=s=>$('#note').textContent=s;
-$('#copy').onclick=async()=>{const s=shareText()+' '+SITE.url;try{await navigator.clipboard.writeText(s);say('已複製，貼到想分享的地方就可以了。')}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
+const copy=async done=>{const s=shareText()+' '+SITE.url;try{await navigator.clipboard.writeText(s);say(done)}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
+$('#copy').onclick=()=>copy('已複製，貼到想分享的地方就可以了。');
+// IG 不能從網頁直接帶入圖文：手機可用系統分享就直接送圖，否則先複製文字再打開 IG
+$('.share a').onclick=e=>{if(!sys.hidden){e.preventDefault();sys.click()}else copy('文字和連結已複製。到 IG 發文時，選剛才儲存或截圖的成績圖卡，再貼上文字。')};
 if(!window.claude?.use){if(navigator.canShare?.({files:[file]})){sys.hidden=false;sys.onclick=()=>navigator.share({files:[file],text:shareText()+' '+SITE.url}).catch(()=>{})}
 save.hidden=false;save.onclick=()=>{const a=document.createElement('a');a.href=src;a.download=file.name;a.click()};return}
 const dl=await window.claude.use('downloads').catch(()=>null);if(!dl||!save.isConnected)return;save.hidden=false;save.onclick=async()=>{try{await dl.save({filename:file.name,data:blob});say('圖片已儲存。')}catch{say('沒有儲存成功，可以改用截圖。')}}}
@@ -721,9 +724,9 @@ else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick
 else{const r=right(),miss=G.res.filter(x=>!x.ok);
 const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
 m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${RANK(r)}，${G.score} 分，${LEVEL[G.lv]}，答對 ${r} 題，共 ${TURNS} 題"></div>
-<div class="panel"><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['LINE','#067d38','https://social-plugins.line.me/lineit/share?url='+U+'&text='+T],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
+<div class="panel"><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['Instagram','#c13584','https://www.instagram.com/'],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
-<p class="hint" id="note" role="status">要發 Instagram 或限時動態，請截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
+<p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
 <div class="row"><button class="go" id="again">再抽一次</button><button class="ghost" id="home">回到首頁</button></div></div>
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
