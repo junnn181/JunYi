@@ -1312,7 +1312,9 @@ if(a?.exp>Date.now()+6e5)return a;
 if(a){const q=await post(`${FB.tok}/token?key=${FB.key}`,'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.again),'application/x-www-form-urlencoded');if(q.ok){const d=await q.json();return save(d.user_id,d.id_token,d.refresh_token,d.expires_in)}if(q.status>=500||q.status==429)throw Error('net')}
 const q=await post(`${FB.id}/accounts:signUp?key=${FB.key}`,'{"returnSecureToken":true}','application/json');if(!q.ok)throw Error('net');const d=await q.json();return save(d.localId,d.idToken,d.refreshToken,d.expiresIn)})().finally(()=>signing=null);
 const dbGet=async(p,q='')=>{const r=await fetch(`${FB.db}/${p}.json?${q}`,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Object.assign(Error('net'),{no:r.status==401||r.status==403});return r.json()};
-const dbPut=async(p,v)=>{const a=await account(),r=await fetch(`${FB.db}/${p}.json?auth=${a.token}`,{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(9000)});if(r.status==401||r.status==403)throw Error('denied');if(!r.ok)throw Error('net')};
+// 省流量：同一個排行榜 60 秒內重複打開就用剛才的資料，舊週榜不太會變所以留 10 分鐘。自己寫入新成績時全部清掉，才看得到最新名次
+let hotBox={};const hotGet=async(p,q='')=>{const k=p+'?'+q,c=hotBox[k];if(c&&Date.now()-c.at<(p.startsWith('weeks')?6e5:6e4))return c.v;const box=hotBox,v=await dbGet(p,q);box[k]={at:Date.now(),v};return v};
+const dbPut=async(p,v)=>{if(/^(days|months|weeks|rank)\//.test(p))hotBox={};const a=await account(),r=await fetch(`${FB.db}/${p}.json?auth=${a.token}`,{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(9000)});if(r.status==401||r.status==403)throw Error('denied');if(!r.ok)throw Error('net');if(/^(days|months|weeks|rank)\//.test(p))hotBox={}};
 const nameKey=n=>encodeURIComponent(n.toLowerCase()),rowAt=(lv,uid)=>`weeks/w${weekNo()}/${lv}/${uid}`;
 const monAt=(lv,uid)=>`months/m${monNo()}/${lv}/${uid}`,entry=(n,s,w=monNo())=>({n,s,w,t:{'.sv':'timestamp'}});
 // 取 ID：先搶先贏，改名時這個月已有的成績一起換成新 ID，再放掉舊的
@@ -1332,11 +1334,11 @@ const lbPanel=()=>LIVE?`<div class="panel" id="lb"><h3>月榜</h3>${oldTabs('本
 :FB.key?`<div class="panel"><h3>本月排行榜</h3><p style="margin:0"><a href="${SITES.pages.url}" target="_blank" rel="noopener">到正式版挑戰</a>，取一個 ID 就能登上月榜，也能和其他玩家排位對戰。</p></div>`:'';
 // 前 20 名 [[玩家, 成績], …]。已經結算的榜單不會再變，抓過就存起來，不重複下載
 const ended=root=>{const[,k,n]=root.match(/\/([dm])(\d+)/);return k=='d'?Date.now()+288e5>=(+n+1)*864e5+12e5:Date.now()+288e5>=monDay(+n+1)*864e5+12e4};
-async function topOf(root){const c=mem.get('tops',{});if(c[root])return c[root];const done=ended(root),rows=Object.entries(await pull(root,p=>dbGet(p,`orderBy="s"&limitToLast=${TOP}`))).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).slice(0,TOP);
+async function topOf(root){const c=mem.get('tops',{});if(c[root])return c[root];const done=ended(root),rows=Object.entries(await pull(root,p=>hotGet(p,`orderBy="s"&limitToLast=${TOP}`))).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).slice(0,TOP);
 if(done){const n=Object.entries({...mem.get('tops',{}),[root]:rows.map(([u,e])=>[u,{n:e.n,s:e.s}])});mem.set('tops',Object.fromEntries(n.slice(-8)))}return rows}
 async function board(lv,wait){const box=$('#board');if(!box)return;const day=lv=='day',no=(day?G.scr=='end'?G.day:dayNo():monNo())-old,root=day?`days/d${no}`:`months/m${no}/${lv}`,when=old?day?dayText(no):'上個月':day?'今天':'本月';m.querySelectorAll('[data-old]').forEach(b=>{b.setAttribute('aria-pressed',!!+b.dataset.old==old);b.onclick=()=>{old=!!+b.dataset.old;board(lv)}});m.querySelectorAll('[data-lb]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lb==lv);b.onclick=()=>board(+b.dataset.lb)});
 const turn=box.turn=(box.turn||0)+1;box.innerHTML='<p>排行榜載入中</p>';const mine=mem.get('acct',null)?.uid;
-try{if(wait)await wait;const rows=await topOf(root),at=rows.findIndex(r=>r[0]==mine),me=at<0&&mine?(await pull(root,async p=>{const e=await dbGet(p+'/'+mine);return e&&{[mine]:e}}))[mine]:null;
+try{if(wait)await wait;const rows=await topOf(root),at=rows.findIndex(r=>r[0]==mine),me=at<0&&mine?(await pull(root,async p=>{const e=await hotGet(p+'/'+mine);return e&&{[mine]:e}}))[mine]:null;
 if(box.turn!=turn||!box.isConnected)return;
 box.innerHTML=(at>=0?`<p><b>你${old?'':'目前'}是${when}第 ${at+1} 名</b></p>`:me?`<p><b>你${when}${day?'':'最高'} ${+me.s} 分，${old?'沒有':'還沒'}進前 ${TOP} 名</b></p>`:'')+(rows.length?`<ol class="rank">${rows.map(([u,e],i)=>`<li class="${u==mine?'me':''}"><b>${i+1}</b><span>${esc(pub(e.n,u))}</span><span>${+e.s} 分</span></li>`).join('')}</ol>`:old?`<p>${when}沒有人上榜。</p>`:`<p>${when}還沒有人上榜，第一名等你來拿。</p>`)}
 catch{if(box.turn!=turn||!box.isConnected)return;box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=()=>board(lv,wait&&G.scr=='end'?sent=G.mode=='day'?dayPut():submit(G.lv,G.score):null)}}
@@ -1502,7 +1504,8 @@ while(on()){try{
 if(d.room?.b){for(let k=0;k<24&&on()&&d.room?.b;k++)await wait(500);if(!on())break;if(d.room?.b){dbPut(`rooms/${d.id}/q/${d.z}`,true).catch(()=>{});reset(d)}continue}
 if(!d.id){await host(d);continue}
 if(Date.now()-d.beat>6000){d.beat=Date.now();await dbPut(`lobby/${d.uid}/t`,NOW)}
-const all=await dbAuth('lobby','orderBy="t"&limitToLast=40')||{},my=all[d.uid];if(!on())break;
+// 知道伺服器時間後，只拿最近 20 秒還在等的人
+const all=await dbAuth('lobby',`orderBy="t"${d.seen?'&startAt='+(d.seen-2e4):''}&limitToLast=40`)||{},my=all[d.uid];if(my)d.seen=my.t;if(!on())break;
 const p=my&&Object.entries(all).filter(([u,e])=>u!=d.uid&&e.v==QV&&my.t-e.t<2e4&&!d.skip.has(e.id)&&(e.c<my.c||e.c==my.c&&u<d.uid)&&(Math.abs(e.r-d.r)<=200||Date.now()-d.t0>8000)).sort((a,b)=>Math.abs(a[1].r-d.r)-Math.abs(b[1].r-d.r))[0];
 if(p&&!d.room?.b){const old=d.id;let free=true;try{await dbPut('rooms/'+old,null)}catch(e){if(e.message!='denied')throw e;free=false}
 // 自己的房間已經有人進來就留下，否則關掉自己的房間去加入對方
@@ -1536,7 +1539,7 @@ addEventListener('pagehide',()=>{const d=D,a=mem.get('acct',null);if(!d?.uid||d.
 if(d.id&&(d.z=='b'||d.room?.b))fetch(`${FB.db}/rooms/${d.id}/q/${d.z}.json?auth=${a.token}`,{method:'PUT',body:'true',keepalive:true}).catch(()=>{})});
 // 紀錄對戰：等不到真人時，跟其他玩家之前打完的一場比。ghosts/玩家 = {n, r, v 題庫版本, q 出題種子, x 七題作答（每題 4 碼：選項＋得分）, t}
 // 不計段位分數，自己這場也不會再存成紀錄，免得同一組題目一直流傳
-async function ghosts(d){try{const seen=mem.get('gq',[]),all=await dbAuth('ghosts','orderBy="t"&limitToLast=40')||{};
+async function ghosts(d){try{const seen=mem.get('gq',[]),all=await dbAuth('ghosts','orderBy="t"&limitToLast=25')||{};
 d.gs=Object.entries(all).filter(([u,e])=>u!=d.uid&&e.v==QV&&!seen.includes(e.q)&&/^([0-4]\d{3}){7}$/.test(e.x)).sort((a,b)=>Math.abs(a[1].r-d.r)-Math.abs(b[1].r-d.r)).slice(0,8)}catch{d.gs=[]}}
 async function ghostDuel(d){if(D!=d||d.on||d.room?.b)return;const[u,e]=mix(d.gs)[0];
 // 先關掉自己的房間；關不掉代表剛好有真人進來，就留下來跟真人打
@@ -1587,7 +1590,7 @@ const meter=r=>{const k=tier(r),a=TIER[k],b=TIER[k+1];return`<div class="tier">$
 const rankPanel=()=>`<div class="panel" id="lb"><h3>我的段位</h3><div id="mine" role="status"><p>載入中</p></div><ol class="tiers">${TIER.map(t=>`<li>${badge(t[1],40)}<b>${t[0]}</b><span>${t[1]} 分</span></li>`).join('')}</ol><p class="hint">贏一場加 ${WIN} 分，平手加 ${TIE} 分。輸了依段位扣 0 到 ${TIER[5][2]} 分，段位越高扣越多。中途離開算輸。</p></div>
 <div class="panel"><h3>對戰排行榜</h3><div id="board" role="status"></div></div>`;
 async function rankBoard(){const box=$('#board');if(!box)return;box.innerHTML='<p>排行榜載入中</p>';const uid=mem.get('acct',null)?.uid;
-try{const[top,my]=await Promise.all([dbGet('rank',`orderBy="r"&limitToLast=${TOP}`),uid?dbGet('rank/'+uid):null]);if(!box.isConnected)return;const rows=Object.entries(top||{}).sort((a,b)=>b[1].r-a[1].r||b[1].w-a[1].w);
+try{const[top,my]=await Promise.all([hotGet('rank',`orderBy="r"&limitToLast=${TOP}`),uid?hotGet('rank/'+uid):null]);if(!box.isConnected)return;const rows=Object.entries(top||{}).sort((a,b)=>b[1].r-a[1].r||b[1].w-a[1].w);
 if($('#mine'))$('#mine').innerHTML=meter(my?.r||0)+`<p class="hint">${my&&(bump('hi',+my.r),bump('dw',+my.w)),my?`打過 ${+my.g} 場，贏了 ${+my.w} 場`:'還沒有對戰紀錄'}</p>`;
 box.innerHTML=rows.length?`<ol class="rank duel">${rows.map(([u,e],i)=>`<li class="${u==uid?'me':''}"><b>${i+1}</b>${badge(e.r,26)}<span>${esc(pub(e.n,u))}</span><span>${+e.r} 分</span></li>`).join('')}</ol>`:'<p>還沒有人打過排位，來當第一個。</p>'}
 catch{if(!box.isConnected)return;if($('#mine'))$('#mine').innerHTML='<p>暫時讀不到。</p>';box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=rankBoard}}
