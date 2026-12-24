@@ -97,6 +97,11 @@ dialog form{display:grid;gap:14px}dialog textarea,.link{width:100%;font:inherit;
 .ach li{display:grid}.ach li>*{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:none;line-height:1.4;width:100%}
 .ach svg{grid-row:span 2;width:40px;height:40px}.ach small{color:var(--soft);font-size:14px}.ach [aria-pressed=true]{border-color:var(--blue);background:light-dark(#e4effa,#15405f)}.ach .off b{color:var(--soft)}
 summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+*{margin-top:12px!important}.ttl{align-self:start;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 10px;font-weight:700;font-size:15px}
+/* 我的數據 */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.nums div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column-reverse;justify-content:flex-end}.nums dt{color:var(--soft);font-size:14px;line-height:1.4}.nums dd{margin:0;font-size:26px;font-weight:900;line-height:1.25}.nums dd small{font-size:15px;margin-left:2px}
+#me h4{margin:20px 0 6px!important;font-size:16px}.hb{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;line-height:1.4}.hb i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:light-dark(#dfe9eb,#25444e);overflow:hidden}.hb i::before{content:"";display:block;height:100%;width:var(--v);background:light-dark(#1d66ad,#5aa0e6);border-radius:0 4px 4px 0}.hb span{color:var(--soft);font-variant-numeric:tabular-nums}.hb span b{color:var(--ink)}
+.wk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;line-height:1.4}.wk li{display:grid;grid-template-rows:112px auto}.wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:2px solid var(--line);font-variant-numeric:tabular-nums}.wk i{width:min(24px,70%);height:var(--h);background:light-dark(#1d66ad,#5aa0e6);border-radius:4px 4px 0 0}.wk span{color:var(--soft)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px}
 /* 地圖 */
 #map text{font:900 15px "Noto Sans TC","PingFang TC",sans-serif;fill:light-dark(#0d2c36,#fff);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
 .ic{--a:var(--sea2);--b:var(--foam);--c:var(--foam)}
@@ -104,7 +109,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 #map .got,.got .ic{--a:var(--A);--b:var(--B);--c:var(--C)}
 .stop circle{fill:#fff;stroke:#0c4a8a;stroke-width:4}.stop.pick circle{r:17px;fill:#f0641e;stroke:#fff;stroke-width:5px}.stop.now circle{fill:#f0641e;stroke:#fff}
 .wave{animation:w 7s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(14px)}}
-@media(max-width:1000px){.lv,.lv.four{grid-template-columns:1fr;gap:8px}.lv label{display:flex;justify-content:space-between;align-items:center;gap:10px}.lv small{flex:none}}
+@media(max-width:1000px){.nums{grid-template-columns:1fr 1fr}.lv,.lv.four{grid-template-columns:1fr;gap:8px}.lv label{display:flex;justify-content:space-between;align-items:center;gap:10px}.lv small{flex:none}}
 @media(max-width:699px){
 #app{display:block}#map{position:relative;height:38vh;height:38dvh}
 #snd{position:absolute;flex-direction:column;left:8px;top:8px}
@@ -788,7 +793,7 @@ G={scr:'go',mode:'day',timed:true,lv:G.lv,day,tour,qs,types,ord,i:log.length,res
 if(G.i>=tour.length){G.i=tour.length-1;dayEnd();G.scr='end';return show()}park(G.i?tour[G.i-1]:0);draw()}
 // 題目一出現就先記成沒答，避免重新整理偷看答案或重來
 const dayLog=(p,gain)=>{const g=mem.get('dg',null),log=g?.d==G.day?g.log:[];log[G.i]=[p,gain];mem.set('dg',{d:G.day,log,h:G.hints})};
-function dayEnd(){const y=mem.get('dy',null);if(y&&y.d>=G.day)return;const run=y?.d==G.day-1?y.run+1:1;mem.set('dy',{d:G.day,s:G.score,run,max:Math.max(run,y?.max||0)});if(right()==G.tour.length)bump('dp');if(LIVE){sent=dayPut();sent.catch(()=>{})}}
+function dayEnd(){const y=mem.get('dy',null);if(y&&y.d>=G.day)return;const run=y?.d==G.day-1?y.run+1:1;mem.set('dy',{d:G.day,s:G.score,run,max:Math.max(run,y?.max||0)});const x=diary();x.d[G.day]=G.score;for(const k in x.d)if(k<G.day-30)delete x.d[k];mem.set('pd',x);played('day');if(right()==G.tour.length)bump('dp');if(LIVE){sent=dayPut();sent.catch(()=>{})}}
 async function dayPut(){const n=mem.get('nick','');if(!n)return;const{uid}=await account(),at=`days/d${G.day}/${uid}`,s=G.score;if(!await dbGet(at))await dbPut(at,{n,s,d:G.day,t:NOW})}
 const dayPanel=()=>`<div class="panel" id="lb"><div class="row"><h3>${dayText(G.scr=='end'?G.day:dayNo())} 每日挑戰</h3><span class="hint">${streak()?`已連續 ${streak()} 天`:'今天開始累積連續天數'}</span></div>${LIVE?'<div id="board" role="status"></div>':''}<p class="hint">所有人今天的 ${DAYLV.length} 題都一樣，每人每天只能玩一次。每天零點換新題目。</p></div>`;
 
@@ -813,6 +818,22 @@ function achPanel(){const x=achNow(),got=mem.get('ach',[]),now=mem.get('title','
 <ul class="ach">${[...ACH].sort((a,b)=>got.includes(b[0])-got.includes(a[0])).map(a=>got.includes(a[0])?`<li><button data-ach="${a[0]}" aria-pressed="${now==a[0]}">${medal(1)}<b>${a[1]}</b><small>${now==a[0]?'使用中的稱號':a[2]}</small></button></li>`:`<li><div class="off">${medal(0)}<b>${a[1]}</b><small>${a[2]}${a[3]>1?`（${Math.min(a[4](x),a[3])}／${a[3]}）`:''}</small></div></li>`).join('')}</ul></details>`}
 function wireAch(){const box=$('#ach');if(!box)return;box.ontoggle=()=>G.achOpen=box.open;box.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const k=b.dataset.ach;mem.set('title',mem.get('title','')==k?'':k);G.achOpen=true;box.outerHTML=achPanel();wireAch();$(`[data-ach="${k}"]`).focus({preventScroll:true});nameTag()})}
 const nameTag=()=>{const e=$('#ttl');if(e){e.textContent=title();e.hidden=!title()}};
+
+/* ---------- 我的數據：只存在這個瀏覽器 ---------- */
+// pd：a 類型、l 難度、p 地點都是 {代號:[答對, 作答]}，g 各模式場數，d 每日挑戰分數（最近 30 天），t [作答秒數總和, 題數]，r 目前連對，m 最長連對，s 開始統計的日期
+const diary=()=>{const y=mem.get('dy',null);return{a:{},l:{},p:{},g:{},d:y?{[y.d]:y.s}:{},t:[0,0],r:0,m:0,s:dayNo(),...mem.get('pd',{})}};
+function note(ok,p){const x=diary(),q=cur(),add=(o,k)=>{const v=o[k]||[0,0];o[k]=[v[0]+(ok?1:0),v[1]+1]};add(x.a,q[7]);add(x.l,q[6]);add(x.p,here());if(G.timed&&p){x.t[0]=Math.round((x.t[0]+LAP-G.left)*10)/10;x.t[1]++}x.r=ok?x.r+1:0;x.m=Math.max(x.m,x.r);mem.set('pd',x)}
+const played=k=>{const x=diary();x.g[k]=(x.g[k]||0)+1;mem.set('pd',x)};
+function mePanel(){const x=diary(),L=Object.values(x.l),n=L.reduce((a,v)=>a+v[1],0),ok=L.reduce((a,v)=>a+v[0],0),pc=v=>Math.round(v[0]/v[1]*100),today=dayNo();
+const bar=(name,v)=>`<li><b>${name}</b><span>${v?`<b>${pc(v)}%</b>　${v[1]} 題對 ${v[0]} 題`:'還沒答過'}</span><i style="--v:${v?pc(v):0}%"></i></li>`;
+const far=Object.entries(x.p).filter(e=>e[1][1]>=3).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][1]-a[1][1]),half=Math.min(3,far.length>>1),top=far.slice(0,half),low=far.slice(far.length-half).reverse(),spot=e=>bar(ST[e[0]].n,e[1]);
+const week=[6,5,4,3,2,1,0].map(k=>today-k),days=Object.keys(x.d).length;
+return`<details class="panel" id="me" ${G.meOpen?'open':''}><summary>我的數據${n?`：答對率 ${pc([ok,n])}%`:''}</summary>${n?`<dl class="nums">${[['作答題數',n,'題'],['答對率',pc([ok,n]),'%'],['最長連續答對',x.m,'題'],['平均作答時間',x.t[1]?(x.t[0]/x.t[1]).toFixed(1):'－',x.t[1]?'秒':'']].map(([t,v,u])=>`<div><dt>${t}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>
+<h4>各類型答對率</h4><ul class="hb">${TYPE.map(T=>bar(T[1],x.a[T[0]])).join('')}</ul><h4>各難度答對率</h4><ul class="hb">${[1,2,3].map(k=>bar(LEVEL[k],x.l[k])).join('')}</ul>
+${half?`<div class="duo"><div><h4>最拿手的地方</h4><ul class="hb">${top.map(spot).join('')}</ul></div><div><h4>可以再加強的地方</h4><ul class="hb">${low.map(spot).join('')}</ul></div></div>`:'<h4>最拿手的地方</h4><p class="hint">同一個地方答滿 3 題後，就會開始比較。</p>'}`:'<p>玩完一題，這裡就會開始累積你的答對率、最拿手的縣市和作答速度。</p>'}
+${days?`<h4>每日挑戰最近 7 天</h4><ol class="wk">${week.map(d=>{const v=x.d[d];return`<li><div>${v==null?'<span aria-label="沒玩">－</span>':`${v}<i style="--h:${v/1000*84}px"></i>`}</div><span>${d==today?'今天':dayText(d)}</span></li>`}).join('')}</ol>`:''}
+${Object.keys(x.g).length?`<h4>玩過的場數</h4><p>${[['day','每日挑戰'],['week','週榜挑戰'],['free','悠閒模式'],['duel','排位對戰'],['friend','朋友對戰']].filter(([k])=>x.g[k]).map(([k,t])=>`${t} ${x.g[k]} 場`).join('、')}</p>`:''}
+<p class="hint">從 ${dayText(x.s)} 開始統計。資料只存在這個瀏覽器，別人看不到，清除瀏覽資料就會不見。</p></details>`}
 
 /* ---------- 題目回報：寫進 reports/地點_題號/玩家，只有資料庫管理者看得到 ---------- */
 const BUG=['答案有誤','題目看不懂','有錯字','其他'],told=new Set;
@@ -904,7 +925,7 @@ if(G.pick==null){const was=Math.ceil(G.left);G.left=Math.max(0,(G.end-t)/1000);c
 else if(t>G.end+13000)duelEnd(d)}
 function duelAnswer(p){if(G.scr!='q'||G.pick!=null)return;G.pick=p;G.gain=p==1?100+Math.ceil(G.left)*5:0;Snd.fire('tap');send(D,G.i+1,p,G.score+G.gain);show();roomChanged(D)}
 function reveal(d){const o=d.room.x[foe(d)]['k'+(G.i+1)],ok=G.pick===1;G.scr='a';G.score+=G.gain;G.og=o.s-G.os;G.os=o.s;G.op=o.p;G.res.push({i:here(),ok,p:G.pick});
-if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b]);tally(cur())}
+if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b]);tally(cur())}note(ok,G.pick);
 Snd.fire(ok?'ok':'no');d.next=Date.now()+REVEAL;show()}
 // 對戰結果：正常打完比分數；對手離開算贏；自己離開算輸
 const outcome=(R,z,lost)=>{const o=z=='a'?'b':'a',A=R.x?.[z],B=R.x?.[o];if(A?.k7&&B?.k7)return A.k7.s>B.k7.s?'w':A.k7.s<B.k7.s?'l':'d';return lost?'l':'w'};
@@ -913,7 +934,7 @@ const A=R.x?.[z]||{},B=R.x?.[z=='a'?'b':'a']||{};let k=1;while(k<7&&A['k'+k]&&B[
 await dbPut('rank/'+uid,{n:mem.get('nick',''),r,w:(old?.w||0)+(o=='w'),g:(old?.g||0)+1,m:id,z,rt:R.t,o,k,t:NOW});return{r,was,o}}
 async function duelEnd(d,lost){if(d.over)return;d.over=true;clearInterval(d.tick);const R=d.room,A=R.x[d.z],B=R.x[foe(d)],full=A.k7&&B.k7;
 G.scr='end';G.out=outcome(R,d.z,lost);G.why=full?'':lost?'你離開了這場對戰。':'對手離開了，這場算你贏。';G.rk=null;
-if(d.fr){d.tally=[d.tally[0]+(G.out=='w'),d.tally[1]+(G.out=='l')];G.rk={fr:1};if(G.out=='w')bump('fw')}
+played(d.fr?'friend':'duel');if(d.fr){d.tally=[d.tally[0]+(G.out=='w'),d.tally[1]+(G.out=='l')];G.rk={fr:1};if(G.out=='w')bump('fw')}
 Snd.fire(G.out=='l'?'no':'end');show();if(d.fr)return d.es.close();
 for(let n=0;n<5;n++){try{G.rk=await settle(d.uid,R,d.id,d.z,G.out);break}catch(e){await wait(2500)}}
 d.es.close();if(G.rk)mem.set('duel',null);if(G.duel==d&&G.scr=='end'){if(!G.rk)G.rk={err:1};rankBox()}}
@@ -1056,9 +1077,9 @@ function start(){if(G.mode=='day')return dayStart();const qs=ST.map(()=>0);
 G={scr:'go',lv:G.lv,mode:G.mode,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,hints:2,left:LAP,hid:[]};park(0);draw()}
 function answer(p){if(G.duel)return duelAnswer(p);if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
 G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';Snd.fire(ok?'ok':'no');if(ok)Snd.fire('stamp');
-if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b]);tally(cur())}
+if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b]);tally(cur())}note(ok,G.pick);
 if(G.mode=='day'){dayLog(p,gain);if(G.i==G.tour.length-1)dayEnd()}
-else if(G.i==TURNS-1){if(right()==TURNS)bump('full');G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score);if(LIVE&&G.timed){sent=submit(G.lv,G.score);sent.catch(()=>{})}}show()}
+else if(G.i==TURNS-1){played(G.mode);if(right()==TURNS)bump('full');G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score);if(LIVE&&G.timed){sent=submit(G.lv,G.score);sent.catch(()=>{})}}show()}
 function next(){if(G.scr!='a')return;if(G.i==G.tour.length-1){G.scr='end';Snd.fire('end');return show()}
 G.i++;G.scr='go';draw()}
 // 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
@@ -1094,7 +1115,7 @@ m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵
 ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(mem.get('nick',''))}"><p class="hint" id="tip" role="status">會公開顯示在排行榜上，請不要用真實姓名或電話。</p></div>`:''}
 <button class="go" id="start">抽第一個地方</button><button class="ghost" id="friend" hidden>邀請朋友對戰</button></div>
 <div id="slot"></div>
-<div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3></div>${stamps(bk)}</div>${achPanel()}`;wireAch();nameTag();
+${mePanel()}<div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3></div>${stamps(bk)}</div>${achPanel()}`;wireAch();nameTag();$('#me').ontoggle=e=>G.meOpen=e.target.open;
 m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set('lv',G.lv)});
 m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.mode=r.value;mem.set('mode',G.mode);modeUI()});$('#start').onclick=begin;$('#friend').onclick=()=>begin(true);if(LIVE){$('#nick').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)begin()}}modeUI()}
 else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div></div>`}
