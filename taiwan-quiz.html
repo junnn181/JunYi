@@ -1301,7 +1301,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),weekNo=()=>
 // 月份編號：2000 年 3 月是 0，2026 年 12 月是 321。monDay 是那個月 1 號的日期編號，資料庫規則用同一條算式檢查
 const monNo=(ms=Date.now())=>{const x=new Date(ms+288e5);return(x.getUTCFullYear()-2000)*12+x.getUTCMonth()-2},monDay=i=>{const y=i/12|0,k=i%12;return 11017+365*y+(y>>2)+((153*k+2)/5|0)},monText=i=>`${(i+2)%12+1}月`;
 // 不雅 ID：不能取，已經在榜上的改顯示成「玩家＋編號」。比對前先去掉數字、底線和全形差異；括號裡的 (?!…) 是避免誤擋正常的詞
-const RUDE=/龜頭|龟头|陰[莖道蒂鮑唇毛]|阴[茎道蒂鲍唇毛]|陽具|阳具|精液|射精|肛[門交]|肛门|屁眼|[屄肏姦淫]|[雞鷄鸡]巴|[雞機鷄鸡机]掰|機八|懶[叫趴]|大屌|乳頭|奶頭|口交(?![通會流往])|性交(?![通友流往])|做愛(?!心)|自慰|打手槍|強暴|强奸|輪奸|妓女|婊子|破麻|賤[人貨]|[幹操干][你妳您他她恁林](?:媽|妈|娘|老[母師])|他[媽妈]的|[塞賽][你林恁]娘|智障|腦殘|脑残|支那|死全家|fuck|shit(?!a)|bitch|pussy|penis|porn|nigg[ae]|cunt|faggot|whore|slut|asshole|^(?:ass|dick|cock|rape|sex|cum)$/;
+const RUDE=/(?<!烏)龜頭|龟头|陰[莖道蒂鮑唇毛]|阴[茎道蒂鲍唇毛]|陽具|阳具|精液|射精|肛[門交]|肛门|屁眼|[屄肏姦淫]|[雞鷄鸡]巴|[雞機鷄鸡机]掰|機八|懶[叫趴]|大屌|乳頭|奶頭|口交(?![通會流往])|性交(?![通友流往])|做愛(?!心)|自慰|打手槍|強暴|强奸|輪奸|妓女|婊子|破麻|賤[人貨]|[幹操干][你妳您他她恁林](?:媽|妈|娘|老[母師])|他[媽妈]的|[塞賽][你林恁]娘|[噴喷]精(?!油)|(?<!睡)[懶懒][覺觉](?!得)|大[雞鷄鸡]{2}|[雞鷄鸡]{2}(?:很|好|超)?大|內射(?![擊箭])|内射|顏射|颜射|口爆(?![炸發滿增])|[約约打][炮砲]|奶子(?!彈)|[傻操媽妈]逼|乾[你妳林]娘|尻[槍尻]|潮吹|援交|雞姦|嫖|黑鬼|尼哥|智障|腦殘|脑残|支那|死全家|fuck|shit(?!a)|bitch|pussy|penis|porn|nigg[ae]|cunt|faggot|whore|slut|asshole|^(?:ass|dick|cock|rape|sex|cum)$/;
 const rude=n=>RUDE.test(String(n).normalize('NFKC').toLowerCase().replace(/[\d_\s\p{P}\p{S}\p{Cf}]/gu,''));
 const pub=(n,u='')=>rude(n)?'玩家'+(1000+[...String(u)].reduce((a,c)=>(a*31+c.charCodeAt())%9000,7)):n;
 const post=(u,b,type)=>fetch(u,{method:'POST',headers:{'content-type':type},body:b,signal:AbortSignal.timeout(9000)});
