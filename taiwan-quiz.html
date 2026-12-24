@@ -107,6 +107,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
 .mode label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;line-height:1.35}
 .mode .ico{grid-row:span 2;width:32px;height:32px;color:light-dark(#0c4a8a,#8fc4f5)}.mode b{font-size:17px}.mode small{color:var(--soft);font-size:14px}
+#more{display:grid;gap:12px}#more button.mv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:none;color:inherit;font:inherit;line-height:1.35;cursor:pointer}#more .mv:hover{border-color:var(--blue)}#more .ico{grid-row:span 2;width:28px;height:28px;color:light-dark(#0c4a8a,#8fc4f5)}#more .mv b{font-size:17px;grid-column:2}#more .mv small{grid-column:2;color:var(--soft);font-size:14px}#more .mv::after{content:'開始';grid-column:3;grid-row:1/3;font-weight:700;color:var(--blue2,light-dark(#0c4a8a,#8fc4f5))}
 .mode input,.seg input{position:absolute;opacity:0}.mode label:has(:checked){background:var(--blue);border-color:var(--blue);color:#fff}.mode label:has(:checked) :is(small,.ico){color:#fff}
 :is(.mode,.seg) label:has(:focus-visible){outline:3px solid var(--or);outline-offset:2px}
 .seg{border:0;margin:0;padding:4px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:light-dark(#e3edef,#0a1f27);border-radius:13px}
@@ -1317,7 +1318,7 @@ const monAt=(lv,uid)=>`months/m${monNo()}/${lv}/${uid}`,entry=(n,s,w=monNo())=>(
 // 取 ID：先搶先贏，改名時這個月已有的成績一起換成新 ID，再放掉舊的
 async function claim(n){const old=mem.get('nick','');if(n==old)return;const {uid}=await account();await dbPut('names/'+nameKey(n),uid);
 if(old){for(const lv of[1,2,3]){const e=await dbGet(rowAt(lv,uid));if(e)await dbPut(rowAt(lv,uid),entry(n,e.s,weekNo()));const x=await dbGet(monAt(lv,uid)).catch(e=>{if(!e.no)throw e});if(x)await dbPut(monAt(lv,uid),entry(n,x.s))}const k=await dbGet('rank/'+uid);if(k)await dbPut('rank/'+uid,{...k,n,o:'n',t:{'.sv':'timestamp'}});const e=await dbGet(`days/d${dayNo()}/${uid}`);if(e)await dbPut(`days/d${dayNo()}/${uid}`,{...e,n,t:{'.sv':'timestamp'}})}
-mem.set('nick',n);cloudSave();if(old&&nameKey(old)!=nameKey(n))await dbPut('names/'+nameKey(old),null).catch(()=>{})}
+mem.set('nick',n);cloudSave();if(old)dbPut('ghosts/'+uid,null).catch(()=>{});if(old&&nameKey(old)!=nameKey(n))await dbPut('names/'+nameKey(old),null).catch(()=>{})}
 // 送出成績：只保留這個月最高分
 let sent=null;
 async function submit(lv,s){const n=mem.get('nick','');if(!n||!s)return;const {uid}=await account(),up=async(at,w)=>{const e=await dbGet(at);if(!e||s>e.s)await dbPut(at,entry(n,s,w))};
@@ -1412,7 +1413,7 @@ return`<div class="panel" id="me"><h3>我的數據</h3>${n?`<dl class="nums">${[
 <h4>各類型答對率</h4><ul class="hb">${TYPE.map(T=>bar(T[1],x.a[T[0]])).join('')}</ul><h4>各難度答對率</h4><ul class="hb">${[1,2,3].map(k=>bar(LEVEL[k],x.l[k])).join('')}</ul>
 ${half?`<div class="duo"><div><h4>最拿手的地方</h4><ul class="hb">${top.map(spot).join('')}</ul></div><div><h4>可以再加強的地方</h4><ul class="hb">${low.map(spot).join('')}</ul></div></div>`:'<h4>最拿手的地方</h4><p class="hint">同一個地方答滿 3 題後，就會開始比較。</p>'}`:'<p>玩完一題，這裡就會開始累積你的答對率、最拿手的縣市和作答速度。</p>'}
 ${days?`<h4>每日挑戰最近 7 天</h4><ol class="wk">${week.map(d=>{const v=x.d[d];return`<li><div>${v==null?'<span aria-label="沒玩">－</span>':`${v}<i style="--h:${v/1000*84}px"></i>`}</div><span>${d==today?'今天':dayText(d)}</span></li>`}).join('')}</ol>`:''}
-${Object.keys(x.g).length?`<h4>玩過的場數</h4><p>${[['day','每日挑戰'],['week','月榜挑戰'],['free','悠閒模式'],['duel','排位對戰'],['friend','朋友對戰']].filter(([k])=>x.g[k]).map(([k,t])=>`${t} ${x.g[k]} 場`).join('、')}</p>`:''}
+${Object.keys(x.g).length?`<h4>玩過的場數</h4><p>${[['day','每日挑戰'],['week','月榜挑戰'],['free','悠閒模式'],['duel','排位對戰'],['friend','朋友對戰'],['ghost','紀錄對戰']].filter(([k])=>x.g[k]).map(([k,t])=>`${t} ${x.g[k]} 場`).join('、')}</p>`:''}
 <p class="hint">從 ${dayText(x.s)} 開始統計。其他玩家看不到。${kept()}</p></div>`}
 
 /* ---------- Google 登入與雲端存檔（users/玩家） ---------- */
@@ -1453,7 +1454,7 @@ mem.set('acct',n);say('同步進度中');await cloudPull().catch(()=>{});await c
 catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 帳號以前登入過，請再按一次「用 Google 登入」。','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試一次。','auth/operation-not-allowed':'Google 登入還沒開放。','auth/unauthorized-domain':'Google 登入還沒開放。'}[e.code]??'沒有登入成功，請再試一次。')}}}
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
-try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
+try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
 const acctRow=()=>!LIVE?'':google()?`<div class="row"><p class="hint" style="margin:0">進度已存到 Google 帳號<br>${esc(google())}</p><button class="rep" id="out" type="button">登出</button></div>`:'<button class="ghost" id="in" type="button">用 Google 登入保存進度</button><p class="hint" style="margin:0">換手機、清除瀏覽資料，也找得回 ID、牌位和稱號。</p>';
 const kept=()=>google()?'進度會自動存到你的 Google 帳號。':'沒有登入 Google 時，進度只存在這個瀏覽器，清除瀏覽資料就會不見。';
 
@@ -1525,7 +1526,7 @@ if(!R||G.duel!=d||G.scr=='end')return;const o=foe(d),k='k'+(G.i+1);
 if(R.q?.[o]&&!R.x[o].k7&&!d.over){if(!R.x[d.z].k1&&G.i==0&&G.pick==null){if(d.fr)return toHome('朋友離開了，可以重新邀請。');clearInterval(d.tick);d.es.close();mem.set('duel',null);return findDuel('對手離開了，重新配對中')}if(R.x[d.z].k1)return duelEnd(d)}
 if(G.scr=='q'&&R.x[d.z][k]&&R.x[o][k])reveal(d)}
 // 送出作答，網路不穩時重試
-async function send(d,k,p,s){for(let n=0;n<8&&D==d;n++){try{return await dbPut(`rooms/${d.id}/x/${d.z}/k${k}`,{k,p,s,t:NOW})}catch(e){if(e.message=='denied'&&(n||d.room?.x?.[d.z]?.['k'+k]))return;await wait(1200)}}}
+async function send(d,k,p,s){if(d.gh){d.room.x.a['k'+k]={k,p,s};d.room.x.b['k'+k]=d.gh['k'+k];return}for(let n=0;n<8&&D==d;n++){try{return await dbPut(`rooms/${d.id}/x/${d.z}/k${k}`,{k,p,s,t:NOW})}catch(e){if(e.message=='denied'&&(n||d.room?.x?.[d.z]?.['k'+k]))return;await wait(1200)}}}
 async function findDuel(msg){D?.es?.close();const d=D={skip:new Set,t0:Date.now(),r:0};G={...G,scr:'wait',duel:d,msg};show();
 try{d.uid=(await account()).uid;shareTitle();await settleOld();d.r=(await dbGet('rank/'+d.uid))?.r||0}catch(e){return D==d&&quitQueue(e.message=='busy'?'另一個分頁正在對戰，請回到那個分頁。':'現在連不上對戰伺服器，請稍後再試。')}
 if(D==d){show();seek(d)}}
@@ -1533,11 +1534,22 @@ function toHome(tip){D?.es?.close();clearInterval(D?.tick);D=null;park(0);G={scr
 function quitQueue(tip){const d=D;if(d?.uid){leaveLobby(d);if(d.id&&d.z=='a'&&!d.room?.b)dbPut('rooms/'+d.id,null).catch(()=>{});else if(d.id)dbPut(`rooms/${d.id}/q/${d.z}`,true).catch(()=>{})}toHome(tip)}
 addEventListener('pagehide',()=>{const d=D,a=mem.get('acct',null);if(!d?.uid||d.on||!a)return;const del=p=>fetch(`${FB.db}/${p}.json?auth=${a.token}`,{method:'DELETE',keepalive:true}).catch(()=>{});del('lobby/'+d.uid);if(d.id&&d.z=='a')del('rooms/'+d.id);
 if(d.id&&(d.z=='b'||d.room?.b))fetch(`${FB.db}/rooms/${d.id}/q/${d.z}.json?auth=${a.token}`,{method:'PUT',body:'true',keepalive:true}).catch(()=>{})});
-function duelStart(d){d.on=true;const R=d.room;if(d.z=='a'&&!d.fr)leaveLobby(d);d.foe=R[foe(d)];foeTitle(d);
-const S=seeded(d.id+R.b.u),tour=S.mix(ST.keys()).slice(0,DUEL),qs=ST.map(()=>0),types=[],ord=ST.map(()=>[1,2,3,4]);
+// 紀錄對戰：等不到真人時，跟其他玩家之前打完的一場比。ghosts/玩家 = {n, r, v 題庫版本, q 出題種子, x 七題作答（每題 4 碼：選項＋得分）, t}
+// 不計段位分數，自己這場也不會再存成紀錄，免得同一組題目一直流傳
+async function ghosts(d){try{const seen=mem.get('gq',[]),all=await dbAuth('ghosts','orderBy="t"&limitToLast=40')||{};
+d.gs=Object.entries(all).filter(([u,e])=>u!=d.uid&&e.v==QV&&!seen.includes(e.q)&&/^([0-4]\d{3}){7}$/.test(e.x)).sort((a,b)=>Math.abs(a[1].r-d.r)-Math.abs(b[1].r-d.r)).slice(0,8)}catch{d.gs=[]}}
+async function ghostDuel(d){if(D!=d||d.on||d.room?.b)return;const[u,e]=mix(d.gs)[0];
+// 先關掉自己的房間；關不掉代表剛好有真人進來，就留下來跟真人打
+if(d.id&&d.z=='a')try{await dbPut('rooms/'+d.id,null)}catch(e){if(e.message=='denied')return;const b=$('#gd');if(b){b.disabled=false;b.textContent='網路不穩，再試一次'}return}
+if(D!=d||d.on)return;d.es?.close();leaveLobby(d);let sum=0;const x={k0:{k:0,p:0,s:0}};e.x.match(/.{4}/g).forEach((c,i)=>{const p=+c[0],g=p==1?Math.min(200,Math.max(100,+c.slice(1))):0;sum+=g;x['k'+(i+1)]={k:i+1,p,s:sum}});
+D={on:true,gh:x,uid:d.uid,r:d.r,z:'a',seed:e.q,room:{t:0,a:me(d),b:{u,n:e.n,r:e.r},x:{a:{},b:{}}}};duelStart(D)}
+const keepGhost=d=>{const x=d.room.x[d.z];let s=0;const c=G.res.map((a,i)=>{const g=x['k'+(i+1)].s-s;s+=g;return a.p+String(g).padStart(3,'0')}).join('');dbPut('ghosts/'+d.uid,{n:mem.get('nick',''),r:d.r,v:QV,q:d.seed,x:c,t:NOW}).catch(()=>{})};
+function duelStart(d){d.on=true;const R=d.room;if(d.z=='a'&&!d.fr&&!d.gh)leaveLobby(d);d.foe=R[foe(d)];foeTitle(d);
+d.seed??=d.id+R.b.u;mem.set('gq',[d.seed,...mem.get('gq',[])].slice(0,40));
+const S=seeded(d.seed),tour=S.mix(ST.keys()).slice(0,DUEL),qs=ST.map(()=>0),types=[],ord=ST.map(()=>[1,2,3,4]);
 tour.forEach((j,i)=>{const c=S.pick(TYPE)[0];types.push(c);qs[j]=S.pick(ST[j].q.map((q,k)=>k).filter(k=>ST[j].q[k][6]==MIXLV[i]&&ST[j].q[k][7]==c));ord[j]=S.mix([1,2,3,4])});
 G={scr:'vs',duel:d,mode:G.mode,timed:true,lv:G.lv,tour,qs,types,ord,i:0,res:[],score:0,os:0,hid:[],hints:0,left:LAP};
-const mark=()=>d.fr||mem.set('duel',{id:d.id,z:d.z,at:Date.now()});mark();d.tick=setInterval(()=>{if(D!=d)return clearInterval(d.tick);mark();tick(d)},250);d.next=Date.now()+4000;Snd.fire('end');show()}
+const mark=()=>d.fr||d.gh||mem.set('duel',{id:d.id,z:d.z,at:Date.now()});mark();d.tick=setInterval(()=>{if(D!=d)return clearInterval(d.tick);mark();tick(d)},250);d.next=Date.now()+4000;Snd.fire('end');show()}
 // 出題前先抽地點、搭車、轉輪盤。題目由 tick 在 d.next 準時出現，動畫沒播完也不會拖慢其中一邊
 function ride(d){const i=G.i,to=here(),from=i?G.tour[i-1]:to?0:ST.findIndex(x=>x.n=='高雄'),on=()=>D==d&&!d.over&&G.scr=='ride'&&G.i==i,[a,b,c]=RIDE;G.scr='ride';G.pick=null;G.wheel=false;G.type=G.types[i];d.next=Date.now()+RIDE.reduce((x,y)=>x+y);park(from);show();
 const rest=[...ST.keys()].filter(j=>!G.tour.slice(0,i).includes(j)),light=j=>{stops.forEach((e,n)=>e.classList.toggle('pick',n==j));$('#pick').textContent=ST[j].n},hops=calm.matches?0:6;let k=0,last=-1;
@@ -1563,7 +1575,7 @@ const A=R.x?.[z]||{},B=R.x?.[z=='a'?'b':'a']||{};let k=1;while(k<7&&A['k'+k]&&B[
 await dbPut('rank/'+uid,{n:mem.get('nick',''),r,w:(old?.w||0)+(o=='w'),g:(old?.g||0)+1,m:id,z,rt:R.t,o,k,t:NOW});return{r,was,o}}
 async function duelEnd(d,lost){if(d.over)return;d.over=true;clearInterval(d.tick);const R=d.room,A=R.x[d.z],B=R.x[foe(d)],full=A.k7&&B.k7;
 G.scr='end';G.out=outcome(R,d.z,lost);G.why=full?'':lost?'你離開了這場對戰。':'對手離開了，這場算你贏。';G.rk=null;
-played(d.fr?'friend':'duel');if(d.fr){d.tally=[d.tally[0]+(G.out=='w'),d.tally[1]+(G.out=='l')];G.rk={fr:1};if(G.out=='w')bump('fw')}
+played(d.fr?'friend':d.gh?'ghost':'duel');if(A.k7&&!d.gh)keepGhost(d);if(d.gh){G.rk={gh:1};Snd.fire(G.out=='l'?'no':'end');return show()}if(d.fr){d.tally=[d.tally[0]+(G.out=='w'),d.tally[1]+(G.out=='l')];G.rk={fr:1};if(G.out=='w')bump('fw')}
 Snd.fire(G.out=='l'?'no':'end');show();if(d.fr)return d.es.close();
 for(let n=0;n<5;n++){try{G.rk=await settle(d.uid,R,d.id,d.z,G.out);break}catch(e){await wait(2500)}}
 d.es.close();if(G.rk)mem.set('duel',null);if(G.duel==d&&G.scr=='end'){if(!G.rk)G.rk={err:1};rankBox()}}
@@ -1579,35 +1591,51 @@ try{const[top,my]=await Promise.all([dbGet('rank',`orderBy="r"&limitToLast=${TOP
 if($('#mine'))$('#mine').innerHTML=meter(my?.r||0)+`<p class="hint">${my&&(bump('hi',+my.r),bump('dw',+my.w)),my?`打過 ${+my.g} 場，贏了 ${+my.w} 場`:'還沒有對戰紀錄'}</p>`;
 box.innerHTML=rows.length?`<ol class="rank duel">${rows.map(([u,e],i)=>`<li class="${u==uid?'me':''}"><b>${i+1}</b>${badge(e.r,26)}<span>${esc(pub(e.n,u))}</span><span>${+e.r} 分</span></li>`).join('')}</ol>`:'<p>還沒有人打過排位，來當第一個。</p>'}
 catch{if(!box.isConnected)return;if($('#mine'))$('#mine').innerHTML='<p>暫時讀不到。</p>';box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=rankBoard}}
-function rankBox(){const b=$('#gain'),k=G.rk;if(!b)return;if(k.fr){const[w,l]=G.duel.tally;b.innerHTML=`<p><b>和 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 的戰績：你贏 ${w} 場，對方贏 ${l} 場</b></p><p class="hint">朋友對戰不計段位分數。</p>`;freshBox();return}if(k.err){b.innerHTML='<p>網路不穩，段位分數還沒存好。下次按「開始配對」時會自動補算。</p>';return}
+function rankBox(){const b=$('#gain'),k=G.rk;if(!b)return;if(k.gh){b.innerHTML=`<p>這是 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 之前的作答紀錄，不計段位分數。</p>`;return freshBox()}if(k.fr){const[w,l]=G.duel.tally;b.innerHTML=`<p><b>和 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 的戰績：你贏 ${w} 場，對方贏 ${l} 場</b></p><p class="hint">朋友對戰不計段位分數。</p>`;freshBox();return}if(k.err){b.innerHTML='<p>網路不穩，段位分數還沒存好。下次按「開始配對」時會自動補算。</p>';return}
 const x=k.was==null?null:k.r-k.was,up=x==null?0:tier(k.r)-tier(k.was);b.innerHTML=`${x==null?'':`<p class="delta">${x>0?'+':''}${x} 分</p>`}${up?`<p><b>${up>0?'升上':'降到'}${TIER[tier(k.r)][0]}了！</b></p>`:''}${meter(k.r)}`;if(up>0)Snd.fire('stamp');rankBoard();bump('hi',k.r);if(k.o=='w')bump('dw',1);freshBox()}
 const freshBox=()=>{const b=$('#fresh');if(b)b.innerHTML+=achFresh(achCheck())};
 const side=(n,r,s,me,t='')=>`<div class="${me?'mine':''}">${badge(r,34)}<b>${esc(n)}</b><em ${me?'':'data-ft'}>${t}</em><span>${s}</span></div>`;
 function duelShow(){const d=D,s=G.scr,my=pub(mem.get('nick',''),d.uid);if(s!='wait')stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='ride'&&G.wheel)&&i==here())});
-const vs=()=>`<div class="vs">${side(my,d.r,G.score,1,title())}<i>${s=='end'?'比':`第 ${G.i+1} 題<br>共 ${DUEL} 題`}</i>${side(pub(d.foe.n,d.foe.u),d.foe.r,G.os,0,d.ft)}</div>`;
+const vs=()=>`<div class="vs">${side(my,d.r,G.score,1,title())}<i>${s=='end'?'比':`第 ${G.i+1} 題<br>共 ${DUEL} 題`}${d.gh?'<br>對手紀錄':''}</i>${side(pub(d.foe.n,d.foe.u),d.foe.r,G.os,0,d.ft)}</div>`;
 if(s=='wait'&&d.fr){const host=d.want=='a'&&!d.again,url=d.id?SITES.pages.url+'?room='+d.id+'.'+QV:'';
 m.innerHTML=`<div class="panel find"><h2 tabindex="-1" role="status">${d.again?'等朋友也按「再戰一場」':host?(url?'把連結傳給朋友':'開房間中'):d.id?'已經進入房間':'加入房間中'}</h2>
 ${host&&url?`<p>朋友打開連結、取好 ID，對戰就會自動開始。傳完連結請回到這個畫面等。</p><input class="link" id="link" readonly aria-label="邀請連結" value="${url}"><div class="tools"><button class="go" id="send">${navigator.share?'傳給朋友':'複製連結'}</button>${navigator.share?'<button class="ghost" id="cp">複製連結</button>':''}</div><p class="hint" id="note" role="status">一個連結只能讓一位朋友加入。</p>`:!host&&!d.again&&d.id?'<p>朋友回到遊戲畫面，對戰就會開始。</p>':''}
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="ghost" id="stop">取消</button></div>`;$('#stop').onclick=()=>quitQueue();$('h2').focus({preventScroll:true});
 if(host&&url){const copy=async()=>{try{await navigator.clipboard.writeText(url);$('#note').textContent='已複製，貼給朋友就可以了。'}catch{$('#link').focus();$('#link').select();$('#note').textContent='請手動複製上面的連結。'}};
 if($('#cp'))$('#cp').onclick=copy;$('#send').onclick=()=>navigator.share?navigator.share({title:'台灣知識王',text:`${my} 邀請你在「台灣知識王」對戰，看誰比較懂台灣！`,url}).catch(e=>{if(e.name!='AbortError')copy()}):copy()}}
-else if(s=='wait'){m.innerHTML=`<div class="panel find"><h2 tabindex="-1" role="status">${G.msg||'尋找對手中'}</h2><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="sec">先找段位相近的對手，找不到再放寬。</p>${meter(d.r)}<button class="ghost" id="stop">取消配對</button></div>`;$('#stop').onclick=()=>quitQueue();$('h2').focus({preventScroll:true});
-clearInterval(d.sec);d.sec=setInterval(()=>{const e=$('#sec');if(D!=d||!e)return clearInterval(d.sec);const t=(Date.now()-d.t0)/1000|0;e.textContent=t<30?`已經等了 ${t} 秒`:`已經等了 ${t} 秒。現在可能沒有其他人在線上，可以繼續等，或找朋友同時按下開始配對。`},1000)}
-else if(s=='vs')m.innerHTML=`<div class="panel find"><h2 role="status">${d.fr?'對戰開始':'找到對手了'}</h2>${vs().replace(/<i>.*?<\/i>/,'<i>對上</i>').replaceAll('<span>0</span>','')}<p>${d.fr?'朋友對戰不計段位分數。':`你是 ${d.r} 分，對手是 ${+d.foe.r} 分。`}共 ${DUEL} 題，每題 ${LAP} 秒，答得越快分數越高。兩邊會同時搭車、轉輪盤，再一起開始作答。</p></div>`;
+else if(s=='wait'){m.innerHTML=`<div class="panel find"><h2 tabindex="-1" role="status">${G.msg||'尋找對手中'}</h2><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="sec">先找段位相近的對手，找不到再放寬。</p><div id="gdb" hidden><button class="go" id="gd">不等了，跟玩家紀錄比一場</button><p class="hint" style="margin-top:16px">跟其他玩家之前的作答比分數，不計段位分數。也可以繼續等真人。</p></div>${meter(d.r)}<button class="ghost" id="stop">取消配對</button></div>`;$('#stop').onclick=()=>quitQueue();$('h2').focus({preventScroll:true});
+clearInterval(d.sec);d.sec=setInterval(()=>{const e=$('#sec');if(D!=d||!e)return clearInterval(d.sec);const t=(Date.now()-d.t0)/1000|0,g=$('#gdb');if(t>=10&&d.uid&&!d.gs){d.gs=[];ghosts(d)}if(g.hidden&&t>=15&&d.gs?.length&&!d.room?.b){g.hidden=false;$('#gd').onclick=e=>{e.currentTarget.disabled=true;ghostDuel(d)}}e.textContent=t<30?`已經等了 ${t} 秒`:`已經等了 ${t} 秒。現在可能沒有其他人在線上，可以繼續等，或找朋友同時按下開始配對。`},1000)}
+else if(s=='vs')m.innerHTML=`<div class="panel find"><h2 role="status">${d.fr?'對戰開始':d.gh?'跟玩家紀錄對戰':'找到對手了'}</h2>${vs().replace(/<i>.*?<\/i>/,'<i>對上</i>').replaceAll('<span>0</span>','')}<p>${d.fr?'朋友對戰不計段位分數。':d.gh?`這是 ${esc(pub(d.foe.n,d.foe.u))} 之前的作答紀錄，不是即時對手，也不計段位分數。`:`你是 ${d.r} 分，對手是 ${+d.foe.r} 分。`}共 ${DUEL} 題，每題 ${LAP} 秒，答得越快分數越高。${d.gh?'':'兩邊會同時搭車、轉輪盤，再一起開始作答。'}</p></div>`;
 else if(s=='ride'){app.classList.toggle('ride',!G.wheel);app.classList.toggle('draw',!G.wheel);stops.forEach(e=>e.classList.remove('pick'));
 m.innerHTML=vs()+(G.wheel?signNow()+wheel():`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${DUEL} 題</span></div></div>`);if(narrow.matches)scrollTo(0,0)}
 else if(s=='q'||s=='a'){const A=s=='a',q=cur(),ty=TYPE.find(T=>T[0]==G.type),done=G.pick!=null,ok=G.pick===1;
 m.innerHTML=vs()+`<div class="panel">${A?'':`<div class="tm"><div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div><b aria-hidden="true">${Math.ceil(G.left)}</b></div>`}
 <div><span class="chip" style="background:#0c4a8a">${ST[here()].n}</span> <span class="chip" style="background:${ty[2]}">${ty[1]}</span><h2 tabindex="-1">${q[0]}</h2></div>
 <div class="opts">${G.ord[here()].map((o,k)=>`<button data-o="${o}" class="${A?o==1?'ok':o==G.pick?'no':'':o==G.pick?'sel':''}" ${done?'disabled':''}><b>${k+1}</b>${q[o]}${A?`<em>${[o==1?'正確答案':'',o==G.pick?'你':'',o==G.op?'對手':''].filter(Boolean).join('、')}</em>`:''}</button>`).join('')}</div>
-${A?`<div class="fact ${ok?'y':''}" role="status"><b>${ok?`答對了，+${G.gain} 分`:G.pick?'答錯了':'時間到'}。對手${G.og?`+${G.og} 分`:'沒有得分'}</b><p>${q[5]}</p></div><p class="hint">${G.i==DUEL-1?'馬上公布結果':'下一題馬上開始'}</p>`:done?'<p role="status"><b>已送出，等對手作答</b></p>':'<div class="row"><button class="ghost" id="give">認輸離開</button></div>'}</div>`;
-if(!done){m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.o));$('#give').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？再按一次離開';return}dbPut(`rooms/${d.id}/q/${d.z}`,true).catch(()=>{});duelEnd(d,true)};$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}
+${A?`<div class="fact ${ok?'y':''}" role="status"><b>${ok?`答對了，+${G.gain} 分`:G.pick?'答錯了':'時間到'}。${d.gh?'對手當時':'對手'}${G.og?`+${G.og} 分`:'沒有得分'}</b><p>${q[5]}</p></div><p class="hint">${G.i==DUEL-1?'馬上公布結果':'下一題馬上開始'}</p>`:done?'<p role="status"><b>已送出，等對手作答</b></p>':'<div class="row"><button class="ghost" id="give">認輸離開</button></div>'}</div>`;
+if(!done){m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.o));$('#give').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？再按一次離開';return}if(!d.gh)dbPut(`rooms/${d.id}/q/${d.z}`,true).catch(()=>{});duelEnd(d,true)};$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}
 else if(A&&narrow.matches)$('.fact').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
-else{const miss=G.res.filter(x=>!x.ok);m.innerHTML=`<h1 class="res">${{w:'你贏了',l:'你輸了',d:'平手'}[G.out]}</h1>${vs()}<div class="panel">${G.why?`<p>${G.why}</p>`:''}<div id="gain" role="status"><p>段位分數計算中</p></div><div class="row"><button class="go" id="again">${d.fr&&G.why?'重新邀請朋友':'再戰一場'}</button><button class="ghost" id="home">回到首頁</button></div></div><div id="fresh"></div>${follow()}
-${d.fr?'':'<div class="panel"><h3>對戰排行榜</h3><div id="board" role="status"></div></div>'}
+else{const miss=G.res.filter(x=>!x.ok);m.innerHTML=`<h1 class="res">${{w:'你贏了',l:'你輸了',d:'平手'}[G.out]}</h1>${vs()}<div class="panel">${G.why?`<p>${G.why}</p>`:''}<div id="gain" role="status"><p>段位分數計算中</p></div><div class="row"><button class="go" id="again">${d.fr&&G.why?'重新邀請朋友':'再戰一場'}</button><button class="ghost" id="home">回到首頁</button></div></div><div id="fresh"></div>${morePanel()}${follow()}
+${d.fr||d.gh?'':'<div class="panel"><h3>對戰排行榜</h3><div id="board" role="status"></div></div>'}
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
-$('#again').onclick=()=>!d.fr?findDuel():G.why?friend():friend({id:nextRoom(d.id),z:d.z,again:true,tally:d.tally});$('#home').onclick=()=>toHome();if(G.rk)rankBox();else rankBoard();scrollTo(0,0)}
+$('#again').onclick=()=>!d.fr?findDuel():G.why?friend():friend({id:nextRoom(d.id),z:d.z,again:true,tally:d.tally});$('#home').onclick=()=>toHome();wireMore();if(G.rk)rankBox();else rankBoard();scrollTo(0,0)}
 place()}
+
+/* ---------- 結算後：接著玩、明天再來、贏過幾 % ---------- */
+const MORE={day:['每日挑戰',()=>`今天的 ${DAYLV.length} 題還沒玩`],week:['月榜挑戰模式',()=>`${TURNS} 題，越快越高分`],duel:['排位對戰',()=>'跟真人同時搶答'],free:['悠閒模式',()=>'不限時間，慢慢想']};
+const morePanel=()=>{const now=G.mode,L=['day','week','duel','free'].filter(k=>k!=now&&(k!='day'||!dayDone())&&(k!='duel'||LIVE)).map(k=>[k,G.lv,...MORE[k]]);
+if(now=='week'||now=='free'){const lv=G.lv%3+1;L.unshift([now,lv,`換難度：${LVN[lv]}`,()=>MORE[now][0]])}
+return`<div class="panel" id="more"><h3>接著玩</h3>${L.map(([k,lv,t,f])=>`<button class="mv" data-go="${k}" data-lv="${lv}">${ico(k)}<b>${t}</b><small>${f()}</small></button>`).join('')}</div>`};
+// 已經有 ID 就直接開始，還沒有就回首頁選好模式，請玩家先取 ID
+const wireMore=()=>m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,lv=+b.dataset.lv;mem.set('mode',k);mem.set('lv',lv);G.mode=k;G.lv=lv;G.timed=k!='free';G.tab='play';toHome();if(!G.timed||!LIVE||mem.get('nick',''))$('#start').click();else $('#nick').focus()});
+const nextPanel=()=>{const n=streak(),a=ACH.find(a=>/^d\d+$/.test(a[0])&&a[3]>(mem.get('dy',null)?.max||0)&&a[3]>n);return`<div class="panel" id="back"><h3>明天再來</h3><p>${n>1?`你已經連續 ${n} 天了。`:''}${a?`再連續 ${a[3]-n} 天，就能解鎖「${a[1]}」。`:'明天繼續，別讓連續天數中斷。'}</p><p><b id="cd"></b></p></div>`};
+function countdown(){const day=G.day,go=()=>{const e=$('#cd');if(!e)return clearInterval(t);const s=Math.ceil(((day+1)*864e5-288e5-Date.now())/1000),z=x=>String(x).padStart(2,'0');e.textContent=s>0?`距離下一組題目 ${z(s/3600|0)}:${z((s/60|0)%60)}:${z(s%60)}`:'新題目已經開始了，回到首頁就能玩。'},t=setInterval(go,1000);go()}
+// 贏過幾 %：月榜用 2026/12/24 約 5,800 筆玩家最高分的分布（每 5% 一格）；每日挑戰從當天成績隨機抽 60 筆來估，不必下載全部
+const DIST=[0,[950,1100,1195,1265,1300,1330,1420,1450,1475,1495,1520,1595,1630,1655,1675,1700,1745,1825,1870],[725,855,920,965,1070,1100,1115,1145,1245,1270,1295,1315,1340,1450,1485,1515,1620,1665,1710],[380,550,685,725,755,860,890,915,940,1015,1060,1095,1115,1185,1240,1290,1325,1450,1600]];
+async function beat(){const run=G;if(run.pct!=null||!LIVE)return;if(run.mode=='week')run.pct=5*DIST[run.lv].filter(x=>x<run.score).length;
+else if(run.mode=='day')try{const k='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'[Math.random()*52|0],q=x=>dbGet('days/d'+run.day,`orderBy="$key"&${x}&limitToFirst=60`),o=Object.entries(await q(`startAt="${k}"`)||{}),a=(o.length<60?[...o,...Object.entries(await q('startAt="0"')||{}).filter(e=>!o.some(x=>x[0]==e[0]))]:o).slice(0,60).filter(e=>e[0]!=mem.get('acct',null)?.uid);if(a.length>=30)run.pct=Math.min(95,Math.round(a.filter(e=>e[1].s<run.score).length/a.length*20)*5)}catch{}
+if(G!=run||G.scr!='end')return;const e=$('#pct');if(e&&run.pct>=50){e.textContent=`你贏過約 ${run.pct}% 的玩家！`;e.hidden=false}wireLinks()}
+const wireLinks=()=>{const T=encodeURIComponent(shareText()),U=encodeURIComponent(SITE.url),H={Threads:'https://www.threads.net/intent/post?text='+T+'%20'+U,X:'https://x.com/intent/post?text='+T+'&url='+U};m.querySelectorAll('.share a').forEach(a=>{const h=H[a.textContent];if(h)a.href=h})};
 
 /* ---------- 成績圖卡與分享 ---------- */
 // 遊戲網址與對應的 QR code（每列一個十六進位數）。換網址時兩個都要一起更新
@@ -1616,7 +1644,7 @@ pages:{url:'https://junnn181.github.io/JunYi/taiwan-quiz.html',n:33,qr:'1fce4017
 const SITE=FB.key||location.hostname.endsWith('github.io')?SITES.pages:SITES.claude;
 const RANK=n=>n==G.tour.length?'台灣通':n>=G.tour.length*.8?'資深旅行家':n>=G.tour.length/2?'快樂旅人':'觀光新手';
 const label=()=>G.mode=='day'?`每日挑戰 ${dayText(G.day)}`:LEVEL[G.lv];
-const shareText=()=>G.mode=='day'?`台灣知識王 ${label()}\n${G.res.map(x=>x.ok?'🟩':'🟥').join('')} ${G.score} 分${streak()>1?`，連續 ${streak()} 天`:''}\n今天同樣這 ${G.tour.length} 題，你能贏過我嗎？`:`我在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${label()}，答對 ${right()}／${G.tour.length} 題）你能贏過我嗎？`;
+const shareText=()=>G.mode=='day'?`台灣知識王 ${label()}\n${G.res.map(x=>x.ok?'🟩':'🟥').join('')} ${G.score} 分${streak()>1?`，連續 ${streak()} 天`:''}${G.pct>=50?`\n贏過約 ${G.pct}% 的玩家`:''}\n今天同樣這 ${G.tour.length} 題，你能贏過我嗎？`:G.pct>=50?`我在「台灣知識王」拿到 ${G.score} 分，贏過約 ${G.pct}% 的玩家！（${label()}，答對 ${right()}／${G.tour.length} 題）不服來戰👇`:`我在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${label()}，答對 ${right()}／${G.tour.length} 題）你能贏過我嗎？`;
 async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const nick=LIVE&&G.timed?pub(mem.get('nick',''),mem.get('acct',null)?.uid):'',rank=title()||RANK(right()),names=ST.map(s=>s.n).join('');
 // 先等字型載入，圖上的字才不會變成備用字型
@@ -1652,7 +1680,7 @@ const file=new File([blob],`taiwan-quiz-${run.score}.png`,{type:'image/png'}),sa
 const copy=async done=>{const s=shareText()+' '+SITE.url;try{await navigator.clipboard.writeText(s);say(done)}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
 $('#copy').onclick=()=>copy('已複製，貼到想分享的地方就可以了。');
 // IG 不能從網頁直接帶入圖文：手機可用系統分享就直接送圖，否則先複製文字再打開 IG
-$('.share a').onclick=e=>{if(!sys.hidden){e.preventDefault();sys.click()}else copy('文字和連結已複製。到 IG 發文時，選剛才儲存或截圖的成績圖卡，再貼上文字。')};
+[...m.querySelectorAll('.share a')].find(a=>a.textContent=='Instagram').onclick=e=>{if(!sys.hidden){e.preventDefault();sys.click()}else copy('文字和連結已複製。到 IG 發文時，選剛才儲存或截圖的成績圖卡，再貼上文字。')};
 if(!window.claude?.use){if(navigator.canShare?.({files:[file]})){sys.hidden=false;sys.onclick=()=>navigator.share({files:[file],text:shareText()+' '+SITE.url}).catch(()=>{})}
 save.hidden=false;save.onclick=()=>{const a=document.createElement('a');a.href=src;a.download=file.name;a.click()};return}
 const dl=await window.claude.use('downloads').catch(()=>null);if(!dl||!save.isConnected)return;save.hidden=false;save.onclick=async()=>{try{await dl.save({filename:file.name,data:blob});say('圖片已儲存。')}catch{say('沒有儲存成功，可以改用截圖。')}}}
@@ -1782,14 +1810,14 @@ else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick
 else{const r=right(),miss=G.res.filter(x=>!x.ok),day=G.mode=='day',fresh=G.fresh??=achCheck();old=false;
 const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
 m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${title()||RANK(r)}，${G.score} 分，${label()}，答對 ${r} 題，共 ${G.tour.length} 題"></div>
-<div class="panel"><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['Instagram','#c13584','https://www.instagram.com/'],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
+<div class="panel"><p id="pct" role="status" hidden style="font-size:22px;font-weight:900;line-height:1.4"></p><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['Instagram','#c13584','https://www.instagram.com/'],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
 <p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
-<div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>${follow()}
-${achFresh(fresh)}${day?dayPanel():G.timed?lbPanel():''}
+<div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>
+${morePanel()}${day?nextPanel():''}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
-if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
+if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();if(day)countdown();beat();if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
 place()}
 
 let last=performance.now();

@@ -278,6 +278,35 @@
           ".validate": false
         }
       }
+    },
+    "ghosts": {
+      ".read": "auth != null",
+      ".indexOn": "t",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 'r', 'v', 'q', 'x', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12 && !newData.val().contains('/') && root.child('names/' + newData.val().toLowerCase()).val() === auth.uid"
+        },
+        "r": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+        },
+        "v": {
+          ".validate": "newData.isNumber()"
+        },
+        "q": {
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+        },
+        "x": {
+          ".validate": "newData.isString() && newData.val().matches(/^([0-4][0-9][0-9][0-9]){7}$/)"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
