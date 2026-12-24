@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>台灣抽抽樂</title>
-<meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台 22 個縣市隨機抽一個，搭高鐵、台鐵或飛機過去後回答當地的地理、歷史、美食或文化選擇題，答對收集紀念章，可選三種難度，答錯扣一個便當，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
+<meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台 22 個縣市隨機抽一個，搭高鐵、台鐵或飛機過去後回答當地的地理、歷史、美食或文化選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -42,7 +42,6 @@ h3{margin:0;font-size:17px}
 .sign .big{font-size:clamp(40px,6vw,58px);padding:12px 0}
 .sign div:last-child{background:#0c4a8a;color:#fff;display:flex;justify-content:space-between;padding:6px 16px;font-size:15px}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-weight:700}
-.hud svg{width:38px;height:28px;margin-right:3px;vertical-align:middle}.hud .off{opacity:.28}
 .hud span:last-child{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
 h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;text-wrap:pretty}
@@ -408,20 +407,19 @@ const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);only(g.l.kind);run(g.l.kind=
 
 /* ---------- 遊戲 ---------- */
 let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
-const bento='<svg viewBox="0 0 38 28" aria-hidden="true"><rect x="1" y="2" width="36" height="25" rx="6" fill="#8a4b1f"/><rect x="4" y="5" width="30" height="19" rx="4" fill="#fff"/><path d="M6 8q9-4 15 2t-3 11q-13 2-12-13z" fill="#b5651d"/><circle cx="26" cy="11" r="5" fill="#ffe9c0"/><circle cx="26" cy="11" r="2.7" fill="#f5a623"/><path d="M21 19q6-5 11 0v3H21z" fill="#4c9a3a"/></svg>';
 const here=()=>G.tour[G.i],cur=()=>ST[here()].q[G.qs[here()]],right=()=>G.res.filter(r=>r.ok).length;
 const stamps=got=>`<ul class="stamps">${ORDER.map(i=>[ST[i],i]).map(([s,i])=>`<li class="${got.includes(i)?'got':''}" ${vars(s)}><svg viewBox="0 0 84 84" class="ic" role="img" aria-label="${s.s}${got.includes(i)?'，已收集':'，未收集'}"><circle cx="42" cy="42" r="39" fill="${got.includes(i)?'light-dark(#e2f1f2,#1d4753)':'none'}" stroke="var(--a)" stroke-width="3" ${got.includes(i)?'':'stroke-dasharray="6 5"'}/>${icon(s,17,16,50)}</svg>${s.s}</li>`).join('')}</ul>`;
 const signNow=()=>`<div class="sign"><div class="big">${ST[here()].n}</div><div><span>${ST[here()].c}</span><span>第 ${G.i+1} 題，共 ${TURNS} 題</span></div></div>`;
-const hud=()=>`<div class="hud"><span role="img" aria-label="剩下 ${G.lives} 個便當">${[0,1,2].map(i=>i<G.lives?bento:bento.replace('<svg','<svg class="off"')).join('')}</span><span>${G.score} 分</span></div>`;
+const hud=()=>`<div class="hud"><span>答對 ${right()} 題</span><span>${G.score} 分</span></div>`;
 
 function start(){const used=mem.get('used2',{});
 const qs=ST.map((s,i)=>{const all=s.q.map((q,j)=>j).filter(j=>s.q[j][6]==G.lv),free=all.filter(j=>!(used[i]||[]).includes(j));return mix(free.length?free:all)[0]});
-G={scr:'go',lv:G.lv,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,lives:3,hints:2,left:LAP,hid:[]};park(0);draw()}
+G={scr:'go',lv:G.lv,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,hints:2,left:LAP,hid:[]};park(0);draw()}
 function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
-G.pick=p;G.gain=gain;G.score+=gain;if(!ok)G.lives--;G.res.push({i:here(),ok,p});G.scr='a';
+G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';
 if(ok){const b=new Set(mem.get('stamps',[]));b.add(here());mem.set('stamps',[...b])}
-if(!G.lives||G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score)}show()}
-function next(){if(G.scr!='a')return;if(!G.lives||G.i==TURNS-1){G.scr='end';return show()}
+if(G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score)}show()}
+function next(){if(G.scr!='a')return;if(G.i==TURNS-1){G.scr='end';return show()}
 G.i++;G.scr='go';draw()}
 // 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
 function draw(){show();const pool=G.tour.slice(0,G.i),rest=[...ST.keys()].filter(j=>!pool.includes(j)),to=here(),from=G.i?G.tour[G.i-1]:0,big=$('#pick'),hops=calm.matches?0:15;let last=-1,k=0;
@@ -438,7 +436,7 @@ function show(){const s=G.scr;app.className=s=='home'||s=='end'?s:s=='go'?'play 
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a')&&i==here())});
 if(s=='home'){const bk=mem.get('stamps',[]);
-m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。全台 ${N} 個縣市，每局隨機抽 ${TURNS} 個，答對收集當地紀念章，答錯少一個便當，三個便當都沒了就得回家。</p>
+m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。全台 ${N} 個縣市，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
 <div class="panel"><fieldset class="modes lv"><legend>題目難度</legend>${[1,2,3].map(k=>{const b=mem.get('best.'+k,0);return`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}><b>${LEVEL[k]}</b><small>${b?`最高分 ${b}`:'還沒玩過'}</small></label>`}).join('')}</fieldset>
 <fieldset class="modes"><legend>作答時間</legend><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>限時挑戰</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒模式</b><small>不限時間，慢慢想</small></label></fieldset>
 <button class="go" id="start">抽第一個地方</button></div>
@@ -449,13 +447,13 @@ else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick"
 else if(s=='q'||s=='a'){const q=cur(),A=s=='a',ok=A&&G.pick===1;
 m.innerHTML=hud()+signNow()+`<div class="panel">${G.timed&&!A?`<div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div>`:''}
 <h2 tabindex="-1">${q[0]}</h2><div class="opts">${G.ord[here()].map((o,k)=>`<button data-o="${o}" class="${G.hid.includes(o)?'hid':''} ${A&&o==1?'ok':A&&o==G.pick?'no':''}" ${A||G.hid.includes(o)?'disabled':''}><b>${k+1}</b>${q[o]}${A&&o==1?'<em>正確答案</em>':A&&o==G.pick?'<em>你的答案</em>':''}</button>`).join('')}</div>
-${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收集到「${ST[here()].s}」紀念章`:G.pick?'答錯了，少一個便當':'時間到，少一個便當'}</b><p>${q[5]}</p></div><div class="row"><button class="go" id="next">${!G.lives?'便當沒了，看成績':G.i==TURNS-1?'看成績':'抽下一個地方'}</button></div>`
+${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收集到「${ST[here()].s}」紀念章`:G.pick?'答錯了':'時間到'}</b><p>${q[5]}</p></div><div class="row"><button class="go" id="next">${G.i==TURNS-1?'看成績':'抽下一個地方'}</button></div>`
 :`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>求助：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
 if(A){const b=$('#next');b.onclick=next;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
-else{const r=right(),full=G.lives>0,miss=G.res.filter(x=>!x.ok);
-const rank=!full?'提早回家的旅人':r==TURNS?'台灣通':r>=TURNS-1?'資深旅行家':'快樂旅人';
-m.innerHTML=`<div class="ticket"><span>${full?`${LEVEL[G.lv]}　${TURNS} 個地方全部走完`:`${LEVEL[G.lv]}　旅程在${ST[here()].n}結束`}</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
+else{const r=right(),miss=G.res.filter(x=>!x.ok);
+const rank=r==TURNS?'台灣通':r>=8?'資深旅行家':r>=5?'快樂旅人':'觀光新手';
+m.innerHTML=`<div class="ticket"><span>${LEVEL[G.lv]}　${TURNS} 個地方全部走完</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}<div class="row"><button class="go" id="again">再抽一次</button><button class="ghost" id="home">回到首頁</button></div></div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
 $('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,lv:G.lv};show()};scrollTo(0,0)}
