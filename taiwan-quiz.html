@@ -590,7 +590,7 @@ if(!mem.get('stamps2',0)){const was=[0,1,2,3,4,5,6,7,8,9,10,11,12,3,13,14,15,1,1
 let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
 /* ---------- 每週排行榜（Firebase Realtime Database，規則在 firebase-rules.json） ---------- */
 // key 與 db 填好才會啟用。這個 key 本來就是公開的，資料由資料庫規則保護
-const FB={key:'',db:'',id:'https://identitytoolkit.googleapis.com/v1',tok:'https://securetoken.googleapis.com/v1'};
+const FB={key:'AIzaSyCTXRiitXxurvxsa2Bb7DbOrdnfZP52yLw',db:'https://do-u-know-taiwan-f215c-default-rtdb.asia-southeast1.firebasedatabase.app',id:'https://identitytoolkit.googleapis.com/v1',tok:'https://securetoken.googleapis.com/v1'};
 const LIVE=!!FB.key&&!window.claude?.use,TOP=20,WEEK=6048e5,MON=3168e5;// MON：第 0 週從 1970/1/5 週一 00:00（台灣時間）開始
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),weekNo=()=>Math.floor((Date.now()-MON)/WEEK);
 const weekText=()=>{const d=x=>new Date(x+288e5).toISOString().slice(5,10).split('-').map(Number).join('/'),a=weekNo()*WEEK+MON;return d(a)+' 到 '+d(a+WEEK-1)};
