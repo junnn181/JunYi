@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "names": {
+      "$k": {
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+        ".validate": "newData.val() === auth.uid && $k.length >= 2 && $k.length <= 12 && $k === $k.toLowerCase()"
+      }
+    },
+    "weeks": {
+      "$w": {
+        "$lv": {
+          ".read": true,
+          ".indexOn": "s",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            ".validate": "$lv.matches(/^[123]$/) && newData.hasChildren(['n', 's', 'w', 't']) && newData.child('w').isNumber() && 'w' + newData.child('w').val() === $w && now - 316800000 >= newData.child('w').val() * 604800000 && now - 316800000 < (newData.child('w').val() + 1) * 604800000",
+            "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12 && !newData.val().contains('/') && !newData.val().contains('<') && !newData.val().contains(' ') && root.child('names/' + newData.val().toLowerCase()).val() === auth.uid" },
+            "s": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 2000 && newData.val() % 5 === 0" },
+            "w": { ".validate": "newData.isNumber()" },
+            "t": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
