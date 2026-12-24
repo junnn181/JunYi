@@ -101,6 +101,8 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .lead1{font-size:19px}.lead1 b{font-size:26px;color:light-dark(#b8430b,#ffb084);margin:0 3px}.mytown{display:grid;background:light-dark(#fff0d2,#4a3a16);border-radius:12px;padding:12px 16px}.mytown b{font-size:18px}
 .tmap{display:block;width:min(100%,380px);margin:auto}.tmap circle{fill:light-dark(#0c4a8a,#1d66ad);stroke:#fff;stroke-width:3}.tmap text{fill:#fff;font-size:23px;font-weight:900;text-anchor:middle}.tmap .t1 circle{fill:#ffc83d}.tmap .t1 text{fill:#3d2a00}.tmap .t2 circle{fill:#cdd6da;stroke:#6f8189}.tmap .t2 text{fill:#23343b}.tmap .t1 text{font-size:31px}.tmap .t3 circle{fill:#a8642a}.tmap .my circle{stroke:#f0641e;stroke-width:7}
 .trank{list-style:none;margin:0;padding:0}.trank button{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 12px;font-variant-numeric:tabular-nums;cursor:pointer}.trank b{text-align:right}.trank small{color:var(--soft);font-size:14px;margin-left:8px}.trank .me{background:light-dark(#fff0d2,#4a3a16);border-radius:10px;font-weight:700}.trank [aria-pressed=true]{box-shadow:inset 4px 0 0 var(--or)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.logb{flex:none;border:2px solid rgba(255,255,255,.75);border-radius:99px;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 13px;cursor:pointer;display:flex;gap:6px;align-items:center}.logb i{font-style:normal;font-size:13px;background:#ffc83d;color:#0d2c36;border-radius:99px;padding:1px 7px}
+.log{max-height:min(56vh,460px);overflow:auto;display:grid;gap:18px;overscroll-behavior:contain}.log h4{margin:0 0 6px;font-size:18px}.log ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.log li b{display:block}.log li span{color:var(--soft)}
 .gbn{border:2px solid #ffc83d;border-radius:14px;background:light-dark(#fff,#16323c);color:inherit;font:inherit;text-align:left;padding:10px 16px;min-height:48px;display:grid;gap:2px;cursor:pointer;width:100%}.gbn b{font-size:17px}.gbn u{font-weight:700;color:var(--link,inherit)}
 .twh{border:0;border-radius:14px;background:light-dark(#ffe9b0,#5a4413);color:inherit;font:inherit;text-align:left;padding:9px 16px;min-height:48px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;cursor:pointer}
 .tabs.two{grid-template-columns:1fr 1fr}.vs em{font-style:normal;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 8px;font-weight:700;font-size:13px;line-height:1.45}.vs em:empty{display:none}
@@ -147,7 +149,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 #app{display:block}#map{position:relative;height:38vh;height:38dvh}
 #snd{position:absolute;flex-direction:column;left:8px;top:8px}
 main:has(>.nav){padding-bottom:calc(92px + env(safe-area-inset-bottom))}.nav{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(5,40,50,.3)}.nav button{flex-direction:column;gap:0;font-size:14px;line-height:1.3;min-height:52px}
-.home:not(.page):has(.nav) #map{height:23vh;height:23dvh}.home:has(.nav) .panel{padding:16px}.home .lead{font-size:15px;line-height:1.5}.home:has(.nav) h1{font-size:38px}.mode{gap:8px}.mode label{padding:9px 8px;gap:3px 6px}.mode .ico{grid-row:auto;width:21px;height:21px}.mode b{font-size:16px;white-space:nowrap}.mode small{grid-column:1/-1}.mode small{font-size:14px;line-height:1.3}
+.home:not(.page):has(.nav) #map{height:23vh;height:23dvh}.home:has(.nav) .panel{padding:16px}.home .lead{font-size:15px;line-height:1.5}.home:has(.nav) h1{font-size:min(38px,10.4vw)}.home .hd h1{font-size:min(38px,9.8vw);white-space:nowrap}.mode{gap:8px}.mode label{padding:9px 8px;gap:3px 6px}.mode .ico{grid-row:auto;width:21px;height:21px}.mode b{font-size:16px;white-space:nowrap}.mode small{grid-column:1/-1}.mode small{font-size:14px;line-height:1.3}
 #start{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:1;box-shadow:0 5px 0 light-dark(#b8430b,#a8420f),0 0 0 10px var(--card)}
 .page main{padding:8px 14px 0;min-height:0}.home.page:has(.nav) h1{font-size:28px;line-height:44px;margin:0;padding-left:104px}.page #snd{flex-direction:row}
 .play:has(.qtop) #map{height:17vh;height:17dvh}.play:has(.qtop) main{padding-top:10px}
@@ -2119,6 +2121,30 @@ catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
 try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','pend','dq','gid'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
+// 更新公告：新的放最上面，[日期, [[標題, 說明], …]]。有新內容時按鈕會出現「新」，打開看過就消失
+const LOG=[['12月25日',[['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
+['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。'],
+['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。'],
+['同分先到先贏','分數一樣時，先拿到的人排前面。'],
+['題庫增加到 1,609 題','會優先抽你沒看過的題目。'],
+['找不到對手也能對戰','等不到人時，可以跟其他玩家的作答紀錄比賽。'],
+['結算畫面更豐富','看得到你贏過幾 % 的玩家，也能直接接著玩下一場。'],
+['Google 登入','換手機也找得回 ID、牌位、稱號和紀念章。'],
+['週榜改成月榜','每月結算一次，前 20 名可以拿到「榜上有名」稱號，每日挑戰也有。'],
+['全新畫面','首頁、排行榜、我的和答題畫面都重新設計。'],
+['對戰動畫','加入抽地點、搭車和轉輪盤，兩邊同步出題。'],
+['我的數據','看得到自己每種題型、每個縣市的答對率。'],
+['每日挑戰和成就','每天所有人玩同樣 5 題，還有成就稱號可以解鎖。'],
+['邀朋友對戰、回報題目','傳連結就能和朋友對戰，題目有錯也能直接回報。'],
+['排位對戰','和其他玩家同時搶答，一共有六個段位。'],
+['限時挑戰和排行榜','取一個 ID，每題 20 秒，越快答對分數越高。'],
+['成績圖卡','玩完可以把成績分享到 Threads、Instagram、Facebook 和 X。'],
+['輪盤、音樂和音效','每題先轉輪盤決定題型，音樂和音效都可以關掉。'],
+['全台縣市和三種難度','搭高鐵、火車或飛機到各縣市答題，離島也有。'],
+['台灣知識王誕生','第一版上線。']]]],
+logV=LOG.reduce((a,x)=>a+x[1].length,0),logBtn=()=>`<button class="logb" id="logb" type="button">更新公告${mem.get('logv',0)<logV?'<i>新</i>':''}</button>`;
+function showLog(btn){const d=document.createElement('dialog');d.setAttribute('aria-labelledby','lgt');d.innerHTML=`<form method="dialog"><h3 id="lgt">更新公告</h3><div class="log" tabindex="0">${LOG.map(([t,a])=>`<section><h4>${t}</h4><ul>${a.map(([b,x])=>`<li><b>${b}</b><span>${x}</span></li>`).join('')}</ul></section>`).join('')}</div><button class="go">知道了</button></form>`;
+app.append(d);mem.set('logv',logV);btn.querySelector('i')?.remove();d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>{d.remove();if(btn.isConnected)btn.focus({preventScroll:true})};d.showModal();d.querySelector('.log').scrollTop=0}
 // 沒綁定 Google 的提示：首頁、排行榜、結算畫面都會出現，按了就開登入視窗
 const gbn=end=>!LIVE||google()?'':`<button class="gbn" type="button"><b>${end?'這局成績還沒上榜':'綁定 Google 才會上榜'}</b><span>${end?'綁定 Google，這局的分數就會補上排行榜。':'為了防止洗分，沒綁定的成績不會出現在排行榜。'}<u>按這裡綁定</u></span></button>`,wireG=()=>m.querySelectorAll('.gbn').forEach(b=>b.onclick=()=>login(b));
 const acctRow=()=>!LIVE?'':google()?`<div class="row"><p class="hint" style="margin:0">進度已存到 Google 帳號<br>${esc(google())}</p><button class="rep" id="out" type="button">登出</button></div>`:'<button class="ghost" id="in" type="button">綁定 Google 帳號</button><p class="hint" style="margin:0">綁定後成績才會上榜。換手機、清除瀏覽資料，也找得回 ID、牌位和稱號。登入的玩家可以優先使用 ID，不會被別人用走。</p>';
@@ -2460,11 +2486,11 @@ const T=G.tab||'play',got=mem.get('ach',[]);
 if(T=='rank'){m.innerHTML=`<h1>排行榜</h1>${nav()}${LIVE?`<div class="seg">${[['day','每日'],['week','月榜'],['duel','對戰'],['town','縣市']].map(([k,t])=>`<button data-rv="${k}">${t}</button>`).join('')}</div>`:''}${gbn()}<div id="slot">${LIVE?'':lbPanel()}</div>`;m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{G.rv=b.dataset.rv;rankUI()});if(LIVE)rankUI()}
 else if(T=='me'){m.innerHTML=`<h1>我的</h1>${nav()}<div class="panel" id="honn" hidden></div><div class="panel"><div class="pro"><b>${esc(mem.get('nick','')||'還沒取 ID')}</b><span class="ttl" id="ttl" hidden></span></div><dl class="nums tri">${[['每日連續',streak(),'天'],['紀念章',bk.length,`／${N}`],['成就',ACH.filter(a=>got.includes(a[0])).length,`／${ACH.length}`]].map(([t,v,u])=>`<div><dt>${t}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>${acctRow()}</div>
 ${mePanel()}<div class="panel"><h3>紀念章簿 ${bk.length}／${N}</h3>${stamps(bk)}</div>${achPanel()}`;wireAch();nameTag();if($('#in'))$('#in').onclick=e=>login(e.currentTarget);if($('#out'))$('#out').onclick=e=>logout(e.currentTarget)}
-else{m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div>${gbn()}<button class="twh" id="twh" hidden></button>
+else{m.innerHTML=`<div class="hd"><h1>台灣知識王</h1>${logBtn()}</div><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div>${gbn()}<button class="twh" id="twh" hidden></button>
 <div class="panel"><fieldset class="mode" aria-label="遊戲模式">${[['day','t3','每日挑戰',dayDone()?`今天 ${dayDone().s} 分，連續 ${streak()} 天`:streak()?`已連續 ${streak()} 天，今天還沒玩`:`今天大家同樣 ${DAYLV.length} 題`],['week','t1','月榜挑戰模式',`${TURNS} 題，越快越高分`],['free','t0','悠閒模式','不限時間，慢慢想'],...LIVE?[['duel','t2','排位對戰','隨機配對或邀朋友']]:[]].map(([v,i,b,t])=>`<label><input type="radio" name="t" id="${i}" value="${v}" ${G.mode==v?'checked':''}>${ico(v)}<b>${b}</b><small>${t}</small></label>`).join('')}</fieldset>
 <div id="lvs"><fieldset class="seg" aria-label="題目難度">${[1,2,3].map(k=>`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}>${LVN[k]}</label>`).join('')}</fieldset><p class="hint" id="lvt" role="status"></p></div>
 ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(G.nk??mem.get('nick',''))}"><p class="hint" id="tip" role="status">${mem.get('nick','')?'':'會公開顯示在排行榜上，請不要用真實姓名或電話。'}</p></div>`:''}
-<button class="go" id="start">抽第一個地方</button><button class="ghost" id="friend" hidden>邀請朋友對戰</button></div>${follow()}`;nameTag();lvUI();
+<button class="go" id="start">抽第一個地方</button><button class="ghost" id="friend" hidden>邀請朋友對戰</button></div>${follow()}`;nameTag();lvUI();$('#logb').onclick=e=>showLog(e.currentTarget);
 m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set('lv',G.lv);lvUI()});
 m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.mode=r.value;mem.set('mode',G.mode);modeUI()});$('#start').onclick=begin;$('#friend').onclick=()=>begin(true);if(LIVE)$('#nick').oninput=e=>G.nk=e.target.value;if(LIVE)$('#nick').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)begin()};modeUI();townHome()}
 wireNav();wireG();honBox();honors()}
