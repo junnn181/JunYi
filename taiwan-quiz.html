@@ -62,6 +62,10 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 -webkit-mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
 .ticket .big{font-size:clamp(34px,5vw,48px)}.ticket strong{font-size:clamp(46px,8vw,68px);line-height:1.1;font-weight:900;color:#b23a05;font-variant-numeric:tabular-nums}
 .miss{display:grid;gap:14px;margin:0;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding-top:12px}.miss b{display:block}.miss span{color:var(--soft)}
+#app{position:relative}#snd{position:fixed;top:10px;left:10px;display:flex;gap:8px;z-index:2}
+#snd button{width:44px;height:44px;border:0;border-radius:12px;background:var(--sea2);padding:10px}
+#snd svg{display:block;width:24px;height:24px;fill:#fff}#snd .w,#snd .x{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}#snd [aria-pressed=true] .x,#snd [aria-pressed=false] .w{display:none}
+#snd [aria-pressed=false] svg{opacity:.75}
 /* 地圖 */
 #map text{font:900 15px "Noto Sans TC","PingFang TC",sans-serif;fill:light-dark(#0d2c36,#fff);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
 .ic{--a:var(--sea2);--b:var(--foam);--c:var(--foam)}
@@ -72,13 +76,15 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 @media(max-width:1000px){.lv{grid-template-columns:1fr;gap:8px}.lv label{display:flex;justify-content:space-between;align-items:center;gap:10px}.lv small{flex:none}}
 @media(max-width:699px){
 #app{display:block}#map{position:relative;height:38vh;height:38dvh}
+#snd{position:absolute;flex-direction:column;left:8px;top:8px}
 .play #map{height:25vh;height:25dvh}
 main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
 .sign .big{font-size:36px;padding:7px}.sign div:last-child{padding:3px 14px;font-size:14px}
 .spin svg{width:min(100%,270px,32vh)}.go{flex:1}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 </style></head><body>
-<div id="app"><svg id="map" role="img" aria-label="台灣地圖，西部有高鐵，東部與南部有台鐵，馬祖和金門以小框呈現"></svg><main id="m"></main></div>
+<div id="app"><svg id="map" role="img" aria-label="台灣地圖，西部有高鐵，東部與南部有台鐵，馬祖和金門以小框呈現"></svg><main id="m"></main>
+<div id="snd"><button id="bgm" aria-label="音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v13.2a3.3 3 0 1 1-2-2.7V7l-7 1.6v8.8a3.3 3 0 1 1-2-2.7z"/><path class="x" d="M3 3l18 18"/></svg></button><button id="sfx" aria-label="音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="w" d="M16 8.500q3 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="x" d="M3 3l18 18"/></svg></button></div></div>
 <script>
 {
 // 題庫：格式 [題目, 正確答案, 錯誤, 錯誤, 錯誤, 解說, 難度, 類型]，難度見 LEVEL、類型見 TYPE，每個地點的每種難度和類型至少要有一題。選項順序會自動洗牌，要加題直接往陣列加一行即可。
@@ -569,11 +575,53 @@ function travel(a,b,say,done){if(a==b||calm.matches){park(b);return done()}
 const legs=trip(a,b),next=n=>{const g=legs[n];if(!g)return done();const A=ST[g.a],B=ST[g.b],end=()=>setTimeout(()=>next(n+1),legs[n+1]?350:150);trail.setAttribute('d','M0 0');
 say(`${n?'轉乘':'搭'}${g.l?g.l.name:'飛機'}，${A.n} → ${B.n}`);
 if(!g.l){const D=Math.hypot(B.x-A.x,B.y-A.y);only('air');trail.setAttribute('d',`M${A.x} ${A.y}Q${(A.x+B.x)/2} ${(A.y+B.y)/2-D*.22} ${B.x} ${B.y}`);const l=trail.getTotalLength();
-return run(700+D*1.6,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
-const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);only(g.l.kind);run(g.l.kind=='hsr'?500+len*1.8:500+len*2.8,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
+Snd.fire('air',700+D*1.6);return run(700+D*1.6,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
+const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);const ms=500+len*(g.l.kind=='hsr'?1.8:2.8);only(g.l.kind);Snd.fire(g.l.kind,ms);run(ms,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
+
+let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
+/* ---------- 音樂與音效（全部即時合成，沒有外部音檔） ---------- */
+const Snd=(()=>{let ac,out,mus,fx,noise,timer,bar=0,at=0;const on={bgm:mem.get('bgm',true),sfx:mem.get('sfx',true)};
+const hz=n=>440*2**((n-69)/12);
+// 一個音：頻率、開始時間、長度、音量、波形、輸出、滑到的頻率
+function note(f,t,d,v,type,to,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(to);o.start(t);o.stop(t+d+.02)}
+// 噪音：濾波頻率從 f 滑到 f2，swell 為 true 時先漸強再漸弱
+function hiss(t,d,v,f,f2,to,swell,q=1){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(f2,t+d*.6);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(swell?d*.45:.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(to);s.start(t);s.stop(t+d+.02)}
+// 背景音樂：原創五聲音階旋律，每小節 8 個八分音符，0 是休止；最後一欄是和弦根音
+const A=[[76,0,79,0,81,79,76,0,48],[72,0,74,76,0,74,72,0,45],[69,0,72,0,74,0,72,69,41],[67,0,69,72,74,0,0,0,43],[76,0,79,0,81,79,76,79,48],[81,0,79,76,0,74,76,0,45],[74,0,72,69,0,72,74,0,41],[72,0,0,0,67,69,0,0,48]],
+B=[[84,0,81,0,79,0,81,0,41],[79,0,76,0,74,76,79,0,48],[81,0,79,0,76,0,74,0,45],[74,0,76,0,79,0,0,0,43],[84,0,81,79,0,81,84,0,41],[79,0,76,0,72,74,76,0,48],[74,0,74,76,74,0,72,69,50],[67,0,69,0,74,0,0,0,43]];
+const song=[...A,...A,...B,...A],E=60/104/2,minor=[45,50];
+function play(){while(at<ac.currentTime+.35){const b=song[bar%song.length],root=b[8],third=root+(minor.includes(root)?15:16);
+for(let i=0;i<8;i++){const t=at+i*E;if(b[i]){note(hz(b[i]),t,.5,.3,'triangle',mus);note(hz(b[i]+12),t,.14,.07,'sine',mus)}
+if(i%4==0)note(hz(i?root+7-12:root-12),t,.42,.36,'triangle',mus);if(i%4==2)for(const n of[third,root+19])note(hz(n),t,.22,.09,'triangle',mus);if(i%2)hiss(t,.05,.06,7000,7000,mus)}
+at+=8*E;bar++}}
+function wake(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.connect(ac.destination);out=ac.createGain();out.gain.value=.8;out.connect(lim);
+mus=ac.createGain();mus.gain.value=0;mus.connect(out);fx=ac.createGain();fx.connect(out);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+if(ac.state!='running'&&!document.hidden)ac.resume().catch(()=>{});return true}
+function music(){if(!ac)return;clearInterval(timer);if(on.bgm){at=Math.max(at,ac.currentTime+.08);timer=setInterval(play,100);play()}level()}
+// 作答時音樂調小聲，讓人專心
+const level=()=>ac&&mus.gain.setTargetAtTime(on.bgm?(G.scr=='q'?.16:.32):0,ac.currentTime,on.bgm?.25:.04);
+const seq=(ns,gap,d,v,type)=>ns.forEach((n,i)=>note(hz(n),ac.currentTime+i*gap,d,v,type,fx));
+const S={tap(){note(520,ac.currentTime,.07,.2,'triangle',fx,760)},hop(){note(hz(84),ac.currentTime,.06,.16,'square',fx)},peg(){hiss(ac.currentTime,.035,.5,2600,1800,fx,false,3)},
+land(){seq([79,84,88],.08,.4,.28,'triangle')},ok(){seq([76,79,84,88],.085,.45,.32,'triangle');note(hz(72),ac.currentTime,.7,.16,'sine',fx)},no(){const t=ac.currentTime;note(hz(58),t,.24,.24,'triangle',fx,hz(55));note(hz(53),t+.2,.45,.26,'triangle',fx,hz(48))},
+hurry(){note(hz(91),ac.currentTime,.07,.2,'sine',fx)},stamp(){const t=ac.currentTime+.42;note(150,t,.16,.6,'sine',fx,55);hiss(t,.06,.3,900,400,fx)},
+end(){seq([72,76,79,84,79,84],.13,.5,.3,'triangle');const t=ac.currentTime+.78;for(const n of[60,72,76,79,88])note(hz(n),t,1.3,.16,'triangle',fx)},
+// 交通工具，ms 是行駛時間
+hsr(ms){const d=ms/1000;hiss(ac.currentTime,d,.34,300,2400,fx,true,.8);note(170,ac.currentTime,d,.05,'sawtooth',fx,420)},
+tra(ms){const t=ac.currentTime,d=ms/1000;for(let i=0;i<d-.15;i+=.36)for(const k of[0,.11]){hiss(t+i+k,.06,.42,500,260,fx,false,2);note(95,t+i+k,.07,.22,'sine',fx,60)}},
+ali(ms){S.tra(ms);const t=ac.currentTime;for(const [s,l]of[[0,.18],[.26,.45]])for(const n of[74,77,81])note(hz(n),t+s,l,.07,'square',fx)},
+air(ms){const d=ms/1000;hiss(ac.currentTime,d,.4,180,900,fx,true,.6);note(90,ac.currentTime,d,.09,'sawtooth',fx,150)}};
+function sync(){for(const k of['bgm','sfx'])$('#'+k).setAttribute('aria-pressed',on[k])}
+for(const k of['bgm','sfx'])$('#'+k).onclick=()=>{on[k]=!on[k];mem.set(k,on[k]);sync();if(k=='bgm')music()};sync();
+// 瀏覽器規定要先有點擊或按鍵才能出聲
+let live=false;const first=()=>{if(wake()&&!live){live=true;music()}};for(const e of['pointerup','click','keydown'])addEventListener(e,first,true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.o&&b.id!='spin')fire('tap')});
+function fire(n,ms){if(on.sfx&&ac&&ac.state!='closed'&&!document.hidden)S[n](ms)}
+return{fire,level,get ac(){return ac},get out(){return out}}})();
 
 /* ---------- 遊戲 ---------- */
-let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
 const here=()=>G.tour[G.i],cur=()=>ST[here()].q[G.qs[here()]],right=()=>G.res.filter(r=>r.ok).length;
 const stamps=got=>`<ul class="stamps">${ORDER.map(i=>[ST[i],i]).map(([s,i])=>`<li class="${got.includes(i)?'got':''}" ${vars(s)}><svg viewBox="0 0 84 84" class="ic" role="img" aria-label="${s.s}${got.includes(i)?'，已收集':'，未收集'}"><circle cx="42" cy="42" r="39" fill="${got.includes(i)?'light-dark(#e2f1f2,#1d4753)':'none'}" stroke="var(--a)" stroke-width="3" ${got.includes(i)?'':'stroke-dasharray="6 5"'}/>${icon(s,17,16,50)}</svg>${s.s}</li>`).join('')}</ul>`;
 const signNow=()=>`<div class="sign"><div class="big">${ST[here()].n}</div><div><span>${ST[here()].c}</span><span>第 ${G.i+1} 題，共 ${TURNS} 題</span></div></div>`;
@@ -582,28 +630,28 @@ const hud=()=>`<div class="hud"><span>答對 ${right()} 題</span><span>${G.scor
 function start(){const qs=ST.map(()=>0);
 G={scr:'go',lv:G.lv,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,hints:2,left:LAP,hid:[]};park(0);draw()}
 function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
-G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';
+G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';Snd.fire(ok?'ok':'no');if(ok)Snd.fire('stamp');
 if(ok){const b=new Set(mem.get('stamps',[]));b.add(here());mem.set('stamps',[...b])}
 if(G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score)}show()}
-function next(){if(G.scr!='a')return;if(G.i==TURNS-1){G.scr='end';return show()}
+function next(){if(G.scr!='a')return;if(G.i==TURNS-1){G.scr='end';Snd.fire('end');return show()}
 G.i++;G.scr='go';draw()}
 // 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
 function draw(){show();const pool=G.tour.slice(0,G.i),rest=[...ST.keys()].filter(j=>!pool.includes(j)),to=here(),from=G.i?G.tour[G.i-1]:0,big=$('#pick'),hops=calm.matches?0:15;let last=-1,k=0;
 const light=j=>{stops.forEach((e,i)=>e.classList.toggle('pick',i==j));big.textContent=ST[j].n;last=j};
-const hop=()=>{if(k++<hops){light(mix(rest.filter(j=>j!=last&&(k<hops||j!=to)))[0]??to);setTimeout(hop,60+k*k*1.3)}
-else{light(to);$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');travel(from,to,s=>$('#told').textContent=s,arrive)},800)}};hop()}
+const hop=()=>{if(k++<hops){Snd.fire('hop');light(mix(rest.filter(j=>j!=last&&(k<hops||j!=to)))[0]??to);setTimeout(hop,60+k*k*1.3)}
+else{light(to);Snd.fire('land');$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');travel(from,to,s=>$('#told').textContent=s,arrive)},800)}};hop()}
 function arrive(){G.scr='spin';G.type=null;show()}
 // 轉輪盤：先隨機決定類型，再讓輪盤停在那一格，最後從該地點、難度、類型抽一題（沒看過的優先）
 let turning=false;
-function spin(){if(G.scr!='spin'||turning)return;turning=true;const k=Math.random()*TYPE.length|0,T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),btn=$('#spin'),t0=performance.now(),D=calm.matches?1:3200;btn.disabled=true;
-const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D));wh.setAttribute('transform',`rotate(${end*(1-(1-p)**3)})`);if(p<1)return requestAnimationFrame(f);
-$('#type').textContent=`轉到「${T[1]}」`;setTimeout(()=>{turning=false;ask(T[0])},900)};requestAnimationFrame(f)}
+function spin(){if(G.scr!='spin'||turning)return;turning=true;const k=Math.random()*TYPE.length|0,T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),btn=$('#spin'),t0=performance.now(),D=calm.matches?1:3200;btn.disabled=true;let peg=0;
+const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D));const deg=end*(1-(1-p)**3);wh.setAttribute('transform',`rotate(${deg})`);if((deg/24|0)!=peg){peg=deg/24|0;Snd.fire('peg')}if(p<1)return requestAnimationFrame(f);
+$('#type').textContent=`轉到「${T[1]}」`;Snd.fire('land');setTimeout(()=>{turning=false;ask(T[0])},900)};requestAnimationFrame(f)}
 function ask(c){const j=here(),used=mem.get('used2',{}),a=used[j]||[],all=ST[j].q.map((q,k)=>k).filter(k=>ST[j].q[k][6]==G.lv&&ST[j].q[k][7]==c),free=all.filter(k=>!a.includes(k)),pick=mix(free.length?free:all)[0];
 used[j]=free.length?[...a,pick]:[...a.filter(k=>!all.includes(k)),pick];mem.set('used2',used);
 G.qs[j]=pick;G.type=c;G.scr='q';G.left=LAP;G.hid=[];G.pick=null;show()}
 function hint(){if(!G.hints||G.hid.length||G.scr!='q')return;G.hints--;G.hid=mix([2,3,4]).slice(0,2);show()}
 
-function show(){const s=G.scr;app.className=s=='home'||s=='end'?s:s=='go'?'play draw':'play';
+function show(){const s=G.scr;Snd.level();app.className=s=='home'||s=='end'?s:s=='go'?'play draw':'play';
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='spin')&&i==here())});
 if(s=='home'){const bk=mem.get('stamps',[]);
@@ -636,7 +684,7 @@ place()}
 
 let last=performance.now();
 setInterval(()=>{const t=performance.now(),d=(t-last)/1000;last=t;if(G.scr!='q'||!G.timed||document.hidden)return;
-G.left=Math.max(0,G.left-Math.min(d,1));const b=$('.bar i');if(b)b.style.width=G.left/LAP*100+'%';if(!G.left)answer(0)},100);
+const was=Math.ceil(G.left);G.left=Math.max(0,G.left-Math.min(d,1));const now=Math.ceil(G.left);if(now<was&&now&&now<=5)Snd.fire('hurry');const b=$('.bar i');if(b)b.style.width=G.left/LAP*100+'%';if(!G.left)answer(0)},100);
 addEventListener('keydown',e=>{if(G.scr=='q'&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)answer(G.ord[here()][e.key-1])});
 const ro=new ResizeObserver(place);ro.observe(map);
 // 頁面更新時保留進度
