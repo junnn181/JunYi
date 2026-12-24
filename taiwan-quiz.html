@@ -741,6 +741,10 @@ const FB={key:'AIzaSyCTXRiitXxurvxsa2Bb7DbOrdnfZP52yLw',db:'https://do-u-know-ta
 const LIVE=!!FB.key&&!window.claude?.use,TOP=20,WEEK=6048e5,MON=3168e5;if(!LIVE&&G.mode=='duel')G.mode='week';// MON：第 0 週從 1970/1/5 週一 00:00（台灣時間）開始
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),weekNo=()=>Math.floor((Date.now()-MON)/WEEK);
 const weekText=()=>{const d=x=>new Date(x+288e5).toISOString().slice(5,10).split('-').map(Number).join('/'),a=weekNo()*WEEK+MON;return d(a)+' 到 '+d(a+WEEK-1)};
+// 不雅 ID：不能取，已經在榜上的改顯示成「玩家＋編號」。比對前先去掉數字、底線和全形差異；括號裡的 (?!…) 是避免誤擋正常的詞
+const RUDE=/龜頭|龟头|陰[莖道蒂鮑唇毛]|阴[茎道蒂鲍唇毛]|陽具|阳具|精液|射精|肛[門交]|肛门|屁眼|[屄肏姦淫]|[雞鷄鸡]巴|[雞機鷄鸡机]掰|機八|懶[叫趴]|大屌|乳頭|奶頭|口交(?![通會流往])|性交(?![通友流往])|做愛(?!心)|自慰|打手槍|強暴|强奸|輪奸|妓女|婊子|破麻|賤[人貨]|[幹操干][你妳您他她恁林](?:媽|妈|娘|老[母師])|他[媽妈]的|[塞賽][你林恁]娘|智障|腦殘|脑残|支那|死全家|fuck|shit(?!a)|bitch|pussy|penis|porn|nigg[ae]|cunt|faggot|whore|slut|asshole|^(?:ass|dick|cock|rape|sex|cum)$/;
+const rude=n=>RUDE.test(String(n).normalize('NFKC').toLowerCase().replace(/[\d_\s\p{P}\p{S}\p{Cf}]/gu,''));
+const pub=(n,u='')=>rude(n)?'玩家'+(1000+[...String(u)].reduce((a,c)=>(a*31+c.charCodeAt())%9000,7)):n;
 const post=(u,b,type)=>fetch(u,{method:'POST',headers:{'content-type':type},body:b,signal:AbortSignal.timeout(9000)});
 // 匿名帳號：玩家不用登入，每台裝置自動有一個身分，別人不能改你的分數
 let signing;
@@ -765,11 +769,12 @@ async function board(lv,wait){const box=$('#board');if(!box)return;const day=lv=
 const turn=box.turn=(box.turn||0)+1;box.innerHTML='<p>排行榜載入中</p>';const mine=mem.get('acct',null)?.uid;
 try{if(wait)await wait;const rows=Object.entries(await dbGet(root,`orderBy="s"&limitToLast=${TOP}`)||{}).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t),at=rows.findIndex(r=>r[0]==mine),me=at<0&&mine?await dbGet(root+'/'+mine):null;
 if(box.turn!=turn||!box.isConnected)return;
-box.innerHTML=(at>=0?`<p><b>你目前是${day?'今天':'本週'}第 ${at+1} 名</b></p>`:me?`<p><b>你${day?'今天':'本週最高'} ${+me.s} 分，還沒進前 ${TOP} 名</b></p>`:'')+(rows.length?`<ol class="rank">${rows.map(([u,e],i)=>`<li class="${u==mine?'me':''}"><b>${i+1}</b><span>${esc(e.n)}</span><span>${+e.s} 分</span></li>`).join('')}</ol>`:`<p>${day?'今天':'本週'}還沒有人上榜，第一名等你來拿。</p>`)}
+box.innerHTML=(at>=0?`<p><b>你目前是${day?'今天':'本週'}第 ${at+1} 名</b></p>`:me?`<p><b>你${day?'今天':'本週最高'} ${+me.s} 分，還沒進前 ${TOP} 名</b></p>`:'')+(rows.length?`<ol class="rank">${rows.map(([u,e],i)=>`<li class="${u==mine?'me':''}"><b>${i+1}</b><span>${esc(pub(e.n,u))}</span><span>${+e.s} 分</span></li>`).join('')}</ol>`:`<p>${day?'今天':'本週'}還沒有人上榜，第一名等你來拿。</p>`)}
 catch{if(box.turn!=turn||!box.isConnected)return;box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=()=>board(lv,wait&&G.scr=='end'?sent=G.mode=='day'?dayPut():submit(G.lv,G.score):null)}}
 // 按下開始：週榜挑戰和排位對戰要先有 ID。網路不通時仍然可以玩，只是不會上榜
 async function begin(fr){if(!LIVE||!G.timed)return start();const f=$('#nick'),tip=$('#tip'),go=$('#start'),bad=s=>{tip.textContent=s;tip.className='hint bad';go.disabled=false;f.focus()},n=f.value.normalize('NFC').trim();
 if(!/^[\p{L}\p{M}\p{N}_]{2,12}$/u.test(n))return bad('ID 要 2 到 12 個字，可以用中文、英文、數字和底線。');
+if(rude(n))return bad('這個 ID 不適合公開顯示，請換一個。');
 go.disabled=true;try{await claim(n)}catch(e){if(e.message=='denied')return bad('這個 ID 已經有人用了，換一個試試。');if(G.mode=='duel')return bad('現在連不上對戰伺服器，請稍後再試。');if(!mem.get('nick','')||n!=mem.get('nick','')){if(!f.dataset.off){f.dataset.off=1;return bad('現在連不上排行榜。可以再按一次直接開始，這局的分數不會上榜。')}}}
 if(G.scr=='home')G.inv?friend({id:G.inv,z:'b'}):G.mode!='duel'?start():fr===true?friend():findDuel()}
 
@@ -922,14 +927,14 @@ const rankPanel=()=>`<div class="panel" id="lb"><h3>我的段位</h3><div id="mi
 async function rankBoard(){const box=$('#board');if(!box)return;box.innerHTML='<p>排行榜載入中</p>';const uid=mem.get('acct',null)?.uid;
 try{const[top,my]=await Promise.all([dbGet('rank',`orderBy="r"&limitToLast=${TOP}`),uid?dbGet('rank/'+uid):null]);if(!box.isConnected)return;const rows=Object.entries(top||{}).sort((a,b)=>b[1].r-a[1].r||b[1].w-a[1].w);
 if($('#mine'))$('#mine').innerHTML=meter(my?.r||0)+`<p class="hint">${my&&(bump('hi',+my.r),bump('dw',+my.w)),my?`打過 ${+my.g} 場，贏了 ${+my.w} 場`:'還沒有對戰紀錄'}</p>`;
-box.innerHTML=rows.length?`<ol class="rank duel">${rows.map(([u,e],i)=>`<li class="${u==uid?'me':''}"><b>${i+1}</b>${badge(e.r,26)}<span>${esc(e.n)}</span><span>${+e.r} 分</span></li>`).join('')}</ol>`:'<p>還沒有人打過排位，來當第一個。</p>'}
+box.innerHTML=rows.length?`<ol class="rank duel">${rows.map(([u,e],i)=>`<li class="${u==uid?'me':''}"><b>${i+1}</b>${badge(e.r,26)}<span>${esc(pub(e.n,u))}</span><span>${+e.r} 分</span></li>`).join('')}</ol>`:'<p>還沒有人打過排位，來當第一個。</p>'}
 catch{if(!box.isConnected)return;if($('#mine'))$('#mine').innerHTML='<p>暫時讀不到。</p>';box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=rankBoard}}
-function rankBox(){const b=$('#gain'),k=G.rk;if(!b)return;if(k.fr){const[w,l]=G.duel.tally;b.innerHTML=`<p><b>和 ${esc(G.duel.foe.n)} 的戰績：你贏 ${w} 場，對方贏 ${l} 場</b></p><p class="hint">朋友對戰不計段位分數。</p>`;freshBox();return}if(k.err){b.innerHTML='<p>網路不穩，段位分數還沒存好。下次按「開始配對」時會自動補算。</p>';return}
+function rankBox(){const b=$('#gain'),k=G.rk;if(!b)return;if(k.fr){const[w,l]=G.duel.tally;b.innerHTML=`<p><b>和 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 的戰績：你贏 ${w} 場，對方贏 ${l} 場</b></p><p class="hint">朋友對戰不計段位分數。</p>`;freshBox();return}if(k.err){b.innerHTML='<p>網路不穩，段位分數還沒存好。下次按「開始配對」時會自動補算。</p>';return}
 const x=k.was==null?null:k.r-k.was,up=x==null?0:tier(k.r)-tier(k.was);b.innerHTML=`${x==null?'':`<p class="delta">${x>0?'+':''}${x} 分</p>`}${up?`<p><b>${up>0?'升上':'降到'}${TIER[tier(k.r)][0]}了！</b></p>`:''}${meter(k.r)}`;if(up>0)Snd.fire('stamp');rankBoard();bump('hi',k.r);if(k.o=='w')bump('dw',1);freshBox()}
 const freshBox=()=>{const b=$('#fresh');if(b)b.innerHTML+=achFresh(achCheck())};
 const side=(n,r,s,me)=>`<div class="${me?'mine':''}">${badge(r,34)}<b>${esc(n)}</b><span>${s}</span></div>`;
-function duelShow(){const d=D,s=G.scr,my=mem.get('nick','');if(s!='wait')stops.forEach((e,i)=>e.classList.toggle('now',(s=='q'||s=='a')&&i==here()));
-const vs=()=>`<div class="vs">${side(my,d.r,G.score,1)}<i>${s=='end'?'比':`第 ${G.i+1} 題<br>共 ${DUEL} 題`}</i>${side(d.foe.n,d.foe.r,G.os)}</div>`;
+function duelShow(){const d=D,s=G.scr,my=pub(mem.get('nick',''),d.uid);if(s!='wait')stops.forEach((e,i)=>e.classList.toggle('now',(s=='q'||s=='a')&&i==here()));
+const vs=()=>`<div class="vs">${side(my,d.r,G.score,1)}<i>${s=='end'?'比':`第 ${G.i+1} 題<br>共 ${DUEL} 題`}</i>${side(pub(d.foe.n,d.foe.u),d.foe.r,G.os)}</div>`;
 if(s=='wait'&&d.fr){const host=d.want=='a'&&!d.again,url=d.id?SITES.pages.url+'?room='+d.id+'.'+QV:'';
 m.innerHTML=`<div class="panel find"><h2 tabindex="-1" role="status">${d.again?'等朋友也按「再戰一場」':host?(url?'把連結傳給朋友':'開房間中'):d.id?'已經進入房間':'加入房間中'}</h2>
 ${host&&url?`<p>朋友打開連結、取好 ID，對戰就會自動開始。傳完連結請回到這個畫面等。</p><input class="link" id="link" readonly aria-label="邀請連結" value="${url}"><div class="tools"><button class="go" id="send">${navigator.share?'傳給朋友':'複製連結'}</button>${navigator.share?'<button class="ghost" id="cp">複製連結</button>':''}</div><p class="hint" id="note" role="status">一個連結只能讓一位朋友加入。</p>`:!host&&!d.again&&d.id?'<p>朋友回到遊戲畫面，對戰就會開始。</p>':''}
@@ -961,7 +966,7 @@ const RANK=n=>n==G.tour.length?'台灣通':n>=G.tour.length*.8?'資深旅行家'
 const label=()=>G.mode=='day'?`每日挑戰 ${dayText(G.day)}`:LEVEL[G.lv];
 const shareText=()=>G.mode=='day'?`台灣知識王 ${label()}\n${G.res.map(x=>x.ok?'🟩':'🟥').join('')} ${G.score} 分${streak()>1?`，連續 ${streak()} 天`:''}\n今天同樣這 ${G.tour.length} 題，你能贏過我嗎？`:`我在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${label()}，答對 ${right()}／${G.tour.length} 題）你能贏過我嗎？`;
 async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-const nick=LIVE&&G.timed?mem.get('nick',''):'',rank=title()||RANK(right()),names=ST.map(s=>s.n).join('');
+const nick=LIVE&&G.timed?pub(mem.get('nick',''),mem.get('acct',null)?.uid):'',rank=title()||RANK(right()),names=ST.map(s=>s.n).join('');
 // 先等字型載入，圖上的字才不會變成備用字型
 try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+nick+title()+label()+TYPE.map(T=>T[1]).join('')+'台灣知識王答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
 const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
