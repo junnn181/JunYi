@@ -200,6 +200,31 @@
           }
         }
       }
+    },
+    "days": {
+      "$d": {
+        ".read": true,
+        ".indexOn": "s",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || newData.child('s').val() === data.child('s').val())",
+          ".validate": "newData.hasChildren(['n', 's', 'd', 't']) && newData.child('d').isNumber() && 'd' + newData.child('d').val() === $d && now + 28800000 >= newData.child('d').val() * 86400000 && now + 28800000 < (newData.child('d').val() + 1) * 86400000 + 900000",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12 && !newData.val().contains('/') && !newData.val().contains('<') && !newData.val().contains(' ') && root.child('names/' + newData.val().toLowerCase()).val() === auth.uid"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() % 5 === 0"
+          },
+          "d": {
+            ".validate": true
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
