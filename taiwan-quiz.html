@@ -101,6 +101,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .lead1{font-size:19px}.lead1 b{font-size:26px;color:light-dark(#b8430b,#ffb084);margin:0 3px}.mytown{display:grid;background:light-dark(#fff0d2,#4a3a16);border-radius:12px;padding:12px 16px}.mytown b{font-size:18px}
 .tmap{display:block;width:min(100%,380px);margin:auto}.tmap circle{fill:light-dark(#0c4a8a,#1d66ad);stroke:#fff;stroke-width:3}.tmap text{fill:#fff;font-size:23px;font-weight:900;text-anchor:middle}.tmap .t1 circle{fill:#ffc83d}.tmap .t1 text{fill:#3d2a00}.tmap .t2 circle{fill:#cdd6da;stroke:#6f8189}.tmap .t2 text{fill:#23343b}.tmap .t1 text{font-size:31px}.tmap .t3 circle{fill:#a8642a}.tmap .my circle{stroke:#f0641e;stroke-width:7}
 .trank{list-style:none;margin:0;padding:0}.trank button{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 12px;font-variant-numeric:tabular-nums;cursor:pointer}.trank b{text-align:right}.trank small{color:var(--soft);font-size:14px;margin-left:8px}.trank .me{background:light-dark(#fff0d2,#4a3a16);border-radius:10px;font-weight:700}.trank [aria-pressed=true]{box-shadow:inset 4px 0 0 var(--or)}
+#on{position:fixed;left:10px;bottom:10px;z-index:3;display:none;align-items:center;gap:7px;background:rgba(5,60,72,.82);color:#fff;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700;pointer-events:none}#on::before{content:"";width:9px;height:9px;border-radius:50%;background:#5fe08a}.home:not(.page) #on:not([hidden]){display:flex}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.logb{flex:none;border:2px solid rgba(255,255,255,.75);border-radius:99px;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 13px;cursor:pointer;display:flex;gap:6px;align-items:center}.logb i{font-style:normal;font-size:13px;background:#ffc83d;color:#0d2c36;border-radius:99px;padding:1px 7px}
 .log{max-height:min(56vh,460px);overflow:auto;display:grid;gap:18px;overscroll-behavior:contain}.log h4{margin:0 0 6px;font-size:18px}.log ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.log li b{display:block}.log li span{color:var(--soft)}
 .gbn{border:2px solid #ffc83d;border-radius:14px;background:light-dark(#fff,#16323c);color:inherit;font:inherit;text-align:left;padding:10px 16px;min-height:48px;display:grid;gap:2px;cursor:pointer;width:100%}.gbn b{font-size:17px}.gbn u{font-weight:700;color:var(--link,inherit)}
@@ -146,7 +147,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .wave{animation:w 7s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(14px)}}
 @media(max-width:1000px){.nums{grid-template-columns:1fr 1fr}}
 @media(max-width:699px){
-#app{display:block}#map{position:relative;height:38vh;height:38dvh}
+#on{position:absolute;left:auto;bottom:auto;right:8px;top:8px;font-size:13px;padding:4px 10px}#app{display:block}#map{position:relative;height:38vh;height:38dvh}
 #snd{position:absolute;flex-direction:column;left:8px;top:8px}
 main:has(>.nav){padding-bottom:calc(92px + env(safe-area-inset-bottom))}.nav{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(5,40,50,.3)}.nav button{flex-direction:column;gap:0;font-size:14px;line-height:1.3;min-height:52px}
 .home:not(.page):has(.nav) #map{height:23vh;height:23dvh}.home:has(.nav) .panel{padding:16px}.home .lead{font-size:15px;line-height:1.5}.home:has(.nav) h1{font-size:min(38px,10.4vw)}.home .hd h1{font-size:min(38px,9.8vw);white-space:nowrap}.mode{gap:8px}.mode label{padding:9px 8px;gap:3px 6px}.mode .ico{grid-row:auto;width:21px;height:21px}.mode b{font-size:16px;white-space:nowrap}.mode small{grid-column:1/-1}.mode small{font-size:14px;line-height:1.3}
@@ -161,7 +162,7 @@ main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
 @media(prefers-reduced-motion:reduce){.wave,.dots i{animation:none}}
 </style></head><body>
 <div id="app"><svg id="map" role="img" aria-label="台灣地圖，西部有高鐵，東部與南部有台鐵，馬祖和金門以小框呈現"></svg><main id="m"></main>
-<div id="snd"><button id="bgm" aria-label="音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v13.2a3.3 3 0 1 1-2-2.7V7l-7 1.6v8.8a3.3 3 0 1 1-2-2.7z"/><path class="x" d="M3 3l18 18"/></svg></button><button id="sfx" aria-label="音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="w" d="M16 8.500q3 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="x" d="M3 3l18 18"/></svg></button></div></div>
+<div id="on" role="img" hidden></div><div id="snd"><button id="bgm" aria-label="音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v13.2a3.3 3 0 1 1-2-2.7V7l-7 1.6v8.8a3.3 3 0 1 1-2-2.7z"/><path class="x" d="M3 3l18 18"/></svg></button><button id="sfx" aria-label="音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="w" d="M16 8.500q3 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="x" d="M3 3l18 18"/></svg></button></div></div>
 <script>
 {
 // 題庫：格式 [題目, 正確答案, 錯誤, 錯誤, 錯誤, 解說, 難度, 類型]，難度見 LEVEL、類型見 TYPE，每個地點的每種難度和類型至少要有一題。選項順序會自動洗牌，要加題直接往陣列加一行即可。
@@ -2121,8 +2122,14 @@ catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
 try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','pend','dq','gid'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
+// 線上人數：每 3 分鐘算一格，開著遊戲的瀏覽器在那一格加 1，顯示剛結束那格和現在這格比較大的數字。只讀寫兩個數字，不耗流量；分頁沒在看就不算
+const ONT=18e4;let onAt=0,onBusy=false;
+async function online(){const k=Math.floor(Date.now()/ONT);if(!LIVE||document.hidden||onBusy||k==onAt)return;onBusy=true;const first=!onAt;try{const at=i=>`${FB.db}/on/${i}.json?`,read=async(i,o)=>{const q=await fetch(at(i),{signal:AbortSignal.timeout(9000),...o});if(!q.ok)throw Error('net');return+await q.json()||0};
+if(!first)await wait(Math.random()*2e4);let now=0;if(mem.get('ons',0)!=k)try{now=await read(k,{method:'PUT',body:'{".sv":{"increment":1}}'});mem.set('ons',k)}catch{}if(!now)now=await read(k);
+const n=Math.max(1,now,await read(k-1)),b=$('#on');b.textContent=`${n.toLocaleString('en')} 人在線上`;b.setAttribute('aria-label',`現在 ${n} 人在線上`);b.hidden=false}catch{$('#on').hidden=true}finally{onAt=k;onBusy=false}}
+setTimeout(online,600);setInterval(online,15e3);document.addEventListener('visibilitychange',online);
 // 更新公告：新的放最上面，[日期, [[標題, 說明], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月25日',[['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
+const LOG=[['12月25日',[['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
 ['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。'],
 ['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。'],
 ['同分先到先贏','分數一樣時，先拿到的人排前面。'],
