@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>環島知識列車</title>
+<meta name="claude:search" content="台灣知識問答小遊戲。玩家搭火車環島，從台北出發逆時針經過十個車站，每站回答一題地理、歷史、美食或文化選擇題，答對收集車站紀念章，答錯扣一個便當。插畫風台灣地圖，海洋藍綠色配橘色列車。Taiwan trivia quiz game, railway trip around the island.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#13879b,#0a3a47);--sea2:light-dark(#0f7588,#0d4553);--foam:light-dark(#8fd3d6,#2c7482);
+--land:light-dark(#8fbf62,#3f7148);--land2:light-dark(#6da34f,#315c3d);--sand:light-dark(#f3e3b3,#a99a6c);
+--hill:light-dark(#4f8c4c,#28523a);--hill2:light-dark(#3a7045,#1c4030);
+--card:light-dark(#fff,#0f2a33);--ink:light-dark(#0d2c36,#eaf6f5);--soft:light-dark(#4a6670,#a5c2c6);
+--line:light-dark(#c4d6d9,#33545e);--or:light-dark(#f0641e,#ff7a33);--blue:light-dark(#0c4a8a,#1d66ad);
+--ok:light-dark(#d9f0cf,#1d4d33);--no:light-dark(#fde0d6,#5a2a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,.big{font-weight:900;line-height:1.05;margin:0}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}h2:focus{outline:0}
+#app{min-height:100%;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr)}
+#map{position:sticky;top:0;width:100%;height:100vh;height:100dvh;display:block}
+main{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px max(4vw,20px) 28px 8px;max-width:720px;width:100%}
+.panel{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,30px);display:grid;gap:16px;box-shadow:0 10px 0 var(--sea2)}
+h1{font-size:clamp(42px,6.2vw,68px);color:#fff}
+.lead{color:#fff;font-size:17px;max-width:32em}
+.go{background:var(--or);color:light-dark(#fff,#1d0c02);border:0;border-radius:12px;min-height:54px;padding:10px 26px;font-weight:900;font-size:19px;box-shadow:0 5px 0 light-dark(#b8430b,#a8420f)}
+:root .go{background:light-dark(#d14a08,#ff7a33)}
+.go:active{transform:translateY(4px);box-shadow:none}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
+.modes label{border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;line-height:1.4}
+.modes b{display:block}.modes small{color:var(--soft);font-size:14px}
+.modes input{position:absolute;opacity:0}.modes label:has(:checked){border-color:var(--blue);background:light-dark(#e4effa,#15405f)}
+.modes label:has(:focus-visible){outline:3px solid var(--or);outline-offset:2px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0;text-align:center;font-size:14px}
+.stamps svg{display:block;width:100%;max-width:74px;margin:auto}
+.stamps li:not(.got){color:var(--soft)}
+h3{margin:0;font-size:17px}
+.sign{background:#fff;color:#0d2c36;border-radius:14px;overflow:hidden;box-shadow:0 10px 0 var(--sea2);text-align:center}
+.sign .big{font-size:clamp(40px,6vw,58px);padding:10px 0 2px}
+.sign p{font-size:14px;color:#4a6670;padding-bottom:8px}
+.sign div:last-child{background:#0c4a8a;color:#fff;display:flex;justify-content:space-between;padding:6px 16px;font-size:15px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-weight:700}
+.hud svg{width:38px;height:28px;margin-right:3px;vertical-align:middle}.hud .off{opacity:.28}
+.hud span:last-child{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
+h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opts button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:2px solid var(--line);border-radius:12px;min-height:52px;padding:9px 14px;font-weight:500;font-size:17px}
+.opts button b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px}
+.opts em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;flex:none}
+@media(hover:hover){.opts button:enabled:hover{border-color:var(--blue)}}
+.opts button:disabled{cursor:default}.opts .hid{opacity:.35;text-decoration:line-through}
+.opts .ok{background:var(--ok);border-color:light-dark(#4c9a3a,#58b06f)}.opts .no{background:var(--no);border-color:var(--or)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ghost{background:none;border:2px solid var(--line);border-radius:12px;min-height:46px;padding:6px 16px;font-weight:700}
+.ghost:disabled{opacity:.45;cursor:default}
+.fact{display:grid;gap:4px}.fact b{font-size:19px}
+.ticket{background:#f6e9c6;color:#3a2412;padding:22px 26px;text-align:center;display:grid;gap:4px;border-radius:8px;box-shadow:0 10px 0 var(--sea2);
+-webkit-mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.ticket .big{font-size:clamp(34px,5vw,48px)}.ticket strong{font-size:clamp(46px,8vw,68px);line-height:1.1;font-weight:900;color:#b23a05;font-variant-numeric:tabular-nums}
+.miss{display:grid;gap:14px;margin:0;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding-top:12px}.miss b{display:block}.miss span{color:var(--soft)}
+/* 地圖 */
+#map text{font:900 15px "Noto Sans TC","PingFang TC",sans-serif;fill:light-dark(#0d2c36,#fff);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
+.ic{--a:var(--sea2);--b:var(--foam);--c:var(--foam)}
+#map .ic{--a:light-dark(#0b6374,#1a5a69);--b:light-dark(#3ba3b1,#2c7482);--c:light-dark(#6cc0c8,#3b8896)}
+#map .got,.got .ic{--a:var(--A);--b:var(--B);--c:var(--C)}
+.stop circle{fill:#fff;stroke:#0c4a8a;stroke-width:4}.stop.now circle{fill:#f0641e;stroke:#fff}
+.wave{animation:w 7s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(14px)}}
+@media(max-width:699px){
+#app{display:block}#map{position:relative;height:38vh;height:38dvh}
+.play #map{height:25vh;height:25dvh}
+main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
+.sign{display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left}.sign .big{font-size:36px;padding:8px 14px}.sign p{padding:0 12px 0 0}.sign div:last-child{grid-column:1/-1;padding:3px 14px;font-size:14px}
+.go{flex:1}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+</style></head><body>
+<div id="app"><svg id="map" role="img" aria-label="台灣環島鐵道地圖"></svg><main id="m"></main></div>
+<script>
+{
+// 題庫：每站 5 題，格式 [題目, 正確答案, 錯誤, 錯誤, 錯誤, 解說]。選項順序會自動洗牌，要加題直接往陣列加一行即可。
+// 車站：名稱、縣市、地圖座標、標籤方向、圖案位置、圖案顏色(A,B,C)、紀念章圖案
+const ST=[
+{n:'台北',c:'台北市',x:423,y:80,t:1,ic:[420,128],k:['#2f8f86','#8fdccb','#d8fff2'],s:'台北 101',
+art:'<path fill="var(--a)" d="M20 58h24v-9H20zM30 2h4v9h-4z"/><path fill="var(--b)" d="M27 10h10v5H27zM22 15h20l-3 9H25zM22 24h20l-3 9H25zM22 33h20l-3 9H25zM22 42h20l-2 7H24z"/><path fill="var(--a)" d="M32 15h10l-3 9h-7zM32 24h10l-3 9h-7zM32 33h10l-3 9h-7zM32 42h10l-2 7h-8z"/>',
+q:[['台北 101 的建築高度是多少？','508 公尺','381 公尺','448 公尺','632 公尺','台北 101 在 2004 年底啟用，是當時世界最高的大樓，直到 2010 年才由杜拜的哈里發塔超越。'],
+['故宮的「翠玉白菜」，菜葉上雕了哪兩種昆蟲？','螽斯與蝗蟲','蜻蜓與蝴蝶','蟬與螳螂','瓢蟲與蜜蜂','螽斯和蝗蟲繁殖力強，一般認為象徵多子多孫。'],
+['台北捷運最早通車的是哪一條路線？','木柵線','淡水線','板南線','新店線','木柵線在 1996 年 3 月通車，現在是文湖線的一部分。'],
+['地名「北投」源自凱達格蘭語，原本的意思是什麼？','女巫','溫泉','鹿群','山谷','終年硫磺煙霧瀰漫，傳說是女巫居住的地方，所以叫 Patauw。'],
+['萬華的舊名「艋舺」源自原住民族語，指的是什麼？','獨木舟','市集','廟宇','竹林','早年原住民划獨木舟到淡水河邊交易，漢人便用這個詞稱呼當地。']]},
+{n:'新竹',c:'新竹市',x:324,y:130,t:1,ic:[246,92],k:['#a8482c','#f0b45c','#fff0cf'],s:'東門城',
+art:'<path fill="var(--c)" d="M6 38h52v20H6z"/><path fill="var(--a)" d="M25 58V48a7 7 0 0 1 14 0v10zM4 24q8-1 12-9h32q4 8 12 9l-3 5H7zM18 15q5-1 7-7h14q2 6 7 7z"/><path fill="var(--b)" d="M12 29h40v9H12z"/><path fill="var(--a)" d="M18 29h3v9h-3zM30 29h3v9h-3zM43 29h3v9h-3z"/>',
+q:[['新竹因為天氣特色，有什麼別稱？','風城','雨都','霧都','日光城','東北季風經過新竹一帶的地形時風勢特別強。「雨都」則是基隆的別稱。'],
+['新竹米粉和新埔柿餅，靠哪一種風自然乾燥？','九降風','落山風','焚風','海陸風','九降風是農曆九月起的乾燥東北季風。落山風則吹在恆春半島。'],
+['新竹科學園區在哪一年成立？','1980 年','1966 年','1973 年','1995 年','竹科是台灣第一座科學園區，帶動了後來的半導體產業。'],
+['新竹市中心的「東門城」，正式名稱是什麼？','迎曦門','承恩門','景福門','麗正門','「迎曦」是迎接晨光，正好對應東方。另外三個都是台北城的城門。'],
+['新竹北埔、峨眉的「東方美人茶」，要靠哪種昆蟲叮咬才有蜜香？','小綠葉蟬','蜜蜂','瓢蟲','紋白蝶','茶芽被小綠葉蟬吸食後會產生特殊香氣，所以茶園不能大量噴農藥。']]},
+{n:'台中',c:'台中市',x:271,y:263,t:1,ic:[164,232],k:['#e07b1f','#f7c65b','#ffffff'],s:'高美濕地',
+art:'<circle cx="17" cy="34" r="11" fill="var(--a)"/><path fill="var(--b)" d="M2 45h60v13H2z"/><path fill="var(--a)" d="M8 50h18v2H8zM36 53h20v2H36z"/><path fill="var(--c)" d="M39 22h4l2 26h-8zM41 20 39 1l5 1zM43 22l17 9-3 4zM39 22 22 31l2 4z"/><circle cx="41" cy="22" r="3.5" fill="var(--b)"/>',
+q:[['台中名產「太陽餅」的傳統內餡是什麼？','麥芽糖','紅豆泥','鳳梨醬','花生粉','酥皮裡包的是麥芽糖餡，口感酥鬆微甜。'],
+['高美濕地有大片哪一種台灣特有植物？','雲林莞草','水筆仔','蘆葦','布袋蓮','雲林莞草生長在河海交會的泥灘地，高美濕地是重要的棲地。'],
+['台中國家歌劇院由哪位建築師設計？','伊東豊雄','安藤忠雄','貝聿銘','隈研吾','歌劇院以曲牆構成，整棟建築幾乎沒有垂直的梁柱。'],
+['位在台中與苗栗交界的雪山，是台灣第幾高峰？','第二','第一','第三','第五','雪山主峰標高 3,886 公尺，僅次於玉山。'],
+['台中霧峰的地震教育園區，紀念的 921 大地震發生在哪一年？','1999 年','1995 年','2001 年','2009 年','園區保留了光復國中倒塌的校舍和操場上隆起的斷層。']]},
+{n:'嘉義',c:'嘉義市',x:227,y:394,t:1,ic:[312,372],k:['#3d6fa8','#ffb03b','#ffffff'],s:'阿里山',
+art:'<circle cx="32" cy="24" r="14" fill="var(--b)"/><path fill="var(--a)" d="M2 58q12-6 18-24 4-7 9 1 4 7 7 3 5-12 10-3 5 17 16 23z"/><path fill="var(--c)" d="M19 36q5-13 10 0-3 3-5 0-3 4-5 0zM2 52q8-6 15-1 8-6 15 0 8-6 15 0 7-5 15 1v6H2z"/>',
+q:[['玉山主峰的高度約是多少？','3,952 公尺','3,776 公尺','3,492 公尺','4,205 公尺','玉山是台灣最高峰，比日本富士山的 3,776 公尺還高。'],
+['阿里山林鐵經過獨立山時，用什麼方式爬升？','螺旋狀繞山而上','用齒軌咬合','靠纜索牽引','搭乘車廂電梯','列車繞著獨立山盤旋爬升，乘客會好幾次看到同一個樟腦寮車站。'],
+['電影《KANO》描述哪所學校的棒球隊打進甲子園決賽？','嘉義農林','台北工業','台南一中','花蓮農業','嘉義農林在 1931 年首次打進甲子園，就拿下亞軍。'],
+['經過嘉義水上的北回歸線，約在北緯幾度？','23.5 度','21.5 度','25.5 度','30 度','夏至正午，太陽會直射北回歸線，幾乎看不到影子。'],
+['嘉義最有名的肉飯，用的是哪種肉？','火雞肉','鴨肉','鵝肉','羊肉','火雞肉纖維明顯但不油膩，再淋上雞油和油蔥酥。']]},
+{n:'台南',c:'台南市',x:185,y:491,t:1,ic:[98,462],k:['#b8402c','#e98a5d','#ffffff'],s:'安平古堡',
+art:'<path fill="var(--b)" d="M4 46h56v12H4zM10 36h44v10H10z"/><path fill="var(--a)" d="M4 46h56v3H4zM10 36h44v3H10z"/><path fill="var(--c)" d="M34 14h13v22H34z"/><path fill="var(--a)" d="M32 14 40 3l9 11zM38 20h5v7h-5zM16 27l7-6 7 6v9H16z"/>',
+q:[['荷蘭人興建的熱蘭遮城，現在是哪個景點？','安平古堡','赤崁樓','億載金城','紅毛城','熱蘭遮城從 1624 年開始興建。赤崁樓的前身則是普羅民遮城。'],
+['「全臺首學」指的是哪座孔廟？','台南孔廟','彰化孔廟','台北孔廟','嘉義孔廟','台南孔廟在 1665 年由鄭經時期的陳永華倡建，是台灣第一座孔廟。'],
+['設計烏山頭水庫、灌溉嘉南平原的工程師是誰？','八田與一','後藤新平','濱野彌四郎','新渡戶稻造','烏山頭水庫與嘉南大圳在 1930 年完工，大幅改善了農田灌溉。'],
+['台南鹽水蜂炮在哪個節日施放？','元宵節','端午節','中秋節','清明節','與新北的平溪天燈並稱「北天燈、南蜂炮」。'],
+['每年冬天飛到台南曾文溪口過冬的瀕危候鳥是？','黑面琵鷺','藍腹鷴','帝雉','朱鷺','台灣是黑面琵鷺全球最重要的度冬地。藍腹鷴和帝雉則是台灣的留鳥。']]},
+{n:'高雄',c:'高雄市',x:201,y:562,t:1,ic:[112,574],k:['#c8321f','#f4b62c','#2e8c6a'],s:'龍虎塔',
+art:'<path fill="var(--b)" d="M22 14h20v44H22z"/><path fill="var(--a)" d="M32 2l3 6 11 7H18l11-7zM16 25l6-6h20l6 6zM15 35l6-6h22l6 6zM14 45l6-6h24l6 6zM29 48h6v10h-6z"/><path fill="var(--c)" d="M8 56h48v4H8z"/>',
+q:[['高雄的舊名是什麼？','打狗','諸羅','半線','葫蘆墩','「打狗」來自原住民族語的音譯。諸羅是嘉義，半線是彰化，葫蘆墩是豐原。'],
+['駁二藝術特區的前身是什麼？','港口倉庫','糖廠宿舍','監獄','造船廠','「駁二」是第二號接駁碼頭的意思，舊倉庫後來改造成展演空間。'],
+['高雄內門最有名的民俗陣頭是？','宋江陣','炸寒單','搶孤','蜂炮','內門每年舉辦宋江陣活動，同時也是有名的「總舖師的故鄉」。'],
+['捷運美麗島站的「光之穹頂」用什麼材質打造？','玻璃','陶瓷','木材','不鏽鋼','由義大利藝術家水仙大師設計，直徑 30 公尺，由數千片彩色玻璃組成。'],
+['高雄美濃最具代表性的客家工藝品是？','油紙傘','藺草帽','木雕','交趾陶','美濃是南部的客家聚落，油紙傘以竹骨和棉紙製作，再塗上桐油防水。']]},
+{n:'枋寮',c:'屏東縣',x:255,y:616,t:1,ic:[208,668],k:['#24495c','#f2c14e','#ffffff'],s:'鵝鑾鼻',
+art:'<path fill="var(--b)" d="M42 14 62 7v17z"/><path fill="var(--c)" d="M23 22h18l4 34H19z"/><path fill="var(--a)" d="M32 22h9l4 34H32zM24 11h16v9H24z" opacity=".35"/><path fill="var(--a)" d="M22 11q10-10 20 0zM20 19h24v4H20zM29 46h6v10h-6zM8 56h48v4H8z"/><path fill="var(--b)" d="M27 12h10v6H27z"/>',
+q:[['屏東東港的「三寶」，除了櫻花蝦和油魚子，還有什麼？','黑鮪魚','虱目魚','烏魚','秋刀魚','東港每年春夏舉辦黑鮪魚文化觀光季。'],
+['戰後台灣成立的第一座國家公園是？','墾丁國家公園','玉山國家公園','陽明山國家公園','太魯閣國家公園','墾丁國家公園在 1984 年成立，範圍同時包含陸域和海域。'],
+['電影《海角七號》主要在哪裡取景？','恆春','東港','小琉球','旗津','電影在 2008 年上映，恆春古城裡的「阿嘉的家」成為熱門景點。'],
+['東港迎王平安祭典每三年舉辦一次，最後的高潮儀式是？','燒王船','放天燈','搶孤','炸寒單','信徒把木造王船送到海邊火化，象徵王爺帶走瘟疫與災厄。'],
+['屏東外海的小琉球，主要由什麼構成？','珊瑚礁石灰岩','玄武岩','花崗岩','大理岩','小琉球是珊瑚礁島，周圍海域常能看到綠蠵龜。']]},
+{n:'台東',c:'台東縣',x:352,y:531,t:-1,ic:[432,500],k:['#d63a2f','#ffc83d','#ffffff'],s:'熱氣球',
+art:'<path fill="var(--a)" d="M32 2C16 2 9 13 9 23c0 11 12 18 17 25h12c5-7 17-14 17-25C55 13 48 2 32 2z"/><path fill="var(--b)" d="M32 2C24 2 20 13 20 23c0 11 5 18 8 25h8c3-7 8-14 8-25C44 13 40 2 32 2z"/><path fill="var(--c)" d="M32 2c-3 0-5 11-5 21 0 11 2 18 4 25h2c2-7 4-14 4-25C37 13 35 2 32 2z"/><path fill="var(--a)" d="M26 52h12v8H26z"/>',
+q:[['蘭嶼的原住民族是哪一族？','達悟族（雅美族）','卑南族','魯凱族','排灣族','達悟族以拼板舟、飛魚季和地下屋文化聞名。'],
+['台東鹿野高台每年夏天舉辦什麼活動？','台灣國際熱氣球嘉年華','國際風箏節','國際沙雕展','國際賽車節','活動從 2011 年開始，讓鹿野高台成為台灣熱氣球的代名詞。'],
+['台東長濱的八仙洞遺址屬於哪個時代？','舊石器時代','新石器時代','鐵器時代','荷治時期','這裡出土的「長濱文化」是台灣目前已知最早的史前文化之一。'],
+['台東產量全台第一、外形像佛頭的水果是？','釋迦','火龍果','蓮霧','芭樂','名稱來自外皮突起很像釋迦牟尼佛的髮髻。'],
+['1980 年，卑南遺址因為什麼工程而大量出土石板棺？','興建火車站','開挖水庫','興建機場','拓寬漁港','興建台東新站（今台東車站）時挖出大批石板棺與玉器，後來促成史前文化博物館的設立。']]},
+{n:'花蓮',c:'花蓮縣',x:439,y:291,t:-1,ic:[512,318],k:['#27568f','#9fd8ee','#ffffff'],s:'鯨豚',
+art:'<path fill="var(--b)" d="M23 16q-1-10-9-8 6 2 6 9zM25 16q1-12 10-9-7 1-7 10z"/><path fill="var(--a)" d="M4 38q2-19 22-19 16 0 24 12 5 0 5-9-6-3-6-9 7 0 9 5 2-5 6-4 0 8-6 10 1 24-22 26Q8 52 4 38z"/><path fill="var(--c)" d="M5 41q15 4 28 1-4 8-10 9Q9 50 5 41z"/><circle cx="16" cy="34" r="2.2" fill="var(--c)"/>',
+q:[['太魯閣峽谷主要由哪條溪切割而成？','立霧溪','秀姑巒溪','木瓜溪','大甲溪','地殼抬升加上立霧溪長年下切，形成了壯觀的大理岩峽谷。'],
+['台灣原住民族中，人口最多的是哪一族？','阿美族','泰雅族','排灣族','布農族','阿美族主要分布在花蓮和台東，豐年祭是最重要的祭典。'],
+['花蓮哪條溪以泛舟聞名？','秀姑巒溪','濁水溪','蘭陽溪','高屏溪','常見的泛舟路線從瑞穗到長虹橋，中途會切穿海岸山脈。'],
+['撒奇萊雅族在 2007 年正名，之前常被歸類為哪一族？','阿美族','太魯閣族','布農族','卑南族','1878 年加禮宛事件後，族人隱身在阿美族部落中，超過百年才恢復族名。'],
+['台灣面積最大的縣市是哪一個？','花蓮縣','南投縣','台東縣','高雄市','花蓮縣約 4,629 平方公里，但大部分是山地。']]},
+{n:'宜蘭',c:'宜蘭縣',x:468,y:139,t:1,ic:[556,132],k:['#3f8a4f','#7fc36a','#ffffff'],s:'龜山島',
+art:'<path fill="var(--a)" d="M2 44q3-10 10-8 3 1 5 4 8-22 19-23 13 1 24 27z"/><path fill="var(--b)" d="M17 40q8-22 19-23-3 10-12 27H15z"/><path fill="var(--c)" d="M2 47q8-5 15 0t15 0 15 0 15 0v4q-8 5-15 0t-15 0-15 0-15 0z"/><path fill="var(--b)" d="M8 55h20v3H8zM36 55h18v3H36z"/>',
+q:[['宜蘭三星鄉最有名的農產品是？','青蔥','草莓','芋頭','洋蔥','三星蔥的蔥白特別長、質地細嫩，常用來做蔥油餅。'],
+['龜山島是哪一種島嶼？','火山島','珊瑚礁島','沙洲島','人工島','龜山島是活火山，附近海底熱泉讓海水呈現乳白色，稱為「牛奶海」。'],
+['宜蘭頭城的「搶孤」通常在農曆幾月舉行？','七月','正月','五月','八月','搶孤是中元普度的民俗，參賽者要爬上塗滿牛油的高聳棚柱。'],
+['蘭陽博物館傾斜的外觀，靈感來自哪種地形？','單面山','海蝕洞','沙丘','火山口','單面山在東北角海岸很常見，一側陡峭、一側平緩。'],
+['連接台北與宜蘭的雪山隧道，長度大約是？','12.9 公里','5.9 公里','8.1 公里','20.4 公里','雪隧在 2006 年通車，鑿穿雪山山脈，施工期間多次遇到湧水和坍塌。']]}
+];
+const N=ST.length,LAP=20,$=s=>document.querySelector(s),m=$('#m'),map=$('#map'),app=$('#app');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),narrow=matchMedia('(max-width:699px)');
+const mem={get(k,d){try{return JSON.parse(localStorage['twquiz.'+k])??d}catch{return d}},set(k,v){try{localStorage['twquiz.'+k]=JSON.stringify(v)}catch{}}};
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 地圖 ---------- */
+const COAST='M495 100L482 116L480 119L478 124L477 129L476 134L477 139L479 150L479 153L478 156L478 161L480 165L485 168L490 169L490 170L488 170L486 170L484 171L483 172L485 175L485 180L485 184L481 186L480 188L481 190L482 192L483 194L481 195L476 198L472 203L472 206L472 211L471 212L470 214L470 216L469 220L469 222L468 223L468 223L468 225L469 225L470 226L470 227L470 228L469 230L465 234L461 240L458 242L457 244L457 245L457 246L452 250L450 251L448 255L446 264L441 272L440 275L440 278L441 281L443 283L443 284L444 285L444 287L443 290L441 294L440 296L440 300L437 312L433 324L428 351L424 358L416 403L414 421L412 425L407 431L405 435L404 439L403 447L403 454L402 461L399 468L397 469L394 472L393 473L392 475L391 479L387 485L385 494L383 498L377 508L376 510L366 519L364 521L364 523L364 528L364 530L363 532L362 534L358 538L355 542L344 549L336 557L334 558L333 560L330 570L328 573L322 580L320 585L318 593L315 605L308 617L307 621L306 632L306 643L307 679L306 684L304 688L302 690L299 692L299 699L300 705L300 709L297 704L292 701L287 698L281 697L281 701L280 703L277 703L274 700L274 699L275 694L271 687L271 685L271 684L271 682L271 674L272 672L274 670L274 668L260 631L258 629L254 624L252 617L251 615L245 611L243 609L242 609L241 609L240 606L240 605L237 603L230 600L227 598L224 595L222 594L220 593L219 593L218 593L216 593L207 586L199 574L207 585L206 580L204 577L204 575L200 570L193 565L191 561L190 558L191 555L193 552L191 548L189 544L186 538L183 531L182 528L182 526L183 524L183 522L183 521L182 521L181 520L181 518L179 515L178 513L177 504L176 499L175 497L172 494L176 492L177 487L177 484L172 483L172 484L171 487L170 489L167 489L166 487L166 482L166 480L163 479L162 480L160 482L158 483L156 481L156 479L156 476L157 475L159 474L162 473L164 473L164 471L164 470L157 468L157 467L162 467L162 465L159 462L157 460L158 457L159 456L161 455L162 454L162 451L160 449L161 447L162 444L164 442L164 441L164 439L166 433L167 431L169 431L166 429L168 426L170 426L172 425L174 426L173 423L172 424L170 424L168 424L168 422L170 418L173 418L176 418L174 411L171 405L172 402L172 401L170 400L170 399L172 397L172 395L175 392L169 392L169 386L172 382L172 371L172 363L174 355L177 350L178 343L180 337L181 335L185 329L186 327L186 326L190 323L191 321L193 316L193 314L199 310L200 308L202 302L204 297L208 286L210 283L212 280L214 279L216 278L217 277L217 275L218 273L222 271L222 269L223 262L224 260L226 258L233 249L233 248L234 246L236 244L238 239L240 231L247 220L249 213L251 209L260 199L265 193L266 190L267 186L268 182L272 175L274 170L275 169L280 167L281 166L281 164L282 162L285 159L289 157L293 156L297 157L297 153L299 150L301 148L303 144L303 143L306 141L306 138L310 130L312 128L312 126L312 125L312 124L311 123L312 121L314 119L314 118L315 115L316 113L317 111L319 110L320 109L320 108L321 106L322 102L324 100L330 90L335 84L340 80L353 76L356 74L358 72L361 70L368 68L382 65L389 64L393 63L397 59L398 58L400 58L402 58L405 59L406 61L407 63L408 64L410 63L408 59L403 55L401 54L402 52L403 50L405 50L405 49L407 46L408 42L413 38L420 34L428 33L435 33L438 36L445 45L448 50L449 50L451 50L453 49L454 50L454 50L453 52L453 53L453 54L453 55L456 57L457 58L458 59L460 60L492 67L495 69L493 71L493 73L493 77L495 83L497 86L499 86L503 86L506 86L509 87L511 88L513 90L499 97L495 100Z',ISLES='M432 681L435 684L437 685L437 687L433 688L428 686L423 683L420 680L421 679L421 677L420 675L419 674L433 674L433 675L432 676L432 677L432 679L432 681ZM82 369L85 375L86 378L85 380L84 379L83 378L81 377L78 379L76 379L75 380L74 381L74 383L73 384L70 386L66 387L63 386L60 382L60 380L62 382L66 383L68 382L71 380L69 380L68 379L67 378L66 376L65 377L65 377L64 377L64 375L64 372L66 372L67 372L72 369L75 368L75 371L74 372L77 371L79 371L81 371L82 369ZM50 369L53 362L55 360L58 363L56 364L55 366L53 372L53 373L54 375L53 376L51 376L50 376L49 376L48 377L47 377L45 377L45 376L46 375L47 375L49 375L50 374L50 373L50 369ZM68 365L68 362L66 360L63 357L67 354L70 355L72 357L72 360L71 361L72 364L70 365L69 366L68 365ZM413 558L412 555L412 555L420 554L420 555L421 556L420 559L420 560L420 561L420 562L420 563L419 563L418 563L417 563L417 562L415 562L413 558ZM151 400L160 390L168 380L169 380L163 390L160 393L158 396L155 398L153 400L150 402L148 403L151 400Z';
+// 沿線經過點（經緯度換算），數字為 ST 的車站
+const VIA=[0,[386,92],1,[297,176],2,[245,274],[245,348],3,4,5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],[502,87],[476,68],0];
+const pts=VIA.map(v=>typeof v=='number'?[ST[v].x,ST[v].y]:v);
+const seg=i=>{const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(pts.length-1,i+2)],k=7;
+return`C${b[0]+(c[0]-a[0])/k} ${b[1]+(c[1]-a[1])/k} ${c[0]-(d[0]-b[0])/k} ${c[1]-(d[1]-b[1])/k} ${c[0]} ${c[1]}`};
+const rail=n=>`M${pts[0]}`+pts.slice(0,Math.min(n,pts.length-1)).map((_,i)=>seg(i)).join('');
+const icon=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${s.art}</svg>`;
+const vars=s=>`style="--A:${s.k[0]};--B:${s.k[1]};--C:${s.k[2]}"`;
+const hills=[[428,190,20],[395,200,24],[418,222,26],[365,238,24],[392,262,30],[350,285,26],[380,312,30],[346,335,26],[376,362,28],[352,400,30],[318,430,24],[340,448,28],[300,470,24],[322,492,26],[288,515,22],[306,540,24],[284,565,18],[292,592,15]];
+const waves=[];for(let y=-300;y<1050;y+=62)for(let x=-700;x<1300;x+=130)waves.push(`M${x+(y/62&1)*65} ${y}q11-9 22 0t22 0`);
+map.innerHTML=`<path class="wave" d="${waves.join('')}" fill="none" stroke="var(--sea2)" stroke-width="4" stroke-linecap="round"/>
+<path d="${COAST}${ISLES}" fill="none" stroke="var(--foam)" stroke-width="17" stroke-linejoin="round" opacity=".45"/>
+<path d="${COAST}${ISLES}" fill="var(--land)" stroke="var(--sand)" stroke-width="6" stroke-linejoin="round"/>
+<path d="${ISLES}" fill="var(--land)"/><path d="${COAST}" fill="var(--land)"/>
+<path d="M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z" fill="var(--land2)"/>
+${hills.map(([x,y,s])=>`<path fill="var(--hill)" d="M${x-s} ${y}q${s*.6}-${s*.2} ${s*.8}-${s} ${s*.2}-${s*.3} ${s*.4} 0 ${s*.25} ${s*.8} ${s*.8} ${s}z"/><path fill="var(--hill2)" d="M${x} ${y-s*1.14}q${s*.12} 0 ${s*.2} ${s*.14} ${s*.25} ${s*.8} ${s*.8} ${s}h-${s*.9}q${s*.3}-${s*.5}-${s*.1}-${s*1.14}z"/>`).join('')}
+<path d="${rail(99)}" fill="none" stroke="#0d2c36" stroke-width="6"/><path d="${rail(99)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" id="rail"/>
+${ST.map(s=>`<g class="ic" ${vars(s)}>${icon(s,s.ic[0]-29,s.ic[1]-29,58)}</g>`).join('')}
+${ST.map(s=>`<g class="stop"><circle cx="${s.x}" cy="${s.y}" r="6"/><text x="${s.x+s.t*12}" y="${s.y+(s.n=='台北'?-20:s.n=='高雄'?-8:5)}" text-anchor="${s.t>0?'start':'end'}">${s.n}</text></g>`).join('')}
+${[2,1,0].map(i=>`<g class="car"><rect x="-13" y="-7" width="26" height="14" rx="${i?3:6}" fill="#f0641e" stroke="#fff" stroke-width="2"/><path d="M-12 0h24" stroke="#fff" stroke-width="3"/>${i?'':'<path d="M5-4q5 4 0 8z" fill="#0d2c36"/>'}</g>`).join('')}`;
+const R=$('#rail'),cars=[...map.querySelectorAll('.car')].reverse(),L=R.getTotalLength(),icons=[...map.querySelectorAll('g.ic')],stops=[...map.querySelectorAll('.stop')];
+const probe=document.createElementNS('http://www.w3.org/2000/svg','path');
+const at=[...ST.keys()].map(i=>{probe.setAttribute('d',rail(VIA.indexOf(i)));return i?probe.getTotalLength():0}).concat(L);
+let pos=0,view=null,anim=0;
+const pt=d=>R.getPointAtLength(((d%L)+L)%L);
+function place(){cars.forEach((c,i)=>{const d=pos-i*28,a=pt(d-6),b=pt(d+6),p=pt(d);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
+const w=map.clientWidth||1,h=map.clientHeight||1;let H=Math.max(740,520*h/w),cx=320,cy=352;
+if(narrow.matches&&app.classList.contains('play')){H=250;const p=pt(pos);cx=p.x;cy=p.y}
+map.setAttribute('viewBox',`${cx-H*w/h/2} ${cy-H/2} ${H*w/h} ${H}`)}
+function ride(to,done){cancelAnimationFrame(anim);const from=pos,t0=performance.now(),T=calm.matches?1:1700;
+const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T)),e=k<.5?2*k*k:1-(2-2*k)**2/2;pos=from+(to-from)*e;place();k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+
+/* ---------- 遊戲 ---------- */
+let G={scr:'home',timed:mem.get('timed',true)};
+const bento='<svg viewBox="0 0 38 28" aria-hidden="true"><rect x="1" y="2" width="36" height="25" rx="6" fill="#8a4b1f"/><rect x="4" y="5" width="30" height="19" rx="4" fill="#fff"/><path d="M6 8q9-4 15 2t-3 11q-13 2-12-13z" fill="#b5651d"/><circle cx="26" cy="11" r="5" fill="#ffe9c0"/><circle cx="26" cy="11" r="2.7" fill="#f5a623"/><path d="M21 19q6-5 11 0v3H21z" fill="#4c9a3a"/></svg>';
+const cur=()=>ST[G.i].q[G.qs[G.i]],right=()=>G.res.filter(r=>r.ok).length;
+const stamps=got=>`<ul class="stamps">${ST.map((s,i)=>`<li class="${got.includes(i)?'got':''}" ${vars(s)}><svg viewBox="0 0 84 84" class="ic" role="img" aria-label="${s.s}${got.includes(i)?'，已收集':'，未收集'}"><circle cx="42" cy="42" r="39" fill="${got.includes(i)?'light-dark(#e2f1f2,#1d4753)':'none'}" stroke="var(--a)" stroke-width="3" ${got.includes(i)?'':'stroke-dasharray="6 5"'}/>${icon(s,17,16,50)}</svg>${s.s}</li>`).join('')}</ul>`;
+const signNow=(i,label)=>{const s=ST[i%N],p=ST[(i+N-1)%N],n=ST[(i+1)%N];return`<div class="sign"><div class="big">${s.n}</div><p>${label}</p><div><span>← ${p.n}</span><span>${n.n} →</span></div></div>`};
+const hud=()=>`<div class="hud"><span role="img" aria-label="剩下 ${G.lives} 個便當">${[0,1,2].map(i=>i<G.lives?bento:bento.replace('<svg','<svg class="off"')).join('')}</span><span>${G.score} 分</span></div>`;
+
+function start(){const used=mem.get('used',{});
+const qs=ST.map((s,i)=>{let u=used[i]||[];let free=s.q.map((_,j)=>j).filter(j=>!u.includes(j));if(!free.length){u=[];free=s.q.map((_,j)=>j)}const j=mix(free)[0];used[i]=[...u,j];return j});
+mem.set('used',used);
+G={scr:'q',timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,lives:3,hints:2,left:LAP,hid:[]};pos=0;show()}
+function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
+G.pick=p;G.gain=gain;G.score+=gain;if(!ok)G.lives--;G.res.push({i:G.i,ok,p});G.scr='a';
+if(ok){const b=new Set(mem.get('stamps',[]));b.add(G.i);mem.set('stamps',[...b])}
+if(!G.lives||G.i==N-1){G.best=mem.get('best',0);if(G.score>G.best)mem.set('best',G.score)}show()}
+function next(){if(G.scr!='a')return;if(!G.lives){G.scr='end';return show()}
+G.i++;G.scr='go';show();ride(at[G.i],arrive)}
+function arrive(){if(G.i==N){pos=0;G.scr='end'}else{G.scr='q';G.left=LAP;G.hid=[];G.pick=null}show()}
+function hint(){if(!G.hints||G.hid.length||G.scr!='q')return;G.hints--;G.hid=mix([2,3,4]).slice(0,2);show()}
+
+function show(){const s=G.scr;app.className=s=='home'||s=='end'?s:'play';
+const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
+icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>e.classList.toggle('now',s!='home'&&i==G.i%N));
+if(s=='home'){const best=mem.get('best',0),bk=mem.get('stamps',[]);
+m.innerHTML=`<h1>環島知識列車</h1><p class="lead">從台北出發，搭火車繞台灣一圈。每站答一題，答對收集紀念章，答錯少一個便當，三個便當都沒了就得下車。</p>
+<div class="panel"><fieldset class="modes" aria-label="遊戲模式"><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>對號快車</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒慢車</b><small>不限時間，慢慢想</small></label></fieldset>
+<button class="go" id="start">出發</button></div>
+<div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3>${best?`<span>最高分 <b>${best}</b></span>`:''}</div>${stamps(bk)}</div>`;
+m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.timed=!!r.value;mem.set('timed',G.timed)});$('#start').onclick=start}
+else if(s=='go'){m.innerHTML=hud()+signNow(G.i,G.i==N?'環島一圈，回到起點':`下一站，${ST[G.i].c}`)}
+else if(s=='q'||s=='a'){const q=cur(),A=s=='a',ok=A&&G.pick===1;
+m.innerHTML=hud()+signNow(G.i,`${ST[G.i].c}，第 ${G.i+1} 站，共 ${N} 站`)+`<div class="panel">${G.timed&&!A?`<div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div>`:''}
+<h2 tabindex="-1">${q[0]}</h2><div class="opts">${G.ord[G.i].map((o,k)=>`<button data-o="${o}" class="${G.hid.includes(o)?'hid':''} ${A&&o==1?'ok':A&&o==G.pick?'no':''}" ${A||G.hid.includes(o)?'disabled':''}><b>${k+1}</b>${q[o]}${A&&o==1?'<em>正確答案</em>':A&&o==G.pick?'<em>你的答案</em>':''}</button>`).join('')}</div>
+${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收集到「${ST[G.i].s}」紀念章`:G.pick?'答錯了，少一個便當':'時間到，少一個便當'}</b><p>${q[5]}</p></div><div class="row"><button class="go" id="next">${!G.lives?'便當沒了，看成績':G.i==N-1?'開回台北':`前往${ST[G.i+1].n}`}</button></div>`
+:`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>問列車長：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
+if(A){const b=$('#next');b.onclick=next;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
+else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
+else{const r=right(),full=G.i==N,miss=G.res.filter(x=>!x.ok);
+const rank=!full?'中途下車的旅人':r==N?'台灣通站長':r>=9?'資深列車長':'環島旅行家';
+m.innerHTML=`<div class="ticket"><span>${full?'台北 → 台北　環島完成':`台北 → ${ST[G.i].n}　${ST[G.i].n}站下車`}</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
+<div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}<div class="row"><button class="go" id="again">再搭一次</button><button class="ghost" id="home">回到首頁</button></div></div>
+${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
+$('#again').onclick=start;$('#home').onclick=()=>{pos=0;G={scr:'home',timed:G.timed};show()};scrollTo(0,0)}
+place()}
+
+let last=performance.now();
+setInterval(()=>{const t=performance.now(),d=(t-last)/1000;last=t;if(G.scr!='q'||!G.timed||document.hidden)return;
+G.left=Math.max(0,G.left-Math.min(d,1));const b=$('.bar i');if(b)b.style.width=G.left/LAP*100+'%';if(!G.left)answer(0)},100);
+addEventListener('keydown',e=>{if(G.scr=='q'&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)answer(G.ord[G.i][e.key-1])});
+const ro=new ResizeObserver(place);ro.observe(map);
+// 頁面更新時保留進度
+const hot=window.claude?.hot;hot?.snapshot(()=>G);
+const boot=d=>{if(d?.scr)G=d;if(G.scr=='go'){pos=at[G.i];arrive()}else{pos=at[G.i||0]%L;show()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
