@@ -64,6 +64,13 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 .share{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .share a{display:grid;place-items:center;min-height:48px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}.tools .ghost{flex:1 1 150px}.hint{color:var(--soft);font-size:15px}
+#who{display:grid;gap:6px}#who[hidden]{display:none}#who label{font-weight:700}#who p{margin:0}#who .bad{color:light-dark(#b3261e,#ff9d8f);font-weight:700}
+#nick{width:100%;font:inherit;font-size:18px;font-weight:700;padding:10px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:none;color:inherit}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs button{border:2px solid var(--line);border-radius:12px;background:none;color:inherit;min-height:46px;padding:6px 8px;font-weight:700;font-size:14px;line-height:1.3;text-wrap:balance}
+.tabs [aria-pressed=true]{border-color:var(--blue);background:light-dark(#e4effa,#15405f)}
+.rank{list-style:none;margin:0;padding:0}.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;padding:9px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rank b{text-align:right}.rank span{overflow-wrap:anywhere}.rank li:nth-child(-n+3) b{color:light-dark(#b8430b,#ffb084)}.rank .me{background:light-dark(#fff0d2,#4a3a16);border-radius:10px;font-weight:700}
+#lb p{margin:0}
 #copied{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:none;color:inherit}
 [hidden]{display:none!important}
 .miss{display:grid;gap:14px;margin:0;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding-top:12px}.miss b{display:block}.miss span{color:var(--soft)}
@@ -581,17 +588,55 @@ const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);const ms=500+len*(g.l.kind==
 // 縣市合併前的紀念章（舊編號 13 嘉義市、17 新竹縣）換算成新編號
 if(!mem.get('stamps2',0)){const was=[0,1,2,3,4,5,6,7,8,9,10,11,12,3,13,14,15,1,16,17,18,19];mem.set('stamps2',[...new Set(mem.get('stamps',[]).map(i=>was[i]))])}
 let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
+/* ---------- 每週排行榜（Firebase Realtime Database，規則在 firebase-rules.json） ---------- */
+// key 與 db 填好才會啟用。這個 key 本來就是公開的，資料由資料庫規則保護
+const FB={key:'',db:'',id:'https://identitytoolkit.googleapis.com/v1',tok:'https://securetoken.googleapis.com/v1'};
+const LIVE=!!FB.key&&!window.claude?.use,TOP=20,WEEK=6048e5,MON=3168e5;// MON：第 0 週從 1970/1/5 週一 00:00（台灣時間）開始
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),weekNo=()=>Math.floor((Date.now()-MON)/WEEK);
+const weekText=()=>{const d=x=>new Date(x+288e5).toISOString().slice(5,10).split('-').map(Number).join('/'),a=weekNo()*WEEK+MON;return d(a)+' 到 '+d(a+WEEK-1)};
+const post=(u,b,type)=>fetch(u,{method:'POST',headers:{'content-type':type},body:b,signal:AbortSignal.timeout(9000)});
+// 匿名帳號：玩家不用登入，每台裝置自動有一個身分，別人不能改你的分數
+let signing;
+const account=()=>signing??=(async()=>{const a=mem.get('acct',null),save=(uid,token,again,sec)=>{const n={uid,token,again,exp:Date.now()+sec*1000};mem.set('acct',n);return n};
+if(a?.exp>Date.now()+6e4)return a;
+if(a){const q=await post(`${FB.tok}/token?key=${FB.key}`,'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.again),'application/x-www-form-urlencoded');if(q.ok){const d=await q.json();return save(d.user_id,d.id_token,d.refresh_token,d.expires_in)}if(q.status>=500||q.status==429)throw Error('net')}
+const q=await post(`${FB.id}/accounts:signUp?key=${FB.key}`,'{"returnSecureToken":true}','application/json');if(!q.ok)throw Error('net');const d=await q.json();return save(d.localId,d.idToken,d.refreshToken,d.expiresIn)})().finally(()=>signing=null);
+const dbGet=async(p,q='')=>{const r=await fetch(`${FB.db}/${p}.json?${q}`,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error('net');return r.json()};
+const dbPut=async(p,v)=>{const a=await account(),r=await fetch(`${FB.db}/${p}.json?auth=${a.token}`,{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(9000)});if(r.status==401||r.status==403)throw Error('denied');if(!r.ok)throw Error('net')};
+const nameKey=n=>encodeURIComponent(n.toLowerCase()),rowAt=(lv,uid)=>`weeks/w${weekNo()}/${lv}/${uid}`;
+const entry=(n,s)=>({n,s,w:weekNo(),t:{'.sv':'timestamp'}});
+// 取 ID：先搶先贏，改名時本週已有的成績一起換成新 ID，再放掉舊的
+async function claim(n){const old=mem.get('nick','');if(n==old)return;const {uid}=await account();await dbPut('names/'+nameKey(n),uid);
+if(old){for(const lv of[1,2,3]){const e=await dbGet(rowAt(lv,uid));if(e)await dbPut(rowAt(lv,uid),entry(n,e.s))}}
+mem.set('nick',n);if(old&&nameKey(old)!=nameKey(n))await dbPut('names/'+nameKey(old),null).catch(()=>{})}
+// 送出成績：只保留本週最高分
+let sent=null;
+async function submit(lv,s){const n=mem.get('nick','');if(!n||!s)return;const {uid}=await account(),e=await dbGet(rowAt(lv,uid));if(!e||s>e.s)await dbPut(rowAt(lv,uid),entry(n,s))}
+const lbPanel=()=>LIVE?`<div class="panel" id="lb"><div class="row"><h3>本週排行榜</h3><span class="hint">${weekText()}</span></div><div class="tabs">${[1,2,3].map(k=>`<button data-lb="${k}" aria-pressed="${k==G.lv}">${LEVEL[k]}</button>`).join('')}</div><div id="board" role="status"></div><p class="hint">限時挑戰才會上榜，每人取本週最高分，每週一零點重新開始。</p></div>`
+:FB.key?`<div class="panel"><h3>本週排行榜</h3><p style="margin:0"><a href="${SITES.pages.url}" target="_blank" rel="noopener">到正式版挑戰</a>，取一個 ID 就能登上週榜。</p></div>`:'';
+async function board(lv,wait){const box=$('#board');if(!box)return;m.querySelectorAll('[data-lb]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lb==lv);b.onclick=()=>board(+b.dataset.lb)});
+const turn=box.turn=(box.turn||0)+1;box.innerHTML='<p>排行榜載入中</p>';const mine=mem.get('acct',null)?.uid;
+try{if(wait)await wait;const rows=Object.entries(await dbGet(`weeks/w${weekNo()}/${lv}`,`orderBy="s"&limitToLast=${TOP}`)||{}).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t),at=rows.findIndex(r=>r[0]==mine),me=at<0&&mine?await dbGet(rowAt(lv,mine)):null;
+if(box.turn!=turn||!box.isConnected)return;
+box.innerHTML=(at>=0?`<p><b>你目前是本週第 ${at+1} 名</b></p>`:me?`<p><b>你本週最高 ${+me.s} 分，還沒進前 ${TOP} 名</b></p>`:'')+(rows.length?`<ol class="rank">${rows.map(([u,e],i)=>`<li class="${u==mine?'me':''}"><b>${i+1}</b><span>${esc(e.n)}</span><span>${+e.s} 分</span></li>`).join('')}</ol>`:'<p>本週還沒有人上榜，第一名等你來拿。</p>')}
+catch{if(box.turn!=turn||!box.isConnected)return;box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=()=>board(lv,wait&&G.scr=='end'?sent=submit(G.lv,G.score):null)}}
+// 按下開始：限時挑戰要先有 ID。網路不通時仍然可以玩，只是不會上榜
+async function begin(){if(!LIVE||!G.timed)return start();const f=$('#nick'),tip=$('#tip'),go=$('#start'),bad=s=>{tip.textContent=s;tip.className='hint bad';go.disabled=false;f.focus()},n=f.value.normalize('NFC').trim();
+if(!/^[\p{L}\p{M}\p{N}_]{2,12}$/u.test(n))return bad('ID 要 2 到 12 個字，可以用中文、英文、數字和底線。');
+go.disabled=true;try{await claim(n)}catch(e){if(e.message=='denied')return bad('這個 ID 已經有人用了，換一個試試。');if(!mem.get('nick','')||n!=mem.get('nick','')){if(!f.dataset.off){f.dataset.off=1;return bad('現在連不上排行榜。可以再按一次直接開始，這局的分數不會上榜。')}}}
+if(G.scr=='home')start()}
+
 /* ---------- 成績圖卡與分享 ---------- */
 // 遊戲網址與對應的 QR code（每列一個十六進位數）。換網址時兩個都要一起更新
 const SITES={claude:{url:'https://claude.ai/artifact/5zDM7wfUpSMMrrmovGcNVU',n:33,qr:'1fdb5c27f.104a0bd41.174291b5d.175b4d25d.1756cf05d.105b96541.1fd55557f.163c900.117c9a9f9.1528f428e.cf8287ca.23f6eb83.548c7449.139b12a2c.106bd63de.192c4bdc0.1ec538e5e.59eeca8c.10cce532a.78700e63.12e4f3549.1415c762e.1d628f02.43d3cbf2.1c544bffb.1464114.1fdc39158.1044efd12.175e455f8.174413d74.174d51d78.10474db00.1fda3bb8d'},
 pages:{url:'https://junnn181.github.io/JunYi/taiwan-quiz.html',n:33,qr:'1fce4017f.105fd8d41.1755bca5d.175402b5d.1747a4b5d.1046d1141.1fd55557f.1400700.1055783ce.1aa026a1e.1a57249d6.eb56127f.8cfdf0e0.9f51e6f.ce60e8c6.17a7e659d.12e14f3b1.cbb9f64d.134b62b2f.5b0fc29e.1dee127b9.16bbdd6b4.12e37885e.11a14446e.185ef37fb.1b27915.1fc775f56.104aa231f.1746445f9.174d98bb3.174c9f137.10483123c.1fd40a7aa'}};
-const SITE=location.hostname.endsWith('github.io')?SITES.pages:SITES.claude;
+const SITE=FB.key||location.hostname.endsWith('github.io')?SITES.pages:SITES.claude;
 const RANK=n=>n==TURNS?'台灣通':n>=8?'資深旅行家':n>=5?'快樂旅人':'觀光新手';
 const shareText=()=>`我在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${LEVEL[G.lv]}，答對 ${right()}／${TURNS} 題）你能贏過我嗎？`;
 async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-const rank=RANK(right()),names=ST.map(s=>s.n).join('');
+const nick=LIVE&&G.timed?mem.get('nick',''):'',rank=RANK(right()),names=ST.map(s=>s.n).join('');
 // 先等字型載入，圖上的字才不會變成備用字型
-try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+LEVEL[G.lv]+TYPE.map(T=>T[1]).join('')+'台灣知識王答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
+try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+nick+LEVEL[G.lv]+TYPE.map(T=>T[1]).join('')+'台灣知識王答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
 const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
 x.fillStyle='#13879b';x.fillRect(0,0,1080,1350);
 x.strokeStyle='#0f7588';x.lineWidth=6;x.lineCap='round';for(let y=40,k=0;y<1200;y+=92,k++)for(let X=-60+(k&1)*110;X<1080;X+=220){x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+17,y-14,X+34,y);x.quadraticCurveTo(X+51,y+14,X+68,y);x.stroke()}
@@ -607,7 +652,7 @@ ST.forEach((s,i)=>{const g=G.res.find(a=>a.i==i);x.beginPath();x.arc(s.x,s.y,g?1
 x.font=`900 20px ${F}`;x.lineWidth=5;x.strokeStyle='#0d2c36';x.fillStyle='#fff';for(const a of G.res){const s=ST[a.i],X=s.l?s.l[0]:s.x+s.t*15,Y=s.l?s.l[1]:s.y+(s.n=='高雄'?-10:7);x.textAlign=s.t<0?'right':'left';x.strokeText(s.n,X,Y);x.fillText(s.n,X,Y)}
 x.restore();
 // 標題與成績
-txt('台灣知識王',60,142,100,'#fff');txt(LEVEL[G.lv],64,204,38,'#d6f3f4',700);
+txt('台灣知識王',60,142,100,'#fff');txt(LEVEL[G.lv],64,204,38,'#d6f3f4',700);if(nick)txt(nick,1020,204,38,'#ffe08a',900,'right');
 txt(rank,60,336,rank.length>4?72:84,'#fff');txt(G.score,56,476,128,'#ffe08a');txt('分',62+(x.font=`900 128px ${F}`,x.measureText(G.score).width),476,40,'#ffe08a');
 txt(`答對 ${right()}／${TURNS} 題${G.score>G.best?'　新紀錄':''}`,62,544,34,'#fff');
 G.res.forEach((a,k)=>{const y=618+k*56,q=ST[a.i].q[G.qs[a.i]];x.beginPath();x.arc(80,y-12,19,0,7);x.fillStyle=a.ok?'#2f7d46':'#e0521c';x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.lineCap=x.lineJoin='round';x.beginPath();if(a.ok){x.moveTo(71,y-12);x.lineTo(78,y-5);x.lineTo(90,y-19)}else{x.moveTo(73,y-19);x.lineTo(87,y-5);x.moveTo(87,y-19);x.lineTo(73,y-5)}x.stroke();
@@ -680,7 +725,7 @@ G={scr:'go',lv:G.lv,tour:mix(ST.keys()).slice(0,TURNS),timed:G.timed,i:0,qs,ord:
 function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
 G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p});G.scr='a';Snd.fire(ok?'ok':'no');if(ok)Snd.fire('stamp');
 if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b])}
-if(G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score)}show()}
+if(G.i==TURNS-1){G.best=mem.get('best.'+G.lv,0);if(G.score>G.best)mem.set('best.'+G.lv,G.score);if(LIVE&&G.timed){sent=submit(G.lv,G.score);sent.catch(()=>{})}}show()}
 function next(){if(G.scr!='a')return;if(G.i==TURNS-1){G.scr='end';Snd.fire('end');return show()}
 G.i++;G.scr='go';draw()}
 // 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
@@ -706,10 +751,12 @@ if(s=='home'){const bk=mem.get('stamps2',[]);
 m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡，再由輪盤決定考哪一類題目。全台 ${N} 個地區，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
 <div class="panel"><fieldset class="modes lv"><legend>題目難度</legend>${[1,2,3].map(k=>{const b=mem.get('best.'+k,0);return`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}><b>${LEVEL[k]}</b><small>${b?`最高分 ${b}`:'還沒玩過'}</small></label>`}).join('')}</fieldset>
 <fieldset class="modes"><legend>作答時間</legend><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>限時挑戰</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒模式</b><small>不限時間，慢慢想</small></label></fieldset>
+${LIVE?`<div id="who" ${G.timed?'':'hidden'}><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(mem.get('nick',''))}"><p class="hint" id="tip" role="status">會公開顯示在排行榜上，請不要用真實姓名或電話。</p></div>`:''}
 <button class="go" id="start">抽第一個地方</button></div>
+${lbPanel()}
 <div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3></div>${stamps(bk)}</div>`;
 m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set('lv',G.lv)});
-m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.timed=!!r.value;mem.set('timed',G.timed)});$('#start').onclick=start}
+m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.timed=!!r.value;mem.set('timed',G.timed);if(LIVE)$('#who').hidden=!G.timed});$('#start').onclick=begin;if(LIVE){$('#nick').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)begin()};board(G.lv)}}
 else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${TURNS} 題</span></div></div>`}
 else if(s=='spin'){const n=TYPE.length,A=Math.PI/n,x=100*Math.sin(A),y=-100*Math.cos(A);
 m.innerHTML=hud()+signNow()+`<div class="panel spin"><h2 id="type" role="status" tabindex="-1">輪盤轉動中</h2>
@@ -728,9 +775,10 @@ m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="�
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
 <p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
 <div class="row"><button class="go" id="again">再抽一次</button><button class="ghost" id="home">回到首頁</button></div></div>
+${G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
-$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,lv:G.lv};show()};wireShare();scrollTo(0,0)}
+$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,lv:G.lv};show()};wireShare();if(LIVE&&G.timed)board(G.lv,sent);scrollTo(0,0)}
 place()}
 
 let last=performance.now();
