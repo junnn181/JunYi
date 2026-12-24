@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>台灣抽抽樂</title>
+<meta name="claude:search" content="台灣知識問答小遊戲。隨機抽一個縣市，搭高鐵、火車或飛機過去，轉盤決定題目類型後作答，有三種難度、音樂音效和紀念章。結束時產生成績圖卡，可以分享到社群。A Taiwan trivia quiz game with an illustrated map, a topic wheel and a shareable score card.">
 <meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台各縣市隨機抽一個，搭高鐵、台鐵或飛機過去後轉輪盤決定類型，回答當地的地理、歷史、美食、文化或景點選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="台灣抽抽樂"><meta property="og:description" content="抽到哪裡，就去哪裡答題。台灣知識問答小遊戲，來挑戰看看你有多懂台灣！">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -58,9 +60,12 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 .ghost{background:none;border:2px solid var(--line);border-radius:12px;min-height:46px;padding:6px 16px;font-weight:700}
 .ghost:disabled{opacity:.45;cursor:default}
 .fact{display:grid;gap:4px}.fact b{font-size:19px}
-.ticket{background:#f6e9c6;color:#3a2412;padding:22px 26px;text-align:center;display:grid;gap:4px;border-radius:8px;box-shadow:0 10px 0 var(--sea2);
--webkit-mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
-.ticket .big{font-size:clamp(34px,5vw,48px)}.ticket strong{font-size:clamp(46px,8vw,68px);line-height:1.1;font-weight:900;color:#b23a05;font-variant-numeric:tabular-nums}
+.card{display:grid;gap:14px;justify-items:center}.card img{display:block;width:min(100%,62vh);height:auto;aspect-ratio:4/5;border-radius:16px;box-shadow:0 10px 0 var(--sea2);background:var(--sea2)}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.share a{display:grid;place-items:center;min-height:48px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools .ghost{flex:1 1 150px}.hint{color:var(--soft);font-size:15px}
+#copied{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:none;color:inherit}
+[hidden]{display:none!important}
 .miss{display:grid;gap:14px;margin:0;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding-top:12px}.miss b{display:block}.miss span{color:var(--soft)}
 #app{position:relative}#snd{position:fixed;top:10px;left:10px;display:flex;gap:8px;z-index:2}
 #snd button{width:44px;height:44px;border:0;border-radius:12px;background:var(--sea2);padding:10px}
@@ -77,6 +82,7 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 @media(max-width:699px){
 #app{display:block}#map{position:relative;height:38vh;height:38dvh}
 #snd{position:absolute;flex-direction:column;left:8px;top:8px}
+.end #map{display:none}.end #snd{flex-direction:row}.end main{padding-top:64px}
 .play #map{height:25vh;height:25dvh}
 main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
 .sign .big{font-size:36px;padding:7px}.sign div:last-child{padding:3px 14px;font-size:14px}
@@ -506,6 +512,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 
 /* ---------- 地圖 ---------- */
 const COAST='M495 100L482 116L480 119L478 124L477 129L476 134L477 139L479 150L479 153L478 156L478 161L480 165L485 168L490 169L490 170L488 170L486 170L484 171L483 172L485 175L485 180L485 184L481 186L480 188L481 190L482 192L483 194L481 195L476 198L472 203L472 206L472 211L471 212L470 214L470 216L469 220L469 222L468 223L468 223L468 225L469 225L470 226L470 227L470 228L469 230L465 234L461 240L458 242L457 244L457 245L457 246L452 250L450 251L448 255L446 264L441 272L440 275L440 278L441 281L443 283L443 284L444 285L444 287L443 290L441 294L440 296L440 300L437 312L433 324L428 351L424 358L416 403L414 421L412 425L407 431L405 435L404 439L403 447L403 454L402 461L399 468L397 469L394 472L393 473L392 475L391 479L387 485L385 494L383 498L377 508L376 510L366 519L364 521L364 523L364 528L364 530L363 532L362 534L358 538L355 542L344 549L336 557L334 558L333 560L330 570L328 573L322 580L320 585L318 593L315 605L308 617L307 621L306 632L306 643L307 679L306 684L304 688L302 690L299 692L299 699L300 705L300 709L297 704L292 701L287 698L281 697L281 701L280 703L277 703L274 700L274 699L275 694L271 687L271 685L271 684L271 682L271 674L272 672L274 670L274 668L260 631L258 629L254 624L252 617L251 615L245 611L243 609L242 609L241 609L240 606L240 605L237 603L230 600L227 598L224 595L222 594L220 593L219 593L218 593L216 593L207 586L199 574L207 585L206 580L204 577L204 575L200 570L193 565L191 561L190 558L191 555L193 552L191 548L189 544L186 538L183 531L182 528L182 526L183 524L183 522L183 521L182 521L181 520L181 518L179 515L178 513L177 504L176 499L175 497L172 494L176 492L177 487L177 484L172 483L172 484L171 487L170 489L167 489L166 487L166 482L166 480L163 479L162 480L160 482L158 483L156 481L156 479L156 476L157 475L159 474L162 473L164 473L164 471L164 470L157 468L157 467L162 467L162 465L159 462L157 460L158 457L159 456L161 455L162 454L162 451L160 449L161 447L162 444L164 442L164 441L164 439L166 433L167 431L169 431L166 429L168 426L170 426L172 425L174 426L173 423L172 424L170 424L168 424L168 422L170 418L173 418L176 418L174 411L171 405L172 402L172 401L170 400L170 399L172 397L172 395L175 392L169 392L169 386L172 382L172 371L172 363L174 355L177 350L178 343L180 337L181 335L185 329L186 327L186 326L190 323L191 321L193 316L193 314L199 310L200 308L202 302L204 297L208 286L210 283L212 280L214 279L216 278L217 277L217 275L218 273L222 271L222 269L223 262L224 260L226 258L233 249L233 248L234 246L236 244L238 239L240 231L247 220L249 213L251 209L260 199L265 193L266 190L267 186L268 182L272 175L274 170L275 169L280 167L281 166L281 164L282 162L285 159L289 157L293 156L297 157L297 153L299 150L301 148L303 144L303 143L306 141L306 138L310 130L312 128L312 126L312 125L312 124L311 123L312 121L314 119L314 118L315 115L316 113L317 111L319 110L320 109L320 108L321 106L322 102L324 100L330 90L335 84L340 80L353 76L356 74L358 72L361 70L368 68L382 65L389 64L393 63L397 59L398 58L400 58L402 58L405 59L406 61L407 63L408 64L410 63L408 59L403 55L401 54L402 52L403 50L405 50L405 49L407 46L408 42L413 38L420 34L428 33L435 33L438 36L445 45L448 50L449 50L451 50L453 49L454 50L454 50L453 52L453 53L453 54L453 55L456 57L457 58L458 59L460 60L492 67L495 69L493 71L493 73L493 77L495 83L497 86L499 86L503 86L506 86L509 87L511 88L513 90L499 97L495 100Z',ISLES='M432 681L435 684L437 685L437 687L433 688L428 686L423 683L420 680L421 679L421 677L420 675L419 674L433 674L433 675L432 676L432 677L432 679L432 681ZM82 369L85 375L86 378L85 380L84 379L83 378L81 377L78 379L76 379L75 380L74 381L74 383L73 384L70 386L66 387L63 386L60 382L60 380L62 382L66 383L68 382L71 380L69 380L68 379L67 378L66 376L65 377L65 377L64 377L64 375L64 372L66 372L67 372L72 369L75 368L75 371L74 372L77 371L79 371L81 371L82 369ZM50 369L53 362L55 360L58 363L56 364L55 366L53 372L53 373L54 375L53 376L51 376L50 376L49 376L48 377L47 377L45 377L45 376L46 375L47 375L49 375L50 374L50 373L50 369ZM68 365L68 362L66 360L63 357L67 354L70 355L72 357L72 360L71 361L72 364L70 365L69 366L68 365ZM413 558L412 555L412 555L420 554L420 555L421 556L420 559L420 560L420 561L420 562L420 563L419 563L418 563L417 563L417 562L415 562L413 558ZM151 400L160 390L168 380L169 380L163 390L160 393L158 396L155 398L153 400L150 402L148 403L151 400Z';
+const MATSU='M36 74q4-9 14-6 8-6 17 0 6 5-2 9-8 1-12 6-6 4-9-2-9 0-8-7zM80 50q6-9 14-5 9-5 13 2-2 8-11 7-9 5-16-4zM128 30q7-7 14-2 8 1 5 7-8 5-13 1-8 1-6-6zM40 110q5-6 11-2 4 6-4 8-8 0-7-6zM62 104q6-5 10 0 1 6-5 6-7 0-5-6zM20 200q3-8 9-4 5 6 1 12-7 3-10-8z';
 const KIN='M-148 186L-142 185L-137 189L-134 198L-134 204L-137 207L-142 204L-146 203L-151 203L-156 207L-159 211L-161 212L-164 211L-166 211L-167 210L-168 208L-168 208L-167 206L-166 205L-166 203L-166 202L-167 199L-167 196L-168 194L-167 194L-161 191L-154 196L-150 195L-149 189L-148 186Z';
 // 路網：via 裡數字是 ST 的地點，陣列是中途經過的座標。kind 決定車種
 const LINES={hsr:{kind:'hsr',name:'高鐵',via:[0,15,1,16,2,17,19,3,4,[191,528],5]},
@@ -526,7 +533,7 @@ map.innerHTML=`<path class="wave" d="${waves.join('')}" fill="none" stroke="var(
 <path d="M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z" fill="var(--land2)"/>
 ${hills.map(([x,y,s])=>`<path fill="var(--hill)" d="M${x-s} ${y}q${s*.6}-${s*.2} ${s*.8}-${s} ${s*.2}-${s*.3} ${s*.4} 0 ${s*.25} ${s*.8} ${s*.8} ${s}z"/><path fill="var(--hill2)" d="M${x} ${y-s*1.14}q${s*.12} 0 ${s*.2} ${s*.14} ${s*.25} ${s*.8} ${s*.8} ${s}h-${s*.9}q${s*.3}-${s*.5}-${s*.1}-${s*1.14}z"/>`).join('')}
 ${[[10,8],[10,142]].map(([x,y])=>`<rect x="${x}" y="${y}" width="162" height="122" rx="12" fill="var(--sea2)" stroke="var(--foam)" stroke-width="2"/>`).join('')}
-<g fill="var(--land)" stroke="var(--sand)" stroke-width="3" stroke-linejoin="round"><path d="M36 74q4-9 14-6 8-6 17 0 6 5-2 9-8 1-12 6-6 4-9-2-9 0-8-7zM80 50q6-9 14-5 9-5 13 2-2 8-11 7-9 5-16-4zM128 30q7-7 14-2 8 1 5 7-8 5-13 1-8 1-6-6zM40 110q5-6 11-2 4 6-4 8-8 0-7-6zM62 104q6-5 10 0 1 6-5 6-7 0-5-6zM20 200q3-8 9-4 5 6 1 12-7 3-10-8z"/><path d="${KIN}" transform="translate(391 -218) scale(2.1)" stroke-width="1.4"/></g>
+<g fill="var(--land)" stroke="var(--sand)" stroke-width="3" stroke-linejoin="round"><path d="${MATSU}"/><path d="${KIN}" transform="translate(391 -218) scale(2.1)" stroke-width="1.4"/></g>
 ${Object.entries(LINES).reverse().map(([id,{kind:k,via}])=>{const d=smooth(via);return k=='tra'?`<path d="${d}" fill="none" stroke="#0d2c36" stroke-width="6"/><path id="${id}" d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`:`<path d="${d}" fill="none" stroke="#fff" stroke-width="${k=='hsr'?8:6}"/><path id="${id}" d="${d}" fill="none" stroke="${k=='hsr'?'#f0641e':'#b3261e'}" stroke-width="${k=='hsr'?4:3}"/>`}).join('')}
 <text x="221" y="452">高鐵</text><text x="374" y="450" text-anchor="end">台鐵</text>
 <path id="trail" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
@@ -574,6 +581,50 @@ const x=g.l.at[g.a],y=g.l.at[g.b],len=Math.abs(y-x);const ms=500+len*(g.l.kind==
 // 縣市合併前的紀念章（舊編號 13 嘉義市、17 新竹縣）換算成新編號
 if(!mem.get('stamps2',0)){const was=[0,1,2,3,4,5,6,7,8,9,10,11,12,3,13,14,15,1,16,17,18,19];mem.set('stamps2',[...new Set(mem.get('stamps',[]).map(i=>was[i]))])}
 let G={scr:'home',timed:mem.get('timed',true),lv:mem.get('lv',1)};
+/* ---------- 成績圖卡與分享 ---------- */
+// 遊戲網址與對應的 QR code（每列一個十六進位數）。換網址時兩個都要一起更新
+const SITES={claude:{url:'https://claude.ai/artifact/5zDM7wfUpSMMrrmovGcNVU',n:33,qr:'1fdb5c27f.104a0bd41.174291b5d.175b4d25d.1756cf05d.105b96541.1fd55557f.163c900.117c9a9f9.1528f428e.cf8287ca.23f6eb83.548c7449.139b12a2c.106bd63de.192c4bdc0.1ec538e5e.59eeca8c.10cce532a.78700e63.12e4f3549.1415c762e.1d628f02.43d3cbf2.1c544bffb.1464114.1fdc39158.1044efd12.175e455f8.174413d74.174d51d78.10474db00.1fda3bb8d'},
+pages:{url:'https://junnn181.github.io/JunYi/taiwan-quiz.html',n:33,qr:'1fce4017f.105fd8d41.1755bca5d.175402b5d.1747a4b5d.1046d1141.1fd55557f.1400700.1055783ce.1aa026a1e.1a57249d6.eb56127f.8cfdf0e0.9f51e6f.ce60e8c6.17a7e659d.12e14f3b1.cbb9f64d.134b62b2f.5b0fc29e.1dee127b9.16bbdd6b4.12e37885e.11a14446e.185ef37fb.1b27915.1fc775f56.104aa231f.1746445f9.174d98bb3.174c9f137.10483123c.1fd40a7aa'}};
+const SITE=location.hostname.endsWith('github.io')?SITES.pages:SITES.claude;
+const RANK=n=>n==TURNS?'台灣通':n>=8?'資深旅行家':n>=5?'快樂旅人':'觀光新手';
+const shareText=()=>`我在「台灣抽抽樂」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${LEVEL[G.lv]}，答對 ${right()}／${TURNS} 題）你能贏過我嗎？`;
+async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const rank=RANK(right()),names=ST.map(s=>s.n).join('');
+// 先等字型載入，圖上的字才不會變成備用字型
+try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+LEVEL[G.lv]+TYPE.map(T=>T[1]).join('')+'台灣抽抽樂答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
+const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
+x.fillStyle='#13879b';x.fillRect(0,0,1080,1350);
+x.strokeStyle='#0f7588';x.lineWidth=6;x.lineCap='round';for(let y=40,k=0;y<1200;y+=92,k++)for(let X=-60+(k&1)*110;X<1080;X+=220){x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+17,y-14,X+34,y);x.quadraticCurveTo(X+51,y+14,X+68,y);x.stroke()}
+// 地圖
+x.save();x.translate(462,300);x.scale(1.06,1.06);x.lineJoin='round';
+for(const y of[8,142]){x.beginPath();x.roundRect(10,y,162,122,12);x.fillStyle='#0f7588';x.fill();x.strokeStyle='#8fd3d6';x.lineWidth=2;x.stroke()}
+const land=new Path2D(COAST+ISLES),small=new Path2D(MATSU);small.addPath(new Path2D(KIN),new DOMMatrix([2.1,0,0,2.1,391,-218]));
+x.strokeStyle='rgba(143,211,214,.5)';x.lineWidth=17;x.stroke(land);for(const p of[land,small]){x.strokeStyle='#f3e3b3';x.lineWidth=5;x.stroke(p);x.fillStyle='#8fbf62';x.fill(p)}
+x.fillStyle='#6da34f';x.fill(new Path2D('M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z'));
+// 這趟走過的路線
+const go=G.tour.slice(0,G.res.length).map(i=>ST[i]);x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([3,8]);x.beginPath();go.forEach((s,i)=>{if(!i)return x.moveTo(s.x,s.y);const p=go[i-1],d=Math.hypot(s.x-p.x,s.y-p.y);x.quadraticCurveTo((s.x+p.x)/2,(s.y+p.y)/2-d*.18,s.x,s.y)});x.stroke();x.setLineDash([]);
+ST.forEach((s,i)=>{const g=G.res.find(a=>a.i==i);x.beginPath();x.arc(s.x,s.y,g?10:5,0,7);x.fillStyle=g?(g.ok?'#2f7d46':'#e0521c'):'#fff';x.fill();x.strokeStyle=g?'#fff':'#0c4a8a';x.lineWidth=3;x.stroke()});
+x.font=`900 20px ${F}`;x.lineWidth=5;x.strokeStyle='#0d2c36';x.fillStyle='#fff';for(const a of G.res){const s=ST[a.i],X=s.l?s.l[0]:s.x+s.t*15,Y=s.l?s.l[1]:s.y+(s.n=='高雄'?-10:7);x.textAlign=s.t<0?'right':'left';x.strokeText(s.n,X,Y);x.fillText(s.n,X,Y)}
+x.restore();
+// 標題與成績
+txt('台灣抽抽樂',60,142,100,'#fff');txt(LEVEL[G.lv],64,204,38,'#d6f3f4',700);
+txt(rank,60,336,rank.length>4?72:84,'#fff');txt(G.score,56,476,128,'#ffe08a');txt('分',62+(x.font=`900 128px ${F}`,x.measureText(G.score).width),476,40,'#ffe08a');
+txt(`答對 ${right()}／${TURNS} 題${G.score>G.best?'　新紀錄':''}`,62,544,34,'#fff');
+G.res.forEach((a,k)=>{const y=618+k*56,q=ST[a.i].q[G.qs[a.i]];x.beginPath();x.arc(80,y-12,19,0,7);x.fillStyle=a.ok?'#2f7d46':'#e0521c';x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.lineCap=x.lineJoin='round';x.beginPath();if(a.ok){x.moveTo(71,y-12);x.lineTo(78,y-5);x.lineTo(90,y-19)}else{x.moveTo(73,y-19);x.lineTo(87,y-5);x.moveTo(87,y-19);x.lineTo(73,y-5)}x.stroke();
+txt(ST[a.i].n,114,y,34,'#fff');txt(TYPE.find(T=>T[0]==q[7])[1],196,y,28,'#d6f3f4',700)});
+// 底部邀請與 QR code
+x.fillStyle='#f6e9c6';x.fillRect(0,1166,1080,184);txt('你能贏過我嗎？',60,1250,62,'#3a2412');txt('掃描 QR code 來挑戰',62,1306,34,'#7a4a22',700);
+const n=SITE.n,z=5,w=(n+8)*z,X0=1080-w-24,Y0=1150-(w-184)/2;x.fillStyle='#fff';x.beginPath();x.roundRect(X0,Y0,w,w,12);x.fill();x.fillStyle='#000';
+SITE.qr.split('.').forEach((h,j)=>{const row=BigInt('0x'+h).toString(2).padStart(n,'0');for(let i=0;i<n;i++)if(row[i]=='1')x.fillRect(X0+(i+4)*z,Y0+(j+4)*z,z,z)});
+return new Promise(r=>c.toBlob(r,'image/png'))}
+// 結算畫面的圖卡與按鈕
+async function wireShare(){const run=G,img=$('#card'),blob=await drawCard();if(G!=run||G.scr!='end'||!img.isConnected)return;const src=URL.createObjectURL(blob);img.src=src;
+const file=new File([blob],`taiwan-quiz-${run.score}.png`,{type:'image/png'}),save=$('#save'),sys=$('#sys'),say=s=>$('#note').textContent=s;
+$('#copy').onclick=async()=>{const s=shareText()+' '+SITE.url;try{await navigator.clipboard.writeText(s);say('已複製，貼到想分享的地方就可以了。')}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
+if(!window.claude?.use){if(navigator.canShare?.({files:[file]})){sys.hidden=false;sys.onclick=()=>navigator.share({files:[file],text:shareText()+' '+SITE.url}).catch(()=>{})}
+save.hidden=false;save.onclick=()=>{const a=document.createElement('a');a.href=src;a.download=file.name;a.click()};return}
+const dl=await window.claude.use('downloads').catch(()=>null);if(!dl||!save.isConnected)return;save.hidden=false;save.onclick=async()=>{try{await dl.save({filename:file.name,data:blob});say('圖片已儲存。')}catch{say('沒有儲存成功，可以改用截圖。')}}}
+
 /* ---------- 音樂與音效（全部即時合成，沒有外部音檔） ---------- */
 const Snd=(()=>{let ac,out,mus,fx,noise,timer,bar=0,at=0;const on={bgm:mem.get('bgm',true),sfx:mem.get('sfx',true)};
 const hz=n=>440*2**((n-69)/12);
@@ -668,11 +719,15 @@ ${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收�
 if(A){const b=$('#next');b.onclick=next;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
 else{const r=right(),miss=G.res.filter(x=>!x.ok);
-const rank=r==TURNS?'台灣通':r>=8?'資深旅行家':r>=5?'快樂旅人':'觀光新手';
-m.innerHTML=`<div class="ticket"><span>${LEVEL[G.lv]}　${TURNS} 個地方全部走完</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
-<div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}<div class="row"><button class="go" id="again">再抽一次</button><button class="ghost" id="home">回到首頁</button></div></div>
+const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
+m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${RANK(r)}，${G.score} 分，${LEVEL[G.lv]}，答對 ${r} 題，共 ${TURNS} 題"></div>
+<div class="panel"><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['LINE','#067d38','https://social-plugins.line.me/lineit/share?url='+U+'&text='+T],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
+<div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
+<p class="hint" id="note" role="status">要發 Instagram 或限時動態，請截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
+<div class="row"><button class="go" id="again">再抽一次</button><button class="ghost" id="home">回到首頁</button></div></div>
+<div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
-$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,lv:G.lv};show()};scrollTo(0,0)}
+$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,lv:G.lv};show()};wireShare();scrollTo(0,0)}
 place()}
 
 let last=performance.now();
