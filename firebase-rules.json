@@ -177,6 +177,29 @@
           ".validate": false
         }
       }
+    },
+    "reports": {
+      "$q": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "$q.matches(/^[0-9]{1,2}_[0-9]{1,3}$/) && newData.hasChildren(['q', 'c', 'n', 't'])",
+          "q": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "c": {
+            ".validate": "newData.val() === '答案有誤' || newData.val() === '題目看不懂' || newData.val() === '有錯字' || newData.val() === '其他'"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
