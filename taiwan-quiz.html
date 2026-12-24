@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>環島知識列車</title>
-<meta name="claude:search" content="台灣知識問答小遊戲。玩家搭火車環島，從台北出發逆時針經過十個車站，每站回答一題地理、歷史、美食或文化選擇題，答對收集車站紀念章，答錯扣一個便當。插畫風台灣地圖，海洋藍綠色配橘色列車。Taiwan trivia quiz game, railway trip around the island.">
+<meta name="claude:search" content="台灣知識問答小遊戲。玩家搭火車環島，從台北出發逆時針經過十個車站，再搭飛機到馬祖、金門、澎湖，每站回答一題地理、歷史、美食或文化選擇題，答對收集車站紀念章，答錯扣一個便當。插畫風台灣地圖，海洋藍綠色配橘色列車。Taiwan trivia quiz game, railway trip around the island.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -33,7 +33,7 @@ h1{font-size:clamp(42px,6.2vw,68px);color:#fff}
 .modes b{display:block}.modes small{color:var(--soft);font-size:14px}
 .modes input{position:absolute;opacity:0}.modes label:has(:checked){border-color:var(--blue);background:light-dark(#e4effa,#15405f)}
 .modes label:has(:focus-visible){outline:3px solid var(--or);outline-offset:2px}
-.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0;text-align:center;font-size:14px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px 6px;list-style:none;margin:0;padding:0;text-align:center;font-size:14px}
 .stamps svg{display:block;width:100%;max-width:74px;margin:auto}
 .stamps li:not(.got){color:var(--soft)}
 h3{margin:0;font-size:17px}
@@ -76,7 +76,7 @@ main{padding:0 16px 32px;gap:14px;justify-content:start}.home h1{margin-top:4px}
 .go{flex:1}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 </style></head><body>
-<div id="app"><svg id="map" role="img" aria-label="台灣環島鐵道地圖"></svg><main id="m"></main></div>
+<div id="app"><svg id="map" role="img" aria-label="台灣環島鐵道與離島航線地圖，馬祖和金門以小框呈現"></svg><main id="m"></main></div>
 <script>
 {
 // 題庫：每站 5 題，格式 [題目, 正確答案, 錯誤, 錯誤, 錯誤, 解說]。選項順序會自動洗牌，要加題直接往陣列加一行即可。
@@ -96,7 +96,7 @@ q:[['新竹因為天氣特色，有什麼別稱？','風城','雨都','霧都','
 ['新竹科學園區在哪一年成立？','1980 年','1966 年','1973 年','1995 年','竹科是台灣第一座科學園區，帶動了後來的半導體產業。'],
 ['新竹市中心的「東門城」，正式名稱是什麼？','迎曦門','承恩門','景福門','麗正門','「迎曦」是迎接晨光，正好對應東方。另外三個都是台北城的城門。'],
 ['新竹北埔、峨眉的「東方美人茶」，要靠哪種昆蟲叮咬才有蜜香？','小綠葉蟬','蜜蜂','瓢蟲','紋白蝶','茶芽被小綠葉蟬吸食後會產生特殊香氣，所以茶園不能大量噴農藥。']]},
-{n:'台中',c:'台中市',x:271,y:263,t:1,ic:[164,232],k:['#e07b1f','#f7c65b','#ffffff'],s:'高美濕地',
+{n:'台中',c:'台中市',x:271,y:263,t:1,ic:[200,208],k:['#e07b1f','#f7c65b','#ffffff'],s:'高美濕地',
 art:'<circle cx="17" cy="34" r="11" fill="var(--a)"/><path fill="var(--b)" d="M2 45h60v13H2z"/><path fill="var(--a)" d="M8 50h18v2H8zM36 53h20v2H36z"/><path fill="var(--c)" d="M39 22h4l2 26h-8zM41 20 39 1l5 1zM43 22l17 9-3 4zM39 22 22 31l2 4z"/><circle cx="41" cy="22" r="3.5" fill="var(--b)"/>',
 q:[['台中名產「太陽餅」的傳統內餡是什麼？','麥芽糖','紅豆泥','鳳梨醬','花生粉','酥皮裡包的是麥芽糖餡，口感酥鬆微甜。'],
 ['高美濕地有大片哪一種台灣特有植物？','雲林莞草','水筆仔','蘆葦','布袋蓮','雲林莞草生長在河海交會的泥灘地，高美濕地是重要的棲地。'],
@@ -151,9 +151,31 @@ q:[['宜蘭三星鄉最有名的農產品是？','青蔥','草莓','芋頭','洋
 ['龜山島是哪一種島嶼？','火山島','珊瑚礁島','沙洲島','人工島','龜山島是活火山，附近海底熱泉讓海水呈現乳白色，稱為「牛奶海」。'],
 ['宜蘭頭城的「搶孤」通常在農曆幾月舉行？','七月','正月','五月','八月','搶孤是中元普度的民俗，參賽者要爬上塗滿牛油的高聳棚柱。'],
 ['蘭陽博物館傾斜的外觀，靈感來自哪種地形？','單面山','海蝕洞','沙丘','火山口','單面山在東北角海岸很常見，一側陡峭、一側平緩。'],
-['連接台北與宜蘭的雪山隧道，長度大約是？','12.9 公里','5.9 公里','8.1 公里','20.4 公里','雪隧在 2006 年通車，鑿穿雪山山脈，施工期間多次遇到湧水和坍塌。']]}
+['連接台北與宜蘭的雪山隧道，長度大約是？','12.9 公里','5.9 公里','8.1 公里','20.4 公里','雪隧在 2006 年通車，鑿穿雪山山脈，施工期間多次遇到湧水和坍塌。']]},
+// 以下是搭飛機的離島站，l 是站名位置
+{n:'馬祖',c:'連江縣',x:52,y:74,l:[20,32],ic:[140,96],k:['#8a5a3a','#d9b48a','#f3e2c4'],s:'芹壁石屋',
+art:'<path fill="var(--b)" d="M6 24h30v34H6z"/><path fill="var(--c)" d="M34 32h25v26H34z"/><path fill="var(--a)" d="M3 25 21 11l18 14zM33 33l14-10 15 10zM17 45h8v13h-8zM10 31h6v7h-6zM26 31h6v7h-6zM42 41h8v8h-8z"/><path fill="var(--a)" opacity=".35" d="M6 41h6v3H6zM28 48h7v3h-7zM9 53h5v3H9zM36 52h7v3h-7zM52 45h6v3h-6z"/>',
+q:[['下列哪個島不屬於馬祖列島？','烈嶼','東引','北竿','西莒','烈嶼又稱小金門，屬於金門縣。馬祖常用「四鄉五島」形容南竿、北竿、東引、東莒和西莒。'],
+['馬祖海邊夜裡發出藍光的「藍眼淚」，主要是什麼造成的？','夜光蟲','水母','螢火蟲','海底礦物','夜光蟲是一種微小的渦鞭毛藻，受到海浪擾動就會發光，春夏之間最容易看到。'],
+['馬祖居民的傳統母語是哪一種？','閩東語','閩南語','客家語','粵語','馬祖話屬於閩東語，和福州話相近，跟台灣本島常聽到的閩南語不能互通。'],
+['南竿的「八八坑道」原本是軍事坑道，現在用來做什麼？','儲存酒','養殖海鮮','種植香菇','停放漁船','坑道內溫度穩定，很適合存放馬祖酒廠的高粱酒和老酒。'],
+['北竿芹壁聚落的傳統房屋，主要用什麼石材砌成？','花崗岩','玄武岩','大理岩','珊瑚礁石','芹壁的石屋沿著山坡層層而建，是保存完整的閩東式聚落。']]},
+{n:'金門',c:'金門縣',x:74,y:198,l:[22,252],ic:[134,202],k:['#c8321f','#e9a23b','#fff3d6'],s:'風獅爺',
+art:'<path fill="var(--a)" d="M20 30h24l8 28H12z"/><path fill="var(--b)" d="M24 32h16l3 26H21z"/><circle cx="32" cy="19" r="16" fill="var(--b)"/><circle cx="19" cy="7" r="5" fill="var(--b)"/><circle cx="45" cy="7" r="5" fill="var(--b)"/><circle cx="32" cy="20" r="11" fill="var(--c)"/><path fill="var(--a)" d="M25 23h14q-1 7-7 7t-7-7zM29 17h6l-3 4zM24 12h6v2h-6zM34 12h6v2h-6z"/><circle cx="27" cy="17" r="2" fill="var(--a)"/><circle cx="37" cy="17" r="2" fill="var(--a)"/><path fill="var(--c)" d="M27 23h3v3h-3zM34 23h3v3h-3zM18 54h10v5H18zM36 54h10v5H36z"/>',
+q:[['金門各村落常見的「風獅爺」，傳統上有什麼作用？','鎮風辟邪','祈求降雨','指引航向','保佑考運','金門冬季東北季風強勁，居民便立風獅爺來鎮風、驅邪、守護村落。'],
+['金門菜刀聞名的原因，是早年用什麼當材料？','砲彈殼','船錨','鐵軌','古錢幣','戰爭時期落在島上的大量砲彈殼鋼質精良，被師傅拿來打造成刀具。'],
+['八二三砲戰發生在哪一年？','1958 年','1949 年','1965 年','1971 年','1958 年 8 月 23 日起，金門在 44 天內落下超過 47 萬發砲彈。'],
+['金門特產「貢糖」的主要原料是什麼？','花生','芝麻','綠豆','杏仁','貢糖用花生和麥芽糖製成，「貢」一般認為來自閩南語的「摃」，也就是捶打。'],
+['2022 年通車的金門大橋，連接金門本島和哪裡？','烈嶼','廈門','大膽島','東碇島','大橋通車後，往返小金門不必再搭渡輪。']]},
+{n:'澎湖',c:'澎湖縣',x:76,y:374,l:[90,380],ic:[122,328],k:['#3b4a57','#37a7c4','#d5f3f7'],s:'雙心石滬',
+art:'<rect x="2" y="6" width="60" height="52" rx="14" fill="var(--b)"/><path fill="var(--c)" stroke="var(--a)" stroke-width="4" stroke-linejoin="round" d="M23 36Q6 27 9 18q4-8 13 0 8-9 13-1 4 9-12 19z"/><path fill="var(--c)" stroke="var(--a)" stroke-width="4" stroke-linejoin="round" d="M42 52Q26 44 28 35q4-8 13 0 9-8 14 0 3 8-13 17z"/>',
+q:[['澎湖著名的「雙心石滬」位在哪個島？','七美','望安','吉貝','西嶼','石滬是利用潮汐的捕魚陷阱，魚群漲潮時游入，退潮後就被困在石牆裡。'],
+['澎湖群島大多由哪一種岩石構成？','玄武岩','花崗岩','大理岩','石灰岩','岩漿冷卻收縮後形成柱狀節理，大菓葉和桶盤嶼都能看到壯觀的石柱。'],
+['地名「馬公」是由什麼演變而來？','媽宮','馬場','碼頭','馬鞍山','「媽宮」指的是媽祖廟，也就是現在的澎湖天后宮，被認為是台灣歷史最悠久的媽祖廟。'],
+['澎湖的縣花是哪一種花？','天人菊','百合','蓮花','杜鵑','天人菊耐旱又耐鹽風，在島上隨處可見，澎湖也因此有「菊島」之稱。'],
+['澎湖跨海大橋連接哪兩個島？','白沙與西嶼','馬公與望安','七美與望安','白沙與吉貝','大橋在 1970 年完工，橫跨水流湍急的吼門水道。']]}
 ];
-const N=ST.length,LAP=20,$=s=>document.querySelector(s),m=$('#m'),map=$('#map'),app=$('#app');
+const N=ST.length,LAND=10,LAP=20,$=s=>document.querySelector(s),m=$('#m'),map=$('#map'),app=$('#app');
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),narrow=matchMedia('(max-width:699px)');
 const mem={get(k,d){try{return JSON.parse(localStorage['twquiz.'+k])??d}catch{return d}},set(k,v){try{localStorage['twquiz.'+k]=JSON.stringify(v)}catch{}}};
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -161,6 +183,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 /* ---------- 地圖 ---------- */
 const COAST='M495 100L482 116L480 119L478 124L477 129L476 134L477 139L479 150L479 153L478 156L478 161L480 165L485 168L490 169L490 170L488 170L486 170L484 171L483 172L485 175L485 180L485 184L481 186L480 188L481 190L482 192L483 194L481 195L476 198L472 203L472 206L472 211L471 212L470 214L470 216L469 220L469 222L468 223L468 223L468 225L469 225L470 226L470 227L470 228L469 230L465 234L461 240L458 242L457 244L457 245L457 246L452 250L450 251L448 255L446 264L441 272L440 275L440 278L441 281L443 283L443 284L444 285L444 287L443 290L441 294L440 296L440 300L437 312L433 324L428 351L424 358L416 403L414 421L412 425L407 431L405 435L404 439L403 447L403 454L402 461L399 468L397 469L394 472L393 473L392 475L391 479L387 485L385 494L383 498L377 508L376 510L366 519L364 521L364 523L364 528L364 530L363 532L362 534L358 538L355 542L344 549L336 557L334 558L333 560L330 570L328 573L322 580L320 585L318 593L315 605L308 617L307 621L306 632L306 643L307 679L306 684L304 688L302 690L299 692L299 699L300 705L300 709L297 704L292 701L287 698L281 697L281 701L280 703L277 703L274 700L274 699L275 694L271 687L271 685L271 684L271 682L271 674L272 672L274 670L274 668L260 631L258 629L254 624L252 617L251 615L245 611L243 609L242 609L241 609L240 606L240 605L237 603L230 600L227 598L224 595L222 594L220 593L219 593L218 593L216 593L207 586L199 574L207 585L206 580L204 577L204 575L200 570L193 565L191 561L190 558L191 555L193 552L191 548L189 544L186 538L183 531L182 528L182 526L183 524L183 522L183 521L182 521L181 520L181 518L179 515L178 513L177 504L176 499L175 497L172 494L176 492L177 487L177 484L172 483L172 484L171 487L170 489L167 489L166 487L166 482L166 480L163 479L162 480L160 482L158 483L156 481L156 479L156 476L157 475L159 474L162 473L164 473L164 471L164 470L157 468L157 467L162 467L162 465L159 462L157 460L158 457L159 456L161 455L162 454L162 451L160 449L161 447L162 444L164 442L164 441L164 439L166 433L167 431L169 431L166 429L168 426L170 426L172 425L174 426L173 423L172 424L170 424L168 424L168 422L170 418L173 418L176 418L174 411L171 405L172 402L172 401L170 400L170 399L172 397L172 395L175 392L169 392L169 386L172 382L172 371L172 363L174 355L177 350L178 343L180 337L181 335L185 329L186 327L186 326L190 323L191 321L193 316L193 314L199 310L200 308L202 302L204 297L208 286L210 283L212 280L214 279L216 278L217 277L217 275L218 273L222 271L222 269L223 262L224 260L226 258L233 249L233 248L234 246L236 244L238 239L240 231L247 220L249 213L251 209L260 199L265 193L266 190L267 186L268 182L272 175L274 170L275 169L280 167L281 166L281 164L282 162L285 159L289 157L293 156L297 157L297 153L299 150L301 148L303 144L303 143L306 141L306 138L310 130L312 128L312 126L312 125L312 124L311 123L312 121L314 119L314 118L315 115L316 113L317 111L319 110L320 109L320 108L321 106L322 102L324 100L330 90L335 84L340 80L353 76L356 74L358 72L361 70L368 68L382 65L389 64L393 63L397 59L398 58L400 58L402 58L405 59L406 61L407 63L408 64L410 63L408 59L403 55L401 54L402 52L403 50L405 50L405 49L407 46L408 42L413 38L420 34L428 33L435 33L438 36L445 45L448 50L449 50L451 50L453 49L454 50L454 50L453 52L453 53L453 54L453 55L456 57L457 58L458 59L460 60L492 67L495 69L493 71L493 73L493 77L495 83L497 86L499 86L503 86L506 86L509 87L511 88L513 90L499 97L495 100Z',ISLES='M432 681L435 684L437 685L437 687L433 688L428 686L423 683L420 680L421 679L421 677L420 675L419 674L433 674L433 675L432 676L432 677L432 679L432 681ZM82 369L85 375L86 378L85 380L84 379L83 378L81 377L78 379L76 379L75 380L74 381L74 383L73 384L70 386L66 387L63 386L60 382L60 380L62 382L66 383L68 382L71 380L69 380L68 379L67 378L66 376L65 377L65 377L64 377L64 375L64 372L66 372L67 372L72 369L75 368L75 371L74 372L77 371L79 371L81 371L82 369ZM50 369L53 362L55 360L58 363L56 364L55 366L53 372L53 373L54 375L53 376L51 376L50 376L49 376L48 377L47 377L45 377L45 376L46 375L47 375L49 375L50 374L50 373L50 369ZM68 365L68 362L66 360L63 357L67 354L70 355L72 357L72 360L71 361L72 364L70 365L69 366L68 365ZM413 558L412 555L412 555L420 554L420 555L421 556L420 559L420 560L420 561L420 562L420 563L419 563L418 563L417 563L417 562L415 562L413 558ZM151 400L160 390L168 380L169 380L163 390L160 393L158 396L155 398L153 400L150 402L148 403L151 400Z';
 // 沿線經過點（經緯度換算），數字為 ST 的車站
+const KIN='M-148 186L-142 185L-137 189L-134 198L-134 204L-137 207L-142 204L-146 203L-151 203L-156 207L-159 211L-161 212L-164 211L-166 211L-167 210L-168 208L-168 208L-167 206L-166 205L-166 203L-166 202L-167 199L-167 196L-168 194L-167 194L-161 191L-154 196L-150 195L-149 189L-148 186Z';
 const VIA=[0,[386,92],1,[297,176],2,[245,274],[245,348],3,4,5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],[502,87],[476,68],0];
 const pts=VIA.map(v=>typeof v=='number'?[ST[v].x,ST[v].y]:v);
 const seg=i=>{const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(pts.length-1,i+2)],k=7;
@@ -176,21 +199,32 @@ map.innerHTML=`<path class="wave" d="${waves.join('')}" fill="none" stroke="var(
 <path d="${ISLES}" fill="var(--land)"/><path d="${COAST}" fill="var(--land)"/>
 <path d="M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z" fill="var(--land2)"/>
 ${hills.map(([x,y,s])=>`<path fill="var(--hill)" d="M${x-s} ${y}q${s*.6}-${s*.2} ${s*.8}-${s} ${s*.2}-${s*.3} ${s*.4} 0 ${s*.25} ${s*.8} ${s*.8} ${s}z"/><path fill="var(--hill2)" d="M${x} ${y-s*1.14}q${s*.12} 0 ${s*.2} ${s*.14} ${s*.25} ${s*.8} ${s*.8} ${s}h-${s*.9}q${s*.3}-${s*.5}-${s*.1}-${s*1.14}z"/>`).join('')}
+${[[10,8],[10,142]].map(([x,y])=>`<rect x="${x}" y="${y}" width="162" height="122" rx="12" fill="var(--sea2)" stroke="var(--foam)" stroke-width="2"/>`).join('')}
+<g fill="var(--land)" stroke="var(--sand)" stroke-width="3" stroke-linejoin="round"><path d="M36 74q4-9 14-6 8-6 17 0 6 5-2 9-8 1-12 6-6 4-9-2-9 0-8-7zM80 50q6-9 14-5 9-5 13 2-2 8-11 7-9 5-16-4zM128 30q7-7 14-2 8 1 5 7-8 5-13 1-8 1-6-6zM40 110q5-6 11-2 4 6-4 8-8 0-7-6zM62 104q6-5 10 0 1 6-5 6-7 0-5-6zM20 200q3-8 9-4 5 6 1 12-7 3-10-8z"/><path d="${KIN}" transform="translate(391 -218) scale(2.1)" stroke-width="1.4"/></g>
 <path d="${rail(99)}" fill="none" stroke="#0d2c36" stroke-width="6"/><path d="${rail(99)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" id="rail"/>
 ${ST.map(s=>`<g class="ic" ${vars(s)}>${icon(s,s.ic[0]-29,s.ic[1]-29,58)}</g>`).join('')}
-${ST.map(s=>`<g class="stop"><circle cx="${s.x}" cy="${s.y}" r="6"/><text x="${s.x+s.t*12}" y="${s.y+(s.n=='台北'?-20:s.n=='高雄'?-8:5)}" text-anchor="${s.t>0?'start':'end'}">${s.n}</text></g>`).join('')}
-${[2,1,0].map(i=>`<g class="car"><rect x="-13" y="-7" width="26" height="14" rx="${i?3:6}" fill="#f0641e" stroke="#fff" stroke-width="2"/><path d="M-12 0h24" stroke="#fff" stroke-width="3"/>${i?'':'<path d="M5-4q5 4 0 8z" fill="#0d2c36"/>'}</g>`).join('')}`;
+${ST.map(s=>`<g class="stop"><circle cx="${s.x}" cy="${s.y}" r="6"/><text x="${s.l?s.l[0]:s.x+s.t*12}" y="${s.l?s.l[1]:s.y+(s.n=='台北'?-20:s.n=='高雄'?-8:5)}" text-anchor="${s.t<0?'end':'start'}">${s.n}</text></g>`).join('')}
+<g id="air" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round">${['M423 80Q240-50 52 74','M52 74Q18 135 74 198','M74 198Q30 290 76 374','M76 374Q215 270 423 80'].map(d=>`<path d="${d}"/>`).join('')}</g>
+${[2,1,0].map(i=>`<g class="car"><rect x="-13" y="-7" width="26" height="14" rx="${i?3:6}" fill="#f0641e" stroke="#fff" stroke-width="2"/><path d="M-12 0h24" stroke="#fff" stroke-width="3"/>${i?'':'<path d="M5-4q5 4 0 8z" fill="#0d2c36"/>'}</g>`).join('')}<g id="plane"><path d="M4 0-6-19h-6l5 19-5 19h6zM-12 0l-6-8h-4l3 8-3 8h4z" fill="#f0641e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M18 0q-3-5-10-5h-26q-5 5 0 10H8q7 0 10-5z" fill="#fff" stroke="#0d2c36" stroke-width="1.5"/><path d="M9-3q4 0 6 3-2 3-6 3z" fill="#0d2c36"/></g>`;
 const R=$('#rail'),cars=[...map.querySelectorAll('.car')].reverse(),L=R.getTotalLength(),icons=[...map.querySelectorAll('g.ic')],stops=[...map.querySelectorAll('.stop')];
 const probe=document.createElementNS('http://www.w3.org/2000/svg','path');
-const at=[...ST.keys()].map(i=>{probe.setAttribute('d',rail(VIA.indexOf(i)));return i?probe.getTotalLength():0}).concat(L);
-let pos=0,view=null,anim=0;
+const at=[...ST.keys()].slice(0,LAND).map(i=>{probe.setAttribute('d',rail(VIA.indexOf(i)));return i?probe.getTotalLength():0}).concat(L);
+const plane=$('#plane'),legs=[...map.querySelectorAll('#air path')];
+let pos=0,fly=null,spot=[0,0],anim=0; // fly=[航段,進度]，null 表示在搭火車
 const pt=d=>R.getPointAtLength(((d%L)+L)%L);
-function place(){cars.forEach((c,i)=>{const d=pos-i*28,a=pt(d-6),b=pt(d+6),p=pt(d);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
-const w=map.clientWidth||1,h=map.clientHeight||1;let H=Math.max(740,520*h/w),cx=320,cy=352;
-if(narrow.matches&&app.classList.contains('play')){H=250;const p=pt(pos);cx=p.x;cy=p.y}
+function place(){plane.style.display=fly?'':'none';
+cars.forEach((c,i)=>{const d=pos-i*28,a=pt(d-6),b=pt(d+6),p=pt(d);c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)});
+const h0=pt(pos);spot=[h0.x,h0.y];if(fly){const g=legs[fly[0]],l=g.getTotalLength(),d=fly[1]*l,a=g.getPointAtLength(Math.max(0,d-2)),b=g.getPointAtLength(Math.min(l,d+2)),p=g.getPointAtLength(d);spot=[p.x,p.y];
+plane.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)}
+const w=map.clientWidth||1,h=map.clientHeight||1;let H=Math.max(740,590*h/w),cx=295,cy=352;
+if(narrow.matches&&app.classList.contains('play')){H=250;[cx,cy]=spot}
 map.setAttribute('viewBox',`${cx-H*w/h/2} ${cy-H/2} ${H*w/h} ${H}`)}
-function ride(to,done){cancelAnimationFrame(anim);const from=pos,t0=performance.now(),T=calm.matches?1:1700;
-const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T)),e=k<.5?2*k*k:1-(2-2*k)**2/2;pos=from+(to-from)*e;place();k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+function tween(step,done){cancelAnimationFrame(anim);const t0=performance.now(),T=calm.matches?1:1600;
+const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T));step(k<.5?2*k*k:1-(2-2*k)**2/2);place();k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+const train=(to,done)=>{const from=pos;tween(e=>pos=from+(to-from)*e,done)},flight=(j,done)=>tween(e=>fly=[j,e],done);
+// 前往第 i 站：本島搭火車，第 LAND 站起先回台北再轉搭飛機
+function travel(i,done){i<LAND?train(at[i],done):i==LAND?train(L,()=>flight(0,done)):flight(i-LAND,done)}
+function park(i){pos=at[i]||0;fly=i>=LAND&&i<N?[i-LAND,1]:null}
 
 /* ---------- 遊戲 ---------- */
 let G={scr:'home',timed:mem.get('timed',true)};
@@ -203,39 +237,39 @@ const hud=()=>`<div class="hud"><span role="img" aria-label="剩下 ${G.lives} �
 function start(){const used=mem.get('used',{});
 const qs=ST.map((s,i)=>{let u=used[i]||[];let free=s.q.map((_,j)=>j).filter(j=>!u.includes(j));if(!free.length){u=[];free=s.q.map((_,j)=>j)}const j=mix(free)[0];used[i]=[...u,j];return j});
 mem.set('used',used);
-G={scr:'q',timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,lives:3,hints:2,left:LAP,hid:[]};pos=0;show()}
+G={scr:'q',timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,lives:3,hints:2,left:LAP,hid:[]};park(0);show()}
 function answer(p){if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
 G.pick=p;G.gain=gain;G.score+=gain;if(!ok)G.lives--;G.res.push({i:G.i,ok,p});G.scr='a';
 if(ok){const b=new Set(mem.get('stamps',[]));b.add(G.i);mem.set('stamps',[...b])}
 if(!G.lives||G.i==N-1){G.best=mem.get('best',0);if(G.score>G.best)mem.set('best',G.score)}show()}
 function next(){if(G.scr!='a')return;if(!G.lives){G.scr='end';return show()}
-G.i++;G.scr='go';show();ride(at[G.i],arrive)}
-function arrive(){if(G.i==N){pos=0;G.scr='end'}else{G.scr='q';G.left=LAP;G.hid=[];G.pick=null}show()}
+G.i++;G.scr='go';show();travel(G.i,arrive)}
+function arrive(){park(G.i);if(G.i==N){G.scr='end'}else{G.scr='q';G.left=LAP;G.hid=[];G.pick=null}show()}
 function hint(){if(!G.hints||G.hid.length||G.scr!='q')return;G.hints--;G.hid=mix([2,3,4]).slice(0,2);show()}
 
 function show(){const s=G.scr;app.className=s=='home'||s=='end'?s:'play';
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>e.classList.toggle('now',s!='home'&&i==G.i%N));
 if(s=='home'){const best=mem.get('best',0),bk=mem.get('stamps',[]);
-m.innerHTML=`<h1>環島知識列車</h1><p class="lead">從台北出發，搭火車繞台灣一圈。每站答一題，答對收集紀念章，答錯少一個便當，三個便當都沒了就得下車。</p>
+m.innerHTML=`<h1>環島知識列車</h1><p class="lead">從台北出發，搭火車繞台灣一圈，再轉飛機到馬祖、金門和澎湖。每站答一題，答對收集紀念章，答錯少一個便當，三個便當都沒了就得下車。</p>
 <div class="panel"><fieldset class="modes" aria-label="遊戲模式"><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>對號快車</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒慢車</b><small>不限時間，慢慢想</small></label></fieldset>
 <button class="go" id="start">出發</button></div>
 <div class="panel"><div class="row"><h3>紀念章簿 ${bk.length}／${N}</h3>${best?`<span>最高分 <b>${best}</b></span>`:''}</div>${stamps(bk)}</div>`;
 m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.timed=!!r.value;mem.set('timed',G.timed)});$('#start').onclick=start}
-else if(s=='go'){m.innerHTML=hud()+signNow(G.i,G.i==N?'環島一圈，回到起點':`下一站，${ST[G.i].c}`)}
+else if(s=='go'){m.innerHTML=hud()+signNow(G.i,G.i==N?'環島與離島全部走完，回到起點':G.i==LAND?'回台北轉搭飛機，下一站連江縣':`下一站，${ST[G.i].c}`)}
 else if(s=='q'||s=='a'){const q=cur(),A=s=='a',ok=A&&G.pick===1;
 m.innerHTML=hud()+signNow(G.i,`${ST[G.i].c}，第 ${G.i+1} 站，共 ${N} 站`)+`<div class="panel">${G.timed&&!A?`<div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div>`:''}
 <h2 tabindex="-1">${q[0]}</h2><div class="opts">${G.ord[G.i].map((o,k)=>`<button data-o="${o}" class="${G.hid.includes(o)?'hid':''} ${A&&o==1?'ok':A&&o==G.pick?'no':''}" ${A||G.hid.includes(o)?'disabled':''}><b>${k+1}</b>${q[o]}${A&&o==1?'<em>正確答案</em>':A&&o==G.pick?'<em>你的答案</em>':''}</button>`).join('')}</div>
-${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收集到「${ST[G.i].s}」紀念章`:G.pick?'答錯了，少一個便當':'時間到，少一個便當'}</b><p>${q[5]}</p></div><div class="row"><button class="go" id="next">${!G.lives?'便當沒了，看成績':G.i==N-1?'開回台北':`前往${ST[G.i+1].n}`}</button></div>`
+${A?`<div class="fact" role="status"><b>${ok?`答對了，+${G.gain} 分，收集到「${ST[G.i].s}」紀念章`:G.pick?'答錯了，少一個便當':'時間到，少一個便當'}</b><p>${q[5]}</p></div><div class="row"><button class="go" id="next">${!G.lives?'便當沒了，看成績':G.i==N-1?'飛回台北':G.i==LAND-1?'回台北轉機，飛往馬祖':`前往${ST[G.i+1].n}`}</button></div>`
 :`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>問列車長：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
 if(A){const b=$('#next');b.onclick=next;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 else{$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
 else{const r=right(),full=G.i==N,miss=G.res.filter(x=>!x.ok);
-const rank=!full?'中途下車的旅人':r==N?'台灣通站長':r>=9?'資深列車長':'環島旅行家';
-m.innerHTML=`<div class="ticket"><span>${full?'台北 → 台北　環島完成':`台北 → ${ST[G.i].n}　${ST[G.i].n}站下車`}</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
+const rank=!full?'中途下車的旅人':r==N?'台灣通站長':r>=N-2?'資深列車長':'環島旅行家';
+m.innerHTML=`<div class="ticket"><span>${full?'台北 → 台北　環島完成':`台北 → ${ST[G.i].n}　${G.i<LAND?ST[G.i].n+'站下車':'旅程在'+ST[G.i].n+'結束'}`}</span><div class="big">${rank}</div><strong>${G.score}</strong><span>答對 ${r} 題，共作答 ${G.res.length} 題${G.score>G.best?'，刷新最高分':`，最高分 ${G.best}`}</span></div>
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}<div class="row"><button class="go" id="again">再搭一次</button><button class="ghost" id="home">回到首頁</button></div></div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span></li>`}).join('')}</ul></div>`:''}`;
-$('#again').onclick=start;$('#home').onclick=()=>{pos=0;G={scr:'home',timed:G.timed};show()};scrollTo(0,0)}
+$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed};show()};scrollTo(0,0)}
 place()}
 
 let last=performance.now();
@@ -245,7 +279,7 @@ addEventListener('keydown',e=>{if(G.scr=='q'&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&
 const ro=new ResizeObserver(place);ro.observe(map);
 // 頁面更新時保留進度
 const hot=window.claude?.hot;hot?.snapshot(()=>G);
-const boot=d=>{if(d?.scr)G=d;if(G.scr=='go'){pos=at[G.i];arrive()}else{pos=at[G.i||0]%L;show()}};
+const boot=d=>{if(d?.scr&&(!d.qs||d.qs.length==N))G=d;if(G.scr=='go')arrive();else{park(G.i||0);show()}};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
