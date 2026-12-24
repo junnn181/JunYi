@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
-<title>台灣抽抽樂</title>
+<title>台灣知識王</title>
 <meta name="claude:search" content="台灣知識問答小遊戲。隨機抽一個縣市，搭高鐵、火車或飛機過去，轉盤決定題目類型後作答，有三種難度、音樂音效和紀念章。結束時產生成績圖卡，可以分享到社群。A Taiwan trivia quiz game with an illustrated map, a topic wheel and a shareable score card.">
 <meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台各縣市隨機抽一個，搭高鐵、台鐵或飛機過去後轉輪盤決定類型，回答當地的地理、歷史、美食、文化或景點選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:title" content="台灣抽抽樂"><meta property="og:description" content="抽到哪裡，就去哪裡答題。台灣知識問答小遊戲，來挑戰看看你有多懂台灣！">
+<meta property="og:title" content="台灣知識王"><meta property="og:description" content="抽到哪裡，就去哪裡答題。台灣知識問答小遊戲，來挑戰看看你有多懂台灣！">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -587,11 +587,11 @@ const SITES={claude:{url:'https://claude.ai/artifact/5zDM7wfUpSMMrrmovGcNVU',n:3
 pages:{url:'https://junnn181.github.io/JunYi/taiwan-quiz.html',n:33,qr:'1fce4017f.105fd8d41.1755bca5d.175402b5d.1747a4b5d.1046d1141.1fd55557f.1400700.1055783ce.1aa026a1e.1a57249d6.eb56127f.8cfdf0e0.9f51e6f.ce60e8c6.17a7e659d.12e14f3b1.cbb9f64d.134b62b2f.5b0fc29e.1dee127b9.16bbdd6b4.12e37885e.11a14446e.185ef37fb.1b27915.1fc775f56.104aa231f.1746445f9.174d98bb3.174c9f137.10483123c.1fd40a7aa'}};
 const SITE=location.hostname.endsWith('github.io')?SITES.pages:SITES.claude;
 const RANK=n=>n==TURNS?'台灣通':n>=8?'資深旅行家':n>=5?'快樂旅人':'觀光新手';
-const shareText=()=>`我在「台灣抽抽樂」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${LEVEL[G.lv]}，答對 ${right()}／${TURNS} 題）你能贏過我嗎？`;
+const shareText=()=>`我在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${LEVEL[G.lv]}，答對 ${right()}／${TURNS} 題）你能贏過我嗎？`;
 async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const rank=RANK(right()),names=ST.map(s=>s.n).join('');
 // 先等字型載入，圖上的字才不會變成備用字型
-try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+LEVEL[G.lv]+TYPE.map(T=>T[1]).join('')+'台灣抽抽樂答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
+try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+LEVEL[G.lv]+TYPE.map(T=>T[1]).join('')+'台灣知識王答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
 const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
 x.fillStyle='#13879b';x.fillRect(0,0,1080,1350);
 x.strokeStyle='#0f7588';x.lineWidth=6;x.lineCap='round';for(let y=40,k=0;y<1200;y+=92,k++)for(let X=-60+(k&1)*110;X<1080;X+=220){x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+17,y-14,X+34,y);x.quadraticCurveTo(X+51,y+14,X+68,y);x.stroke()}
@@ -607,7 +607,7 @@ ST.forEach((s,i)=>{const g=G.res.find(a=>a.i==i);x.beginPath();x.arc(s.x,s.y,g?1
 x.font=`900 20px ${F}`;x.lineWidth=5;x.strokeStyle='#0d2c36';x.fillStyle='#fff';for(const a of G.res){const s=ST[a.i],X=s.l?s.l[0]:s.x+s.t*15,Y=s.l?s.l[1]:s.y+(s.n=='高雄'?-10:7);x.textAlign=s.t<0?'right':'left';x.strokeText(s.n,X,Y);x.fillText(s.n,X,Y)}
 x.restore();
 // 標題與成績
-txt('台灣抽抽樂',60,142,100,'#fff');txt(LEVEL[G.lv],64,204,38,'#d6f3f4',700);
+txt('台灣知識王',60,142,100,'#fff');txt(LEVEL[G.lv],64,204,38,'#d6f3f4',700);
 txt(rank,60,336,rank.length>4?72:84,'#fff');txt(G.score,56,476,128,'#ffe08a');txt('分',62+(x.font=`900 128px ${F}`,x.measureText(G.score).width),476,40,'#ffe08a');
 txt(`答對 ${right()}／${TURNS} 題${G.score>G.best?'　新紀錄':''}`,62,544,34,'#fff');
 G.res.forEach((a,k)=>{const y=618+k*56,q=ST[a.i].q[G.qs[a.i]];x.beginPath();x.arc(80,y-12,19,0,7);x.fillStyle=a.ok?'#2f7d46':'#e0521c';x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.lineCap=x.lineJoin='round';x.beginPath();if(a.ok){x.moveTo(71,y-12);x.lineTo(78,y-5);x.lineTo(90,y-19)}else{x.moveTo(73,y-19);x.lineTo(87,y-5);x.moveTo(87,y-19);x.lineTo(73,y-5)}x.stroke();
@@ -703,7 +703,7 @@ function show(){const s=G.scr;Snd.level();app.className=s=='home'||s=='end'?s:s=
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='spin')&&i==here())});
 if(s=='home'){const bk=mem.get('stamps2',[]);
-m.innerHTML=`<h1>台灣抽抽樂</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡，再由輪盤決定考哪一類題目。全台 ${N} 個地區，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
+m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡，再由輪盤決定考哪一類題目。全台 ${N} 個地區，每局隨機抽 ${TURNS} 個，答對就能收集當地的紀念章。</p>
 <div class="panel"><fieldset class="modes lv"><legend>題目難度</legend>${[1,2,3].map(k=>{const b=mem.get('best.'+k,0);return`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}><b>${LEVEL[k]}</b><small>${b?`最高分 ${b}`:'還沒玩過'}</small></label>`}).join('')}</fieldset>
 <fieldset class="modes"><legend>作答時間</legend><label><input type="radio" name="t" id="t1" value="1" ${G.timed?'checked':''}><b>限時挑戰</b><small>每題 ${LAP} 秒，越快越高分</small></label><label><input type="radio" name="t" id="t0" value="" ${G.timed?'':'checked'}><b>悠閒模式</b><small>不限時間，慢慢想</small></label></fieldset>
 <button class="go" id="start">抽第一個地方</button></div>
