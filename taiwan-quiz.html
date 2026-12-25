@@ -104,7 +104,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .trank{list-style:none;margin:0;padding:0}.trank button{width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 12px;font-variant-numeric:tabular-nums;cursor:pointer}.trank b{text-align:right}.trank small{color:var(--soft);font-size:14px;margin-left:8px}.trank .me{background:light-dark(#fff0d2,#4a3a16);border-radius:10px;font-weight:700}.trank [aria-pressed=true]{box-shadow:inset 4px 0 0 var(--or)}
 #on{position:fixed;left:10px;bottom:10px;z-index:3;display:none;align-items:center;gap:7px;background:rgba(5,60,72,.82);color:#fff;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700;pointer-events:none}#on::before{content:"";width:9px;height:9px;border-radius:50%;background:#5fe08a}.home:not(.page) #on:not([hidden]){display:flex}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.logb{flex:none;border:2px solid rgba(255,255,255,.75);border-radius:99px;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 13px;cursor:pointer;display:flex;gap:6px;align-items:center}.logb i{font-style:normal;font-size:13px;background:#ffc83d;color:#0d2c36;border-radius:99px;padding:1px 7px}
-.log{max-height:min(56vh,460px);overflow:auto;display:grid;gap:18px;overscroll-behavior:contain}.log h4{margin:0 0 6px;font-size:18px}.log ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.log li b{display:block}.log li span{color:var(--soft)}
+.log{max-height:min(56vh,460px);overflow:auto;display:grid;gap:18px;overscroll-behavior:contain}.log h4{margin:0 0 6px;font-size:18px}.log ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.log li{display:grid;grid-template-columns:auto 1fr;gap:10px}.log time{color:var(--soft);font-variant-numeric:tabular-nums}.log li b{display:block}.log li span{color:var(--soft)}
 .gbn{border:2px solid #ffc83d;border-radius:14px;background:light-dark(#fff,#16323c);color:inherit;font:inherit;text-align:left;padding:10px 16px;min-height:48px;display:grid;gap:2px;cursor:pointer;width:100%}.gbn b{font-size:17px}.gbn u{font-weight:700;color:var(--link,inherit)}
 .twh{width:100%;border:0;border-radius:14px;background:light-dark(#ffe9b0,#5a4413);color:inherit;font:inherit;text-align:left;padding:9px 16px;min-height:48px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;cursor:pointer}
 .tabs.two{grid-template-columns:1fr 1fr}.vs em{font-style:normal;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 8px;font-weight:700;font-size:13px;line-height:1.45}.vs em:empty{display:none}
@@ -3759,29 +3759,40 @@ async function online(){const k=Math.floor(Date.now()/ONT);if(!LIVE||document.hi
 if(!first)await wait(Math.random()*2e4);let now=0;if(mem.get('ons',0)!=k)try{now=await read(k,{method:'PUT',body:'{".sv":{"increment":1}}'});mem.set('ons',k)}catch{}if(!now)now=await read(k);
 const n=Math.max(1,now,await read(k-1)),b=$('#on');b.textContent=`${n.toLocaleString('en')} 人在線上`;b.setAttribute('aria-label',`現在 ${n} 人在線上`);b.hidden=false}catch{$('#on').hidden=true}finally{onAt=k;onBusy=false}}
 setTimeout(online,600);setInterval(online,15e3);document.addEventListener('visibilitychange',online);
-// 更新公告：新的放最上面，[日期, [[標題, 說明], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月25日',[['對戰更穩','同時對戰的人很多時，也比較不會連不上。'],['縣市戰報','打開遊戲就知道你的縣市被誰超車，還能把戰報做成圖，分享出去嗆別人。'],['看得到自己能排第幾名','還沒綁定 Google 的人，玩完會直接看到這個成績可以排第幾名。'],['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。'],['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。'],['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。'],['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。'],['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
-['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。'],
-['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。'],
-['同分先到先贏','分數一樣時，先拿到的人排前面。'],
-['題庫增加到 1,609 題','會優先抽你沒看過的題目。'],
-['找不到對手也能對戰','等不到人時，可以跟其他玩家的作答紀錄比賽。'],
-['結算畫面更豐富','看得到你贏過幾 % 的玩家，也能直接接著玩下一場。'],
-['Google 登入','換手機也找得回 ID、牌位、稱號和紀念章。'],
-['週榜改成月榜','每月結算一次，前 20 名可以拿到「榜上有名」稱號，每日挑戰也有。'],
-['全新畫面','首頁、排行榜、我的和答題畫面都重新設計。'],
-['對戰動畫','加入抽地點、搭車和轉輪盤，兩邊同步出題。'],
-['我的數據','看得到自己每種題型、每個縣市的答對率。'],
-['每日挑戰和成就','每天所有人玩同樣 5 題，還有成就稱號可以解鎖。'],
-['邀朋友對戰、回報題目','傳連結就能和朋友對戰，題目有錯也能直接回報。'],
-['排位對戰','和其他玩家同時搶答，一共有六個段位。'],
-['限時挑戰和排行榜','取一個 ID，每題 20 秒，越快答對分數越高。'],
-['成績圖卡','玩完可以把成績分享到 Threads、Instagram、Facebook 和 X。'],
-['輪盤、音樂和音效','每題先轉輪盤決定題型，音樂和音效都可以關掉。'],
-['全台縣市和三種難度','搭高鐵、火車或飛機到各縣市答題，離島也有。'],
-['台灣知識王誕生','第一版上線。']]]],
+// 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
+const LOG=[['12月25日',[['更新公告看得到時間','每一項更新都會寫是幾點上線的。','11:34'],
+['對戰更穩','同時對戰的人很多時，也比較不會連不上。','11:27'],
+['縣市戰報','打開遊戲就知道你的縣市被誰超車，還能把戰報做成圖，分享出去嗆別人。','09:49'],
+['看得到自己能排第幾名','還沒綁定 Google 的人，玩完會直接看到這個成績可以排第幾名。','09:49'],
+['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。','03:15'],
+['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。','03:15'],
+['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。','02:33'],
+['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。','02:08'],
+['看得到線上人數','主選單的角落會顯示現在有多少人在玩。','00:52'],
+['更新公告上線','以後每次更新了什麼，都可以在這裡看到。','00:48'],
+['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。','00:41'],
+['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。','00:27']]],
+['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。','23:33'],
+['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。','22:12'],
+['同分先到先贏','分數一樣時，先拿到的人排前面。','22:12'],
+['題庫增加到 1,609 題','會優先抽你沒看過的題目。','21:47'],
+['找不到對手也能對戰','等不到人時，可以跟其他玩家的作答紀錄比賽。','21:00'],
+['結算畫面更豐富','看得到你贏過幾 % 的玩家，也能直接接著玩下一場。','21:00'],
+['Google 登入','換手機也找得回 ID、牌位、稱號和紀念章。','20:26'],
+['週榜改成月榜','每月結算一次，前 20 名可以拿到「榜上有名」稱號，每日挑戰也有。','19:43'],
+['全新畫面','首頁、排行榜、我的和答題畫面都重新設計。','18:49'],
+['對戰動畫','加入抽地點、搭車和轉輪盤，兩邊同步出題。','17:06'],
+['我的數據','看得到自己每種題型、每個縣市的答對率。','16:51'],
+['每日挑戰和成就','每天所有人玩同樣 5 題，還有成就稱號可以解鎖。','14:24'],
+['邀朋友對戰、回報題目','傳連結就能和朋友對戰，題目有錯也能直接回報。','14:01'],
+['排位對戰','和其他玩家同時搶答，一共有六個段位。','13:39'],
+['限時挑戰和排行榜','取一個 ID，每題 20 秒，越快答對分數越高。','12:57'],
+['成績圖卡','玩完可以把成績分享到 Threads、Instagram、Facebook 和 X。','12:57'],
+['輪盤、音樂和音效','每題先轉輪盤決定題型，音樂和音效都可以關掉。','12:57'],
+['全台縣市和三種難度','搭高鐵、火車或飛機到各縣市答題，離島也有。','12:57'],
+['台灣知識王誕生','第一版上線。','12:57']]]],
 logV=LOG.reduce((a,x)=>a+x[1].length,0),logBtn=()=>`<button class="logb" id="logb" type="button">更新公告${mem.get('logv',0)<logV?'<i>新</i>':''}</button>`;
-function showLog(btn){const d=document.createElement('dialog');d.setAttribute('aria-labelledby','lgt');d.innerHTML=`<form method="dialog"><h3 id="lgt">更新公告</h3><div class="log" tabindex="0">${LOG.map(([t,a])=>`<section><h4>${t}</h4><ul>${a.map(([b,x])=>`<li><b>${b}</b><span>${x}</span></li>`).join('')}</ul></section>`).join('')}</div><button class="go">知道了</button></form>`;
+function showLog(btn){const d=document.createElement('dialog');d.setAttribute('aria-labelledby','lgt');d.innerHTML=`<form method="dialog"><h3 id="lgt">更新公告</h3><div class="log" tabindex="0">${LOG.map(([t,a])=>`<section><h4>${t}</h4><ul>${a.map(([b,x,h])=>`<li><time>${h}</time><div><b>${b}</b><span>${x}</span></div></li>`).join('')}</ul></section>`).join('')}</div><button class="go">知道了</button></form>`;
 app.append(d);mem.set('logv',logV);btn.querySelector('i')?.remove();d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>{d.remove();if(btn.isConnected)btn.focus({preventScroll:true})};d.showModal();d.querySelector('.log').scrollTop=0}
 // 沒綁定 Google 的提示：首頁、排行榜、結算畫面都會出現，按了就開登入視窗
 const gbn=end=>!LIVE||google()?'':`<button class="gbn" type="button"><b>${end?'這局成績還沒上榜':'綁定 Google 才會上榜'}</b><span>${end?'綁定 Google，這局的分數就會補上排行榜。':'為了防止洗分，沒綁定的成績不會出現在排行榜。'}<u>按這裡綁定</u></span></button>`,wireG=()=>m.querySelectorAll('.gbn').forEach(b=>b.onclick=()=>login(b));
