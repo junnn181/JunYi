@@ -258,7 +258,7 @@
       "$uid": {
         ".read": true,
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && newData.val().matches(/^([a-zA-Z0-9]{2,5}|d[0-9]{5}_[0-9]{1,2}|m[0-9]{3}_[123]_[0-9]{1,2}|t[0-9]{3}_[0-9]{1,2}_[0-9]{1,2})$/)"
+        ".validate": "newData.isString() && newData.val().matches(/^([a-zA-Z0-9]{2,5}|d[0-9]{5}_[0-9]{1,2}|m[0-9]{3}_[123]_[0-9]{1,2}|t[0-9]{3}_[0-9]{1,2}_[0-9]{1,2}|c[0-9]{3}_[123]_[0-9]{1,2}_[1-4])$/)"
       }
     },
     "on": {
@@ -373,6 +373,63 @@
               },
               "t": {
                 ".validate": "newData.isNumber() && newData.val() <= now && (!root.child('months/' + $m + '/1/' + auth.uid + '/t').exists() || newData.val() >= root.child('months/' + $m + '/1/' + auth.uid + '/t').val()) && (!root.child('months/' + $m + '/2/' + auth.uid + '/t').exists() || newData.val() >= root.child('months/' + $m + '/2/' + auth.uid + '/t').val()) && (!root.child('months/' + $m + '/3/' + auth.uid + '/t').exists() || newData.val() >= root.child('months/' + $m + '/3/' + auth.uid + '/t').val())"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "cup": {
+      "$r": {
+        "home": {
+          "$uid": {
+            ".read": true,
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || data.val() === newData.val())",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20 && newData.val() % 1 === 0 && $r.matches(/^[0-9]{3}_[1-4]$/)"
+          }
+        },
+        "sum": {
+          ".read": true,
+          "$c": {
+            ".write": "auth != null && newData.exists() && $c.matches(/^1?[0-9]$/) && newData.parent().parent().child('u/' + $c + '/' + auth.uid).exists() && newData.child('s').val() === (data.child('s').exists() ? data.child('s').val() : 0) + newData.parent().parent().child('u/' + $c + '/' + auth.uid).child('s').val() - (data.parent().parent().child('u/' + $c + '/' + auth.uid).child('s').exists() ? data.parent().parent().child('u/' + $c + '/' + auth.uid).child('s').val() : 0) && newData.child('n').val() === (data.child('n').exists() ? data.child('n').val() : 0) + (data.parent().parent().child('u/' + $c + '/' + auth.uid).exists() ? 0 : 1)",
+            ".validate": "newData.hasChildren(['n', 's'])",
+            "n": {
+              ".validate": "newData.isNumber()"
+            },
+            "s": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "u": {
+          "$c": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.exists() && ((auth.token.email != null || auth.token.firebase.sign_in_provider === 'google.com')) && $c.matches(/^1?[0-9]$/) && 'c' + newData.parent().parent().parent().child('home/' + auth.uid).val() === 'c' + $c && newData.parent().parent().parent().child('sum/' + $c + '/s').val() === (data.parent().parent().parent().child('sum/' + $c + '/s').exists() ? data.parent().parent().parent().child('sum/' + $c + '/s').val() : 0) + newData.child('s').val() - (data.child('s').exists() ? data.child('s').val() : 0) && newData.parent().parent().parent().child('sum/' + $c + '/n').val() === (data.parent().parent().parent().child('sum/' + $c + '/n').exists() ? data.parent().parent().parent().child('sum/' + $c + '/n').val() : 0) + (data.exists() ? 0 : 1)",
+              ".validate": "newData.hasChildren(['w', 'k', 's', 'a1', 'a2', 'a3']) && newData.child('w').isNumber() && newData.child('w').val() >= 322 && newData.child('w').val() < 1200 && newData.child('w').val() % 1 === 0 && newData.child('k').isNumber() && newData.child('w').val() + '_' + newData.child('k').val() === $r && $r.matches(/^[0-9]{3,4}_[1-4]$/) && now + 28800000 >= ((11017 + 365 * ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) + (((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) - ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) % 4) / 4 + ((153 * (newData.child('w').val() % 12) + 2) - (153 * (newData.child('w').val() % 12) + 2) % 5) / 5) + 7 * newData.child('k').val() - 7) * 86400000 && now + 28800000 < ((11017 + 365 * ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) + (((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) - ((newData.child('w').val() - (newData.child('w').val() % 12)) / 12) % 4) / 4 + ((153 * (newData.child('w').val() % 12) + 2) - (153 * (newData.child('w').val() % 12) + 2) % 5) / 5) + 7 * newData.child('k').val()) * 86400000",
+              "s": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() === newData.parent().child('a1').val() + newData.parent().child('a2').val() + newData.parent().child('a3').val()"
+              },
+              "w": {
+                ".validate": "newData.isNumber()"
+              },
+              ".read": true,
+              "k": {
+                ".validate": "newData.isNumber()"
+              },
+              "a1": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000 && newData.val() % 5 === 0 && (!data.exists() || newData.val() >= data.val())"
+              },
+              "a2": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000 && newData.val() % 5 === 0 && (!data.exists() || newData.val() >= data.val())"
+              },
+              "a3": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000 && newData.val() % 5 === 0 && (!data.exists() || newData.val() >= data.val())"
               },
               "$other": {
                 ".validate": false
