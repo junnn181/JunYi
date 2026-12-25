@@ -3514,8 +3514,8 @@ if(a){const q=await post(`${FB.tok}/token?key=${FB.key}`,'grant_type=refresh_tok
 const q=await post(`${FB.id}/accounts:signUp?key=${FB.key}`,'{"returnSecureToken":true}','application/json');if(!q.ok)throw Error('net');const d=await q.json();return save(d.localId,d.idToken,d.refreshToken,d.expiresIn)})().finally(()=>signing=null);
 const dbGet=async(p,q='')=>{const r=await fetch(`${FB.db}/${p}.json?${q}`,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Object.assign(Error('net'),{no:r.status==401||r.status==403});return r.json()};
 // 省流量：同一個排行榜 60 秒內重複打開就用剛才的資料，舊週榜不太會變所以留 10 分鐘。自己寫入新成績時全部清掉，才看得到最新名次
-let hotBox={};const hotGet=async(p,q='')=>{const k=p+'?'+q,c=hotBox[k];if(c&&Date.now()-c.at<(p.startsWith('weeks')?6e5:6e4))return c.v;const box=hotBox,v=await dbGet(p,q);box[k]={at:Date.now(),v};return v};
-const dbPut=async(p,v,method='PUT')=>{if(/^(days|months|weeks|rank|towns)\//.test(p))hotBox={};const a=await account(),r=await fetch(`${FB.db}/${p}.json?auth=${a.token}`,{method,body:JSON.stringify(v),signal:AbortSignal.timeout(9000)});if(r.status==401||r.status==403)throw Error('denied');if(!r.ok)throw Error('net');if(/^(days|months|weeks|rank|towns)\//.test(p))hotBox={}};
+let hotBox={};const hotGet=async(p,q='')=>{const k=p+'?'+q,c=hotBox[k];if(c&&Date.now()-c.at<(p.startsWith('weeks')?6e5:12e4))return c.v;const box=hotBox,v=await dbGet(p,q);box[k]={at:Date.now(),v};return v};
+const dbPut=async(p,v,method='PUT')=>{if(/^(days|months|weeks|rank|towns)\//.test(p))hotBox={};const a=await account(),r=await fetch(`${FB.db}/${p}.json?print=silent&auth=${a.token}`,{method,body:JSON.stringify(v),signal:AbortSignal.timeout(9000)});if(r.status==401||r.status==403)throw Error('denied');if(!r.ok)throw Error('net');if(/^(days|months|weeks|rank|towns)\//.test(p))hotBox={}};
 const nameKey=n=>encodeURIComponent(n.toLowerCase()),rowAt=(lv,uid)=>`weeks/w${weekNo()}/${lv}/${uid}`;
 const monAt=(lv,uid)=>`months/m${monNo()}/${lv}/${uid}`,entry=(n,s,w=monNo())=>({n,s,w,t:{'.sv':'timestamp'}});
 // 同分時先拿到的人排前面，所以改 ID 要保留原本的達成時間。資料庫還沒更新規則時才用現在的時間
@@ -3615,8 +3615,10 @@ b.hidden=false;if($('#twg'))$('#twg').onclick=()=>{G.tab='play';toHome();G.rv='t
 // 還沒選的人隔半小時再查一次
 const homeAsk={},homeOf=(u,mo)=>{const k=mo+'/'+u,x=mem.get('hcache',{})[k];if(x&&(x[0]!=null||mo<monNo()||Date.now()-x[1]<18e5))return x[0];
 return homeAsk[k]??=dbGet(`towns/m${mo}/home/${u}`).then(c=>{mem.set('hcache',Object.fromEntries([...Object.entries(mem.get('hcache',{})).filter(e=>e[0]!=k),[k,[c,Date.now()]]].slice(-600)));return c}).finally(()=>delete homeAsk[k])};
+// 別人的牌位和綁定狀態很少變，存在裝置上一小時（還沒有的只存 10 分鐘），不用每次看榜都重抓
+const keepGet=async(name,u,get)=>{const x=mem.get(name,{})[u];if(x&&u!=mem.get('acct',null)?.uid&&Date.now()-x[1]<(x[0]?36e5:6e5))return x[0];const v=await get(u);mem.set(name,Object.fromEntries([...Object.entries(mem.get(name,{})).filter(e=>e[0]!=u),[u,[v,Date.now()]]].slice(-300)));return v};
 const tag=(u,mo)=>`<i class="tw" data-u="${esc(u)}" data-mo="${mo}" hidden></i>`+rkTag(u);
-const rkTag=u=>`<i class="rk" data-r="${esc(u)}" hidden></i>`,rkFill=box=>box.querySelectorAll('.rk').forEach(async e=>{try{const r=await hotGet(`rank/${e.dataset.r}/r`);if(typeof r=='number'){e.innerHTML=badge(r,18).replace('role="img"','aria-hidden="true"')+TIER[tier(r)][0];e.hidden=false}}catch{}});
+const rkTag=u=>`<i class="rk" data-r="${esc(u)}" hidden></i>`,rkFill=box=>box.querySelectorAll('.rk').forEach(async e=>{try{const r=await keepGet('rcache',e.dataset.r,u=>hotGet(`rank/${u}/r`));if(typeof r=='number'){e.innerHTML=badge(r,18).replace('role="img"','aria-hidden="true"')+TIER[tier(r)][0];e.hidden=false}}catch{}});
 function tags(box){rkFill(box);const me=mem.get('acct',null)?.uid;box.querySelectorAll('.tw').forEach(async e=>{const u=e.dataset.u,mo=+e.dataset.mo;try{const c=(u==me&&mo==monNo()?townOf():null)??await homeOf(u,mo)??(mo>321?await homeOf(u,mo-1):null);if(ST[c])e.dataset.c=c;e.textContent=ST[c]?.n||'流浪';e.classList.toggle('no',!ST[c]);e.hidden=false;paint()}catch{}});for(const mo of new Set([...box.querySelectorAll('.tw')].map(e=>+e.dataset.mo)))townSum(mo).catch(()=>{})}
 let old=false;// 排行榜現在看的是上一期（昨天、上個月）
 const oldTabs=(a,b)=>`<div class="tabs two">${[a,b].map((t,k)=>`<button data-old="${k}" aria-pressed="${!!k==old}">${t}</button>`).join('')}</div>`;
@@ -3758,7 +3760,7 @@ if(!first)await wait(Math.random()*2e4);let now=0;if(mem.get('ons',0)!=k)try{now
 const n=Math.max(1,now,await read(k-1)),b=$('#on');b.textContent=`${n.toLocaleString('en')} 人在線上`;b.setAttribute('aria-label',`現在 ${n} 人在線上`);b.hidden=false}catch{$('#on').hidden=true}finally{onAt=k;onBusy=false}}
 setTimeout(online,600);setInterval(online,15e3);document.addEventListener('visibilitychange',online);
 // 更新公告：新的放最上面，[日期, [[標題, 說明], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月25日',[['縣市戰報','打開遊戲就知道你的縣市被誰超車，還能把戰報做成圖，分享出去嗆別人。'],['看得到自己能排第幾名','還沒綁定 Google 的人，玩完會直接看到這個成績可以排第幾名。'],['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。'],['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。'],['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。'],['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。'],['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
+const LOG=[['12月25日',[['對戰更穩','同時對戰的人很多時，也比較不會連不上。'],['縣市戰報','打開遊戲就知道你的縣市被誰超車，還能把戰報做成圖，分享出去嗆別人。'],['看得到自己能排第幾名','還沒綁定 Google 的人，玩完會直接看到這個成績可以排第幾名。'],['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。'],['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。'],['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。'],['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。'],['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
 ['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。'],
 ['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。'],
 ['同分先到先贏','分數一樣時，先拿到的人排前面。'],
@@ -3814,20 +3816,22 @@ let D=null;// 目前的配對或對戰
 // 由房間代碼算出固定的亂數，兩邊才會拿到同樣的題目和選項順序
 function seeded(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(),16777619);const rnd=()=>{h=h+0x6d2b79f5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 return{pick:a=>a[rnd()*a.length|0],mix:a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a}}}
+// 即時連線同時最多 100 條。等對手時先每 2 秒查一次房間，配到人才開；開不了（滿了）就整場都用查的
+function watch(d,id,all){d.es?.close();d.room=null;let dead=false;const es=d.es={close(){dead=true}},on=()=>!dead&&D==d&&d.es==es&&!d.over;(async()=>{while(on()){try{const R=await dbAuth('rooms/'+id);if(!on())return;if(!all&&R?.b){listen(d,id,(await account()).token);return}d.room=R;roomChanged(d)}catch{}await wait(all?1000:d.fr?3000:2000)}})()}
 // 即時接收房間資料
-function listen(d,id,token){d.es?.close();d.room=null;const es=d.es=new EventSource(`${FB.db}/rooms/${id}.json?auth=${token}`);
+function listen(d,id,token){if(d.full==id)return watch(d,id,true);d.es?.close();d.room=null;let open=false;const es=d.es=new EventSource(`${FB.db}/rooms/${id}.json?auth=${token}`);
 const set=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length)return d.room=v;d.room??={};let o=d.room;for(const x of k.slice(0,-1))o=o[x]??={};if(v===null)delete o[k.at(-1)];else o[k.at(-1)]=v};
 const got=e=>{if(D!=d||d.es!=es)return;const{path,data}=JSON.parse(e.data);if(e.type=='put')set(path,data);else for(const k in data)set(path+'/'+k,data[k]);roomChanged(d)};
-es.addEventListener('put',got);es.addEventListener('patch',got);
+es.onopen=()=>{open=true};es.addEventListener('put',got);es.addEventListener('patch',got);
 // 憑證過期或連線被關掉時（例如手機切到別的 App 太久）重新接上，先保留手上的資料
-const redo=async()=>{if(es.dead)return;es.dead=true;es.close();for(;;){await wait(1500);if(D!=d||d.es!=es||d.over)return;try{const t=(await account()).token;if(D!=d||d.es!=es||d.over)return;const R=d.room;listen(d,id,t);d.room=R;return}catch{}}};
-es.addEventListener('auth_revoked',redo);es.onerror=()=>{if(es.readyState==2)redo()}}
+const redo=async()=>{if(es.dead)return;es.dead=true;es.close();for(;;){await wait(1500);if(D!=d||d.es!=es||d.over)return;try{const t=(await account()).token;if(D!=d||d.es!=es||d.over)return;const R=d.room;if(!open)d.full=id;listen(d,id,t);d.room=R;return}catch{}}};
+es.addEventListener('auth_revoked',redo);es.onerror=()=>{if(es.readyState==2||!open)redo()}}
 const me=d=>({u:d.uid,n:mem.get('nick',''),r:d.r}),foe=d=>d.z=='a'?'b':'a';
 const leaveLobby=d=>dbPut('lobby/'+d.uid,null).catch(()=>{});
 const LINK=/^([a-z0-5]{20})\.(\d+)$/;
-async function host(d,rid){const{token}=await account(),id=rid||[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');
+async function host(d,rid){await account();const id=rid||[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');
 await dbPut('rooms/'+id,{a:me(d),t:NOW,v:QV});if(D!=d)return void dbPut('rooms/'+id,null).catch(()=>{});
-Object.assign(d,{id,z:'a',rdy:false});listen(d,id,token);if(d.fr)return show();await dbPut('lobby/'+d.uid,{id,r:d.r,v:QV,c:NOW,t:NOW});d.beat=Date.now();if(D!=d)leaveLobby(d)}
+Object.assign(d,{id,z:'a',rdy:false});watch(d,id);if(d.fr)return show();await dbPut('lobby/'+d.uid,{id,r:d.r,v:QV,c:NOW,t:NOW});d.beat=Date.now();if(D!=d)leaveLobby(d)}
 function reset(d){d.es?.close();if(d.id)d.skip.add(d.id);Object.assign(d,{id:null,room:null,rdy:false,es:null})}
 // 找對手：晚到的人加入先到的人的房間。前 8 秒只找分數相近的，之後不限
 async function seek(d){let fail=0;const on=()=>D==d&&!d.on;
@@ -3836,13 +3840,13 @@ if(d.room?.b){for(let k=0;k<24&&on()&&d.room?.b;k++)await wait(500);if(!on())bre
 if(!d.id){await host(d);continue}
 if(Date.now()-d.beat>6000){d.beat=Date.now();await dbPut(`lobby/${d.uid}/t`,NOW)}
 // 知道伺服器時間後，只拿最近 20 秒還在等的人
-const all=await dbAuth('lobby',`orderBy="t"${d.seen?'&startAt='+(d.seen-2e4):''}&limitToLast=40`)||{},my=all[d.uid];if(my)d.seen=my.t;if(!on())break;
+const all=await dbAuth('lobby',`orderBy="t"${d.seen?'&startAt='+(d.seen-2e4):''}&limitToLast=15`)||{},my=all[d.uid];if(my)d.seen=my.t;if(!on())break;
 const p=my&&Object.entries(all).filter(([u,e])=>u!=d.uid&&e.v==QV&&my.t-e.t<2e4&&!d.skip.has(e.id)&&(e.c<my.c||e.c==my.c&&u<d.uid)&&(Math.abs(e.r-d.r)<=200||Date.now()-d.t0>8000)).sort((a,b)=>Math.abs(a[1].r-d.r)-Math.abs(b[1].r-d.r))[0];
 if(p&&!d.room?.b){const old=d.id;let free=true;try{await dbPut('rooms/'+old,null)}catch(e){if(e.message!='denied')throw e;free=false}
 // 自己的房間已經有人進來就留下，否則關掉自己的房間去加入對方
-if(free&&on()){d.es.close();await leaveLobby(d);const id=p[1].id;try{await dbPut(`rooms/${id}/b`,me(d));Object.assign(d,{id,z:'b',rdy:false});listen(d,id,(await account()).token);for(let k=0;k<16&&on()&&!d.room;k++)await wait(250)}catch(e){d.id=id;reset(d);if(e.message!='denied')throw e}continue}}
+if(free&&on()){d.es?.close();await leaveLobby(d);const id=p[1].id;try{await dbPut(`rooms/${id}/b`,me(d));Object.assign(d,{id,z:'b',rdy:false});listen(d,id,(await account()).token);for(let k=0;k<16&&on()&&!d.room;k++)await wait(250)}catch(e){d.id=id;reset(d);if(e.message!='denied')throw e}continue}}
 fail=0}catch{if(++fail>4&&on()){quitQueue('現在連不上對戰伺服器，請稍後再試。');break}}
-await wait(1200+Math.random()*800)}}
+await wait(2000+Math.random()*1000)}}
 // 朋友對戰：不進大廳，靠連結裡的房間代碼進房，也不計段位分數。再戰時兩邊用同一個算法得出下一個房間代碼
 const nextRoom=id=>{const S=seeded(id+'again');return Array.from({length:20},()=>S.pick('abcdefghijklmnopqrstuvwxyz012345')).join('')};
 async function friend({id,z='a',again,tally=[0,0]}={}){D?.es?.close();clearInterval(D?.tick);const d=D={fr:true,again,tally,want:z,r:0,skip:new Set};G={...G,scr:'wait',mode:'duel',timed:true,duel:d,inv:null,msg:''};show();
@@ -3921,7 +3925,7 @@ const meter=r=>{const k=tier(r),a=TIER[k],b=TIER[k+1];return`<div class="tier">$
 const rankPanel=()=>`<div class="panel" id="lb"><h3>我的段位</h3><div id="mine" role="status"><p>載入中</p></div><ol class="tiers">${TIER.map(t=>`<li>${badge(t[1],40)}<b>${t[0]}</b><span>${t[1]} 分</span></li>`).join('')}</ol><p class="hint">贏一場加 ${WIN} 分，平手加 ${TIE} 分。輸了依段位扣 0 到 ${TIER[5][2]} 分，段位越高扣越多。中途離開算輸。同分時先拿到的人排前面。沒綁定 Google 的玩家不會列在榜上。</p></div>
 <div class="panel"><h3>對戰排行榜</h3><div id="board" role="status"></div></div>`;
 // 對戰榜只列綁定 Google 的玩家。2026/12/25 以前打的先保留到月底，查過有綁定的記起來
-const bound=async(u,e)=>{if(e.t<1798131600000&&monNo()<322||mem.get('gids',[]).includes(u))return true;try{if(!await hotGet('gid/'+u))return false}catch{return true}mem.set('gids',[...new Set([...mem.get('gids',[]),u])].slice(-300));return true};
+const bound=async(u,e)=>{if(e.t<1798131600000&&monNo()<322||mem.get('gids',[]).includes(u))return true;try{if(!await keepGet('gcache',u,u=>hotGet('gid/'+u)))return false}catch{return true}mem.set('gids',[...new Set([...mem.get('gids',[]),u])].slice(-300));return true};
 async function rankBoard(){const box=$('#board');if(!box)return;box.innerHTML='<p>排行榜載入中</p>';const uid=mem.get('acct',null)?.uid;
 try{const[top,my]=await Promise.all([hotGet('rank','orderBy="r"&limitToLast=60'),uid?hotGet('rank/'+uid):null]);const all=Object.entries(top||{}).sort((a,b)=>b[1].r-a[1].r||a[1].t-b[1].t),ok=await Promise.all(all.map(x=>bound(...x))),rows=await oneName(all.filter((x,i)=>ok[i]).slice(0,TOP));if(!box.isConnected)return;
 if(!google()&&my&&$('#gain .gbn')){const k=all.filter((x,i)=>ok[i]&&x[0]!=uid&&x[1].r>=my.r).length+1;if(my.r>0&&(all.length<60||my.r>all.at(-1)[1].r))$('#gain .gbn b').textContent=`你可以排第 ${k} 名，但還沒上榜`;else $('#gain .gbn b').textContent='你的牌位還沒上榜'}
@@ -3970,7 +3974,7 @@ function countdown(){const day=G.day,go=()=>{const e=$('#cd');if(!e)return clear
 // 贏過幾 %：月榜用 2026/12/24 約 5,800 筆玩家最高分的分布（每 5% 一格）；每日挑戰從當天成績隨機抽 60 筆來估，不必下載全部
 const DIST=[0,[950,1100,1195,1265,1300,1330,1420,1450,1475,1495,1520,1595,1630,1655,1675,1700,1745,1825,1870],[725,855,920,965,1070,1100,1115,1145,1245,1270,1295,1315,1340,1450,1485,1515,1620,1665,1710],[380,550,685,725,755,860,890,915,940,1015,1060,1095,1115,1185,1240,1290,1325,1450,1600]];
 async function beat(){const run=G;if(run.pct!=null||!LIVE)return;if(run.mode=='week')run.pct=5*DIST[run.lv].filter(x=>x<run.score).length;
-else if(run.mode=='day')try{const k='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'[Math.random()*52|0],q=x=>dbGet('days/d'+run.day,`orderBy="$key"&${x}&limitToFirst=60`),o=Object.entries(await q(`startAt="${k}"`)||{}),a=(o.length<60?[...o,...Object.entries(await q('startAt="0"')||{}).filter(e=>!o.some(x=>x[0]==e[0]))]:o).slice(0,60).filter(e=>e[0]!=mem.get('acct',null)?.uid);if(a.length>=30)run.pct=Math.min(95,Math.round(a.filter(e=>e[1].s<run.score).length/a.length*20)*5)}catch{}
+else if(run.mode=='day')try{const k='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'[Math.random()*52|0],q=x=>dbGet('days/d'+run.day,`orderBy="$key"&${x}&limitToFirst=40`),o=Object.entries(await q(`startAt="${k}"`)||{}),a=(o.length<40?[...o,...Object.entries(await q('startAt="0"')||{}).filter(e=>!o.some(x=>x[0]==e[0]))]:o).slice(0,40).filter(e=>e[0]!=mem.get('acct',null)?.uid);if(a.length>=30)run.pct=Math.min(95,Math.round(a.filter(e=>e[1].s<run.score).length/a.length*20)*5)}catch{}
 if(G!=run||G.scr!='end')return;const e=$('#pct');if(e&&run.pct>=50){e.textContent=`你贏過約 ${run.pct}% 的玩家！`;e.hidden=false}wireLinks()}
 const wireLinks=()=>{const T=encodeURIComponent(shareText()),U=encodeURIComponent(SITE.url),H={Threads:'https://www.threads.net/intent/post?text='+T+'%20'+U,X:'https://x.com/intent/post?text='+T+'&url='+U};m.querySelectorAll('.share a').forEach(a=>{const h=H[a.textContent];if(h)a.href=h})};
 
