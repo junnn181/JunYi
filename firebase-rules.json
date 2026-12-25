@@ -275,6 +275,13 @@
         ".validate": "newData.val() === true"
       }
     },
+    "lv": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50 && newData.val() % 1 === 0"
+      }
+    },
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
