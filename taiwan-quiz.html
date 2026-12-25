@@ -3441,7 +3441,7 @@ const LINES={hsr:{kind:'hsr',name:'高鐵',via:[0,15,1,16,2,17,19,3,4,[191,528],
 tra:{kind:'tra',name:'台鐵',via:[5,[235,556],6,[311,617],7,[369,465],[386,424],8,[467,230],[480,168],9,[480,118],13,[478,70],[452,74],0]},
 klg:{kind:'tra',name:'台鐵',via:[0,[446,73],14]},
 jj:{kind:'tra',name:'台鐵集集線',via:[17,[282,328],18]}};
-const PORTS=[15,5]; // 往返離島的機場：桃園、高雄
+const PORTS=[0,5],MZ=10; // 往返離島的機場：台北松山、高雄（桃園是國際線）。馬祖只從松山飛
 const smooth=v=>{const p=v.map(a=>typeof a=='number'?[ST[a].x,ST[a].y]:a);return`M${p[0]}`+p.slice(0,-1).map((b,i)=>{const a=p[Math.max(0,i-1)],c=p[i+1],d=p[Math.min(p.length-1,i+2)],k=7;
 return`C${b[0]+(c[0]-a[0])/k} ${b[1]+(c[1]-a[1])/k} ${c[0]-(d[0]-b[0])/k} ${c[1]-(d[1]-b[1])/k} ${c[0]} ${c[1]}`}).join('')};
 const icon=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${s.art}</svg>`;
@@ -3490,13 +3490,13 @@ function route(a,b){const best={[a]:{cost:0,legs:[]}},todo=new Set([a]);while(to
 for(const l of Object.values(line)){const k=l.stop.indexOf(i);if(k<0)continue;for(const j of[l.stop[k-1],l.stop[k+1]]){if(j==null)continue;
 const o=best[i],z=o.legs.at(-1),same=z?.l==l,cost=o.cost+Math.abs(l.at[j]-l.at[i])/(l.kind=='hsr'?3:1)+(same?0:4);
 if(!best[j]||cost<best[j].cost){best[j]={cost,legs:same?[...o.legs.slice(0,-1),{...z,b:j}]:[...o.legs,{l,a:i,b:j}]};todo.add(j)}}}}return best[b]}
-// 完整行程：往返離島時，在桃園與高雄之中選離本島那一端比較近的機場
-function trip(a,b){const A=ST[a].air,B=ST[b].air;if(A&&B)return[{a,b}];if(!A&&!B)return route(a,b).legs;
-const [p,w]=PORTS.map(p=>[p,A?route(p,b):route(a,p)]).sort((x,y)=>x[1].cost-y[1].cost)[0];return A?[{a,b:p},...w.legs]:[...w.legs,{a:p,b}]}
+// 完整行程：往返離島時，在台北松山與高雄之中選離本島那一端比較近的機場；馬祖一律經過松山
+function trip(a,b){const A=ST[a].air,B=ST[b].air;const M=a==MZ||b==MZ;if(A&&B)return M?[{a,b:0},{a:0,b}]:[{a,b}];if(!A&&!B)return route(a,b).legs;
+const [p,w]=(M?[0]:PORTS).map(p=>[p,A?route(p,b):route(a,p)]).sort((x,y)=>x[1].cost-y[1].cost)[0];return A?[{a,b:p},...w.legs]:[...w.legs,{a:p,b}]}
 // fit：整趟最多幾毫秒（對戰用，超過就加快）；on：回傳 false 時中止
 function travel(a,b,say,done,fit=0,on=()=>true){if(a==b||calm.matches){if(a!=b)say(`${ST[a].n} → ${ST[b].n}`);park(b);return done()}
 const legs=trip(a,b),took=g=>{if(!g.l)return 700+Math.hypot(ST[g.b].x-ST[g.a].x,ST[g.b].y-ST[g.a].y)*1.6;return 500+Math.abs(g.l.at[g.b]-g.l.at[g.a])*(g.l.kind=='hsr'?1.8:2.8)},all=legs.reduce((t,g)=>t+took(g)+350,0),z=fit&&all>fit?fit/all:1,next=n=>{if(!on())return;const g=legs[n];if(!g)return done();const A=ST[g.a],B=ST[g.b],end=()=>setTimeout(()=>next(n+1),(legs[n+1]?350:150)*z);trail.setAttribute('d','M0 0');
-say(`${n?'轉乘':'搭'}${g.l?g.l.name:'飛機'}，${A.n} → ${B.n}`);
+const nm=j=>!g.l&&j==0?'台北松山':ST[j].n;say(`${n?'轉乘':'搭'}${g.l?g.l.name:'飛機'}，${nm(g.a)} → ${nm(g.b)}`);
 if(!g.l){const D=Math.hypot(B.x-A.x,B.y-A.y),ms=took(g)*z;only('air');trail.setAttribute('d',`M${A.x} ${A.y}Q${(A.x+B.x)/2} ${(A.y+B.y)/2-D*.22} ${B.x} ${B.y}`);const l=trail.getTotalLength();
 Snd.fire('air',ms);return run(ms,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
 const x=g.l.at[g.a],y=g.l.at[g.b],ms=took(g)*z;only(g.l.kind);Snd.fire(g.l.kind,ms);run(ms,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
@@ -3825,7 +3825,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月25日',[['有新版會提醒你','遊戲更新時，首頁會出現提示，點一下就換成最新版。','12:11'],
+const LOG=[['12月25日',[['往離島改從松山機場起飛','謝謝玩家回報。北部往返離島改成在台北松山機場搭飛機，不再從桃園出發。','13:13'],
+['有新版會提醒你','遊戲更新時，首頁會出現提示，點一下就換成最新版。','12:11'],
 ['排行榜看得到等級','每個榜單的 ID 前面，會顯示玩家現在的等級。','11:55'],
 ['每日任務和等級','每天三個小任務，完成拿經驗值升級，從觀光客一路升到台灣活字典，一共 10 個稱號。','11:46'],
 ['台灣圖鑑','每個縣市 6 類，答對 5、10、20 題各拿一枚獎章，一共 360 枚。點一下就能專心練那一類。','11:46'],
