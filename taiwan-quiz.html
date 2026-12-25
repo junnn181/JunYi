@@ -86,6 +86,7 @@ h2{margin:0;font-size:clamp(20px,2.6vw,25px);line-height:1.4;font-weight:900;tex
 .dots{display:flex;justify-content:center;gap:10px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--or);animation:dt 1s ease-in-out infinite alternate}.dots i:nth-child(2){animation-delay:.25s}.dots i:nth-child(3){animation-delay:.5s}@keyframes dt{to{opacity:.2;transform:translateY(-8px)}}
 [hidden]{display:none!important}
 .rep{display:block;justify-self:start;background:none;border:0;padding:6px 0;min-height:44px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.two{display:flex;flex-wrap:wrap;gap:10px}.two>*{flex:1 1 128px;text-align:center}#app .two>.go,.two>.ghost{flex:1 1 128px;padding-inline:8px;white-space:nowrap;min-height:50px}a.go{display:grid;place-items:center;text-decoration:none}.hd2{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel.news{gap:8px;padding-block:12px 16px}.news p{margin:0}.nt{font-size:19px;line-height:1.4}.nt b{font-size:24px}.nt i{font-style:normal;margin-right:6px}.dn .nt i{color:light-dark(#c62828,#ff9d8f)}.up .nt i{color:light-dark(#1f7a3a,#8fe0a4)}.tsf img{width:auto;height:auto;max-width:100%;max-height:46vh;justify-self:center;border-radius:12px;aspect-ratio:4/5}
 dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(5,25,32,.6)}
 dialog form{display:grid;gap:14px}dialog textarea,.link{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:none;color:inherit;resize:vertical}dialog .q{color:var(--soft)}dialog form>label{display:grid;gap:8px}
 .miss{display:grid;gap:14px;margin:0;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding-top:12px}.miss b{display:block}.miss span{color:var(--soft)}
@@ -105,7 +106,7 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.logb{flex:none;border:2px solid rgba(255,255,255,.75);border-radius:99px;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 13px;cursor:pointer;display:flex;gap:6px;align-items:center}.logb i{font-style:normal;font-size:13px;background:#ffc83d;color:#0d2c36;border-radius:99px;padding:1px 7px}
 .log{max-height:min(56vh,460px);overflow:auto;display:grid;gap:18px;overscroll-behavior:contain}.log h4{margin:0 0 6px;font-size:18px}.log ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.log li b{display:block}.log li span{color:var(--soft)}
 .gbn{border:2px solid #ffc83d;border-radius:14px;background:light-dark(#fff,#16323c);color:inherit;font:inherit;text-align:left;padding:10px 16px;min-height:48px;display:grid;gap:2px;cursor:pointer;width:100%}.gbn b{font-size:17px}.gbn u{font-weight:700;color:var(--link,inherit)}
-.twh{border:0;border-radius:14px;background:light-dark(#ffe9b0,#5a4413);color:inherit;font:inherit;text-align:left;padding:9px 16px;min-height:48px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;cursor:pointer}
+.twh{width:100%;border:0;border-radius:14px;background:light-dark(#ffe9b0,#5a4413);color:inherit;font:inherit;text-align:left;padding:9px 16px;min-height:48px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;cursor:pointer}
 .tabs.two{grid-template-columns:1fr 1fr}.vs em{font-style:normal;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 8px;font-weight:700;font-size:13px;line-height:1.45}.vs em:empty{display:none}
 .follow{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.follow svg{flex:none;width:48px;height:48px}.follow div{flex:1;min-width:0;line-height:1.45}.follow b{display:block;font-size:18px}.follow small{color:var(--soft);font-size:15px}.follow span{flex:none;background:#c13584;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
 /* 主選單：玩遊戲、排行榜、我的 */
@@ -3564,18 +3565,52 @@ const townMap=L=>`<svg class="tmap" viewBox="0 0 590 716" aria-hidden="true"><pa
 async function townUI(quiet){const box=$('#slot'),mo=monNo()-old,c=townOf(),turn=box.turn=(box.turn||0)+1,ok=()=>box.isConnected&&box.turn==turn&&G.rv=='town',me=mem.get('acct',null)?.uid;if(quiet!==true)box.innerHTML='<div class="panel"><p role="status">縣市榜載入中</p></div>';
 try{const L=await townSum(mo),v=G.tv??c??L[0].c,rows=await topOf(`towns/m${mo}/u/${v}`),mine=c!=null&&me&&!old?await hotGet(`towns/m${mo}/u/${c}/${me}`):null,mo1=monText(mo);if(!ok())return;const y0=scrollY,at=quiet===true?document.activeElement?.dataset?.tv:null,x=L.find(x=>x.c==c),top=L[0].r?L[0]:null;
 box.innerHTML=`<div class="panel"><h3>縣市大戰</h3>${oldTabs('本月 '+monText(monNo()),'上個月 '+monText(monNo()-1))}${top?`<p class="lead1">${mo1}${old?'冠軍是':'目前領先：'}<b>${ST[top.c].n}</b></p>`:`<p>${old?'上個月沒有縣市湊滿人數。':'還沒有縣市湊滿人數，現在加入最有機會搶第一。'}</p>`}
-${old||c==null?'':`<div class="mytown"><b>你代表${ST[c].n}</b><span>${townRow(x)}</span><span>${mine?`你貢獻了 ${(+mine.s).toLocaleString('en')} 分`:google()?'玩一場月榜挑戰就會幫它加分':'綁定 Google 後，你的成績才會幫它加分'}</span>${townFix()?'':'<button class="rep" id="twc">換縣市</button>'}</div>`}${townMap(L)}</div>
+${old||c==null?'':`<div class="mytown"><b>你代表${ST[c].n}</b><span>${townRow(x)}</span><span>${mine?`你貢獻了 ${(+mine.s).toLocaleString('en')} 分`:google()?'玩一場月榜挑戰就會幫它加分':'綁定 Google 後，你的成績才會幫它加分'}</span>${townFix()?'':'<button class="rep" id="twc">換縣市</button>'}<button class="ghost" data-tws type="button">分享戰報</button></div>`}${townMap(L)}</div>
 ${old||c!=null?'':`<div class="panel" id="twp">${townPick()}</div>`}
 <div class="panel"><h3>縣市排名</h3><p class="hint">按縣市可以看那裡的玩家榜。</p><ol class="trank">${L.map(x=>`<li><button data-tv="${x.c}" class="${x.c==c?'me':''}" aria-pressed="${x.c==v}"><b>${x.r||'–'}</b><span><i class="tw${x.r&&x.r<4?' g'+x.r:''}">${ST[x.c].n}</i><small>${x.n} 人</small></span><span>${x.r?`平均 ${x.a.toLocaleString('en')} 分`:old?'人數不足':`還差 ${TMIN-x.n} 人`}</span></button></li>`).join('')}</ol></div>
 <div class="panel" id="twl"><h3 tabindex="-1">${ST[v].n}玩家榜</h3>${rows.length?`<ol class="rank">${rows.map(([u,e],i)=>`<li class="${u==me?'me':''}"><b>${i+1}</b><span>${rkTag(u)}<i class="nm">${esc(pub(e.n,u))}</i></span><span>${(+e.s).toLocaleString('en')} 分</span></li>`).join('')}</ol>`:`<p>${old?'上個月沒有人代表':'還沒有人代表'}${ST[v].n}。</p>`}<p class="hint">要綁定 Google 才能幫縣市加分。每人的分數是月榜挑戰模式三個難度的本月最高分加起來，最高 6,000 分，同分時先拿到的人排前面。縣市用平均分數排名，滿 ${TMIN} 人才會排，每月 1 號零點重新開始。每個縣市最後的前 ${TOP} 名，會拿到「${mo1}${ST[v].n}榜上有名」這樣的稱號。</p></div>`;
-rkFill(box);box.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>{old=!!+b.dataset.old;townUI()});box.querySelectorAll('[data-tv]').forEach(b=>b.onclick=async()=>{G.tv=+b.dataset.tv;const y=scrollY;await townUI();scrollTo(0,y);const h=$('#twl h3');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}});
+wireTws();rkFill(box);box.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>{old=!!+b.dataset.old;townUI()});box.querySelectorAll('[data-tv]').forEach(b=>b.onclick=async()=>{G.tv=+b.dataset.tv;const y=scrollY;await townUI();scrollTo(0,y);const h=$('#twl h3');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}});
 if(quiet===true){scrollTo(0,y0);if(at)$(`[data-tv="${at}"]`)?.focus({preventScroll:true})}if($('#twc'))$('#twc').onclick=()=>{const h=mem.get('homes',{});delete h.last;mem.set('homes',h);G.tv=null;townUI()};wireTown(townUI)}
 catch(e){if(!ok()||quiet===true)return;box.innerHTML=`<div class="panel"><h3>縣市大戰</h3><p>${e.no?'縣市大戰準備中，晚點再來看看。':'縣市榜暫時連不上。'}</p><button class="ghost" id="retry">再試一次</button></div>`;$('#retry').onclick=townUI}}
 // 首頁的一行戰況，和月榜結算畫面的「幫家鄉加分」。資料庫還沒開放時都不顯示
-async function townHome(){const b=$('#twh');if(!b||!LIVE)return;try{const L=await townSum(monNo()),c=townOf(),x=L.find(x=>x.c==c);if(!b.isConnected)return;b.innerHTML=`<b>縣市大戰</b><span>${x?`${ST[c].n}${townRow(x)}`:L[0].r?`${ST[L[0].c].n}目前領先，你要幫哪裡？`:'選你的家鄉，搶第一名'}</span>`;b.hidden=false;b.onclick=()=>{G.rv='town';tabTo('rank')}}catch{}}
+// tws：上次來的時候各縣市的名次，隔半小時以上再來就拿來比較，告訴玩家這段時間發生了什麼
+const clock=t=>{const x=new Date(t+288e5),d=dayNo()-Math.floor((t+288e5)/864e5);return`${d==0?'今天':d==1?'昨天':dayText(dayNo()-d)} ${x.getUTCHours()}:${String(x.getUTCMinutes()).padStart(2,'0')}`};
+const townWas=L=>{const mo=monNo(),o=mem.get('tws',null),s=o?.mo==mo?o:null,old=s&&Date.now()-s.at>=18e5;if(!s||old)mem.set('tws',{mo,at:Date.now(),r:Object.fromEntries(L.map(x=>[x.c,x.r])),was:old?{at:s.at,r:s.r}:null});return old?{at:s.at,r:s.r}:s?.was||null};
+const some=a=>a.slice(0,3).map(x=>ST[x.c].n).join('、')+(a.length>3?`等 ${a.length} 個縣市`:'');
+function townNews(L,c){const x=L.find(x=>x.c==c),n=ST[c].n,w=townWas(L),k=w?.r[c]||0,up=L[x.r-2],dn=L[x.r],pt=(a,b)=>Math.max(1,Math.ceil(a.e-b.e)).toLocaleString('en');
+const gap=!x.r?'':up?`平均再多 ${pt(up,x)} 分，就能追上${ST[up.c].n}。`:dn?.r?`領先第 2 名${ST[dn.c].n} ${pt(x,dn)} 分。`:'';
+if(!x.r)return{x,dir:0,t:`<b>${n}</b>還差 ${TMIN-x.n} 人就能排名`,d:'找同鄉一起來，湊滿 10 人就會出現在榜上。'};
+if(k&&x.r>k)return{x,k,dir:-1,t:`<b>${n}</b>從第 ${k} 名掉到第 ${x.r} 名`,d:`你${clock(w.at)} 來過之後，被${some(L.filter(y=>y.r&&y.r<x.r&&(!w.r[y.c]||w.r[y.c]>k)))}超車了。${gap}`};
+if(w&&(!k||x.r<k)){const o=L.filter(y=>k&&w.r[y.c]&&w.r[y.c]<k&&(!y.r||y.r>x.r));return{x,k,dir:1,t:k?`<b>${n}</b>從第 ${k} 名升到第 ${x.r} 名`:`<b>${n}</b>湊滿人數，直接排第 ${x.r} 名`,d:`${o.length?`你${clock(w.at)} 來過之後，超過了${some(o)}。`:''}${gap}`}}
+return{x,dir:0,t:`<b>${n}</b>${w?'還是':'現在是'}第 ${x.r} 名`,d:gap}}
+async function townHome(){const b=$('#twh');if(!b||!LIVE)return;try{const L=await townSum(monNo()),c=townOf();if(!b.isConnected)return;const go=()=>{G.rv='town';tabTo('rank')};
+if(c==null){b.innerHTML=`<button class="twh" type="button"><b>縣市大戰</b><span>${L[0].r?`${ST[L[0].c].n}目前領先，你要幫哪裡？`:'選你的家鄉，搶第一名'}</span></button>`;b.hidden=false;b.firstChild.onclick=go;return}
+const N=townNews(L,c),n=ST[c].n;b.innerHTML=`<div class="panel news ${N.dir<0?'dn':N.dir>0?'up':''}"><div class="hd2"><h3>縣市戰報</h3><button class="rep" id="twr" type="button">看排名</button></div><p class="nt">${N.dir?`<i aria-hidden="true">${N.dir<0?'▼':'▲'}</i>`:''}${N.t}</p><p class="hint">${N.d}</p><div class="two"><button class="go" id="twa" type="button">幫${n}加分</button><button class="ghost" data-tws type="button">分享戰報</button></div></div>`;b.hidden=false;
+$('#twr').onclick=go;wireTws(N);$('#twa').onclick=e=>{if(!google())return login(e.currentTarget);G.mode='week';mem.set('mode','week');const r=$('[name=t][value=week]');if(r)r.checked=true;modeUI();begin()}}catch{}}
+// 戰報圖：可以換一句嗆聲的話，再分享或存圖
+const wireTws=N=>m.querySelectorAll('[data-tws]').forEach(b=>b.onclick=()=>townShare(b,N));
+const taunts=(L,x,dir)=>{const n=ST[x.c].n,u=L[x.r-2],d=L[x.r]?.r?L[x.r]:null,U=u&&ST[u.c].n,W=d&&ST[d.c].n;return(!x.r?[`${n}還差 ${TMIN-x.n} 人，快來！`,`${n}人都躲起來了嗎？`]:x.r==1?[`${n}第 1，有問題嗎？`,W&&`${W}，看得到車尾燈嗎？`,`想搶第 1？先問過${n}。`]:[dir<0&&`${n}被超車了，誰來救！`,`${U}，你等著。`,`${U}，睡飽了沒？`,W&&`${W}，別追了，累不累？`,`${n}人都去哪了？出來打！`]).filter(Boolean)};
+async function townShare(btn,N){btn.disabled=true;let L,me;const mo=monNo(),c=townOf();try{L=await townSum(mo);const u=mem.get('acct',null)?.uid;me=u?await hotGet(`towns/m${mo}/u/${c}/${u}`):null}catch{btn.disabled=false;return}
+btn.disabled=false;if(c==null||!btn.isConnected)return;const x=L.find(x=>x.c==c),T=taunts(L,x,N?.dir),n=ST[c].n;let i=0,url='',blob;const d=document.createElement('dialog');d.setAttribute('aria-labelledby','tst');
+d.innerHTML=`<form method="dialog" class="tsf"><h3 id="tst">分享縣市戰報</h3><img width="1080" height="1350" alt=""><button class="ghost" type="button" id="tsn">換一句</button><div class="two"><a class="go" id="tsa" target="_blank" rel="noopener">發到 Threads</a><button class="ghost" type="button" id="tsi" hidden>分享圖片</button><button class="ghost" type="button" id="tsv">儲存圖片</button></div><p class="hint" role="status" id="tsm">Threads 不能直接帶圖，先存圖再加進去。</p><button class="ghost">關閉</button></form>`;
+app.append(d);const q=s=>d.querySelector(s),text=()=>`${T[i]}\n${n}在「台灣知識王」縣市大戰${x.r?`排第 ${x.r} 名`:`還差 ${TMIN-x.n} 人就能排名`}。不服來戰👇`;
+const draw=async()=>{const k=i,b=await drawTown(L,x,me?.s,T[k],N);if(k!=i||!d.isConnected)return;blob=b;URL.revokeObjectURL(url);url=URL.createObjectURL(b);q('img').src=url;q('img').alt=`戰報圖：${n}${townRow(x)}。${T[k]}`;q('#tsa').href='https://www.threads.net/intent/post?text='+encodeURIComponent(text())+'%20'+encodeURIComponent(SITE.url);const f=new File([b],'taiwan-quiz-town.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){q('#tsi').hidden=false;q('#tsi').onclick=()=>navigator.share({files:[f],text:text()+' '+SITE.url}).catch(()=>{})}};
+q('#tsn').onclick=()=>{i=(i+1)%T.length;draw()};q('#tsv').onclick=()=>{if(!blob)return;const a=document.createElement('a');a.href=url;a.download='taiwan-quiz-town.png';a.click();q('#tsm').textContent='圖片已儲存。沒看到的話，長按上面的圖也可以存。'};
+d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>{d.remove();URL.revokeObjectURL(url);if(btn.isConnected)btn.focus({preventScroll:true})};d.showModal();draw()}
+async function drawTown(L,X,mine,line,N){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',n=ST[X.c].n,nick=mem.get('nick','')?pub(mem.get('nick',''),mem.get('acct',null)?.uid):'';
+try{await Promise.race([document.fonts.load('900 40px "Noto Sans TC"',ST.map(s=>s.n).join('')+line+nick+'縣市大戰戰況全台第名平均分人參戰我貢獻了還差人就能排名從升到掉不服氣就來打掃描 QR code 幫你的縣市加分0123456789,/:–'),new Promise(r=>setTimeout(r,2500))])}catch{}
+const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
+cardBg(x);x.save();x.translate(462,300);x.scale(1.06,1.06);x.lineJoin='round';cardMap(x);
+const C={1:['#ffc83d','#3d2a00'],2:['#cdd6da','#23343b'],3:['#a8642a','#fff']};for(const y of[...L].sort((a,b)=>(a.c==X.c)-(b.c==X.c)||(b.r||99)-(a.r||99))){const s=ST[y.c],my=y.c==X.c,[f,k]=C[y.r]||['#1d66ad','#fff'],R=my?32:19;x.beginPath();x.arc(s.x,s.y,R,0,7);x.fillStyle=my&&!C[y.r]?'#e0521c':f;x.fill();x.strokeStyle='#fff';x.lineWidth=my?6:2.5;x.stroke();txt(y.r||'–',s.x,s.y+(my?12:7),my?34:20,k,900,'center')}x.restore();
+const now=new Date(Date.now()+288e5);txt('縣市大戰',60,142,100,'#fff');txt(`${dayText(dayNo())} ${now.getUTCHours()}:${String(now.getUTCMinutes()).padStart(2,'0')} 戰況`,64,204,38,'#d6f3f4');if(nick)txt(nick,1020,204,38,'#ffe08a',900,'right');
+txt(n,56,390,150,'#ffe08a');txt(X.r?`全台第 ${X.r} 名`:`還差 ${TMIN-X.n} 人`,60,484,64,'#fff');
+[X.r&&N?.dir&&N.k?`從第 ${N.k} 名${N.dir<0?'掉':'升'}到第 ${X.r} 名`:'',X.n?`平均 ${X.a.toLocaleString('en')} 分`:'',`${X.n} 人參戰`,mine?`我貢獻了 ${(+mine).toLocaleString('en')} 分`:''].filter(Boolean).forEach((s,i)=>txt(s,62,552+i*50,34,'#d6f3f4'));
+// 嗆聲：太長就在標點後面換行
+const P=line.length>8&&/[，？]./.test(line)?line.split(/(?<=[，？])/):[line];P.forEach((s,i)=>txt(s,60,P.length>1?930+i*88:975,s.length>7?58:70,'#fff'));
+cardFoot(x,txt,'不服氣就來打','掃描 QR code 幫你的縣市加分');return new Promise(r=>c.toBlob(r,'image/png'))}
 async function townEnd(){const b=$('#twe'),run=G;if(!b||!LIVE||!google())return;try{await towned?.catch(()=>{});const mo=monNo(),L=await townSum(mo),c=townOf(),me=mem.get('acct',null)?.uid,x=L.find(x=>x.c==c),e=c==null?null:await hotGet(`towns/m${mo}/u/${c}/${me}`);if(!b.isConnected||G!=run)return;
-if(c==null){b.innerHTML=townPick();wireTown(()=>{townEnd();wireLinks()})}else if(!e)return;else b.innerHTML=`<h3>縣市大戰</h3><p class="lead1">你幫<b>${ST[c].n}</b>貢獻了 ${(+e.s).toLocaleString('en')} 分</p><p>${ST[c].n}目前${townRow(x)}。</p><p class="hint">三個難度的最高分會加起來，換個難度再玩一場，還能貢獻更多。</p><button class="ghost" id="twg">看縣市排名</button>`;
-b.hidden=false;if($('#twg'))$('#twg').onclick=()=>{G.tab='play';toHome();G.rv='town';tabTo('rank')};wireLinks()}catch{}}
+if(c==null){b.innerHTML=townPick();wireTown(()=>{townEnd();wireLinks()})}else if(!e)return;else b.innerHTML=`<h3>縣市大戰</h3><p class="lead1">你幫<b>${ST[c].n}</b>貢獻了 ${(+e.s).toLocaleString('en')} 分</p><p>${ST[c].n}目前${townRow(x)}。</p><p class="hint">三個難度的最高分會加起來，換個難度再玩一場，還能貢獻更多。</p><div class="two"><button class="ghost" id="twg">看縣市排名</button><button class="ghost" data-tws type="button">分享戰報</button></div>`;
+b.hidden=false;if($('#twg'))$('#twg').onclick=()=>{G.tab='play';toHome();G.rv='town';tabTo('rank')};wireTws();wireLinks()}catch{}}
 // 排行榜 ID 前面的縣市標籤。每個月選定後就不會變，查過的存起來不重複下載；這個月還沒選的人先看上個月代表哪裡，都沒選過就顯示「流浪」
 // 還沒選的人隔半小時再查一次
 const homeAsk={},homeOf=(u,mo)=>{const k=mo+'/'+u,x=mem.get('hcache',{})[k];if(x&&(x[0]!=null||mo<monNo()||Date.now()-x[1]<18e5))return x[0];
@@ -3711,7 +3746,7 @@ const t=await u.getIdTokenResult(),n={uid:u.uid,token:t.token,again:u.refreshTok
 if(moved){const get=async p=>{const r=await fetch(`${FB.db}/${p}.json?auth=${n.token}`,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error('net');return r.json()},c=await get('users/'+n.uid),name=c?.n||(await get('rank/'+n.uid))?.n||'',mine=mem.get('nick','');
 if(mine&&mine!=name){say(`這個 Google 帳號已經有進度${name?`，ID 是「${name}」`:''}。改用之後，這台裝置的紀念章、成就和數據會合併過去，但「${mine}」這個 ID 和它的牌位、排行榜成績、名次稱號不會。`);go.textContent='改用這個帳號';go.disabled=false;if(!await new Promise(r=>{go.onclick=()=>r(true);d.addEventListener('close',()=>r(false))}))return;go.disabled=true}
 mem.set('nick',name);mem.set('duel',null);for(const k of['hon','honn','honc'])mem.set(k,[]);mem.set('homes',{});if(honOf(mem.get('title','')))mem.set('title','');mem.set('tput','');if(mem.get('dy',null)?.d!=dayNo())mem.set('dg',null)}
-mem.set('acct',n);say('同步進度中');await cloudPull().catch(()=>{});await cloudPut().catch(()=>{});achCheck();shareTitle();await (sent=flush()).catch(()=>{});d.close();if(G.scr=='home')show();else if(G.scr=='end'&&!G.duel){m.querySelectorAll('.gbn').forEach(b=>b.remove());if(G.timed)board(G.mode=='day'?'day':G.lv,sent);townEnd()}}
+mem.set('acct',n);say('同步進度中');await cloudPull().catch(()=>{});await cloudPut().catch(()=>{});achCheck();shareTitle();await (sent=flush()).catch(()=>{});d.close();if(G.scr=='home')show();else if(G.scr=='end'&&!G.duel){m.querySelectorAll('.gbn').forEach(b=>b.remove());if(G.timed)board(G.mode=='day'?'day':G.lv,sent);townEnd()}else if(G.scr=='end'){m.querySelectorAll('.gbn').forEach(b=>b.remove());rankBoard()}}
 catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 帳號以前登入過，請再按一次「用 Google 登入」。','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試一次。','auth/operation-not-allowed':'Google 登入還沒開放。','auth/unauthorized-domain':'Google 登入還沒開放。'}[e.code]??'沒有登入成功，請再試一次。')}}}
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
@@ -3723,7 +3758,7 @@ if(!first)await wait(Math.random()*2e4);let now=0;if(mem.get('ons',0)!=k)try{now
 const n=Math.max(1,now,await read(k-1)),b=$('#on');b.textContent=`${n.toLocaleString('en')} 人在線上`;b.setAttribute('aria-label',`現在 ${n} 人在線上`);b.hidden=false}catch{$('#on').hidden=true}finally{onAt=k;onBusy=false}}
 setTimeout(online,600);setInterval(online,15e3);document.addEventListener('visibilitychange',online);
 // 更新公告：新的放最上面，[日期, [[標題, 說明], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月25日',[['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。'],['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。'],['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。'],['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。'],['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
+const LOG=[['12月25日',[['縣市戰報','打開遊戲就知道你的縣市被誰超車，還能把戰報做成圖，分享出去嗆別人。'],['看得到自己能排第幾名','還沒綁定 Google 的人，玩完會直接看到這個成績可以排第幾名。'],['排行榜看得到排位','打過排位對戰的玩家，縣市後面會顯示他現在的牌位。'],['「什麼都考」再加 273 題','總共 3,200 題，多了發票、鈔票、節日、台灣品牌這些生活常識。'],['新題材：流行歌、電影、運動、台語、動植物','再加 270 題，總共 2,927 題。輪盤多了一格「什麼都考」，抽到就會考這些題目。'],['題庫增加到 2,657 題','一次加了 1,048 題，每個縣市都有，會優先抽你沒看過的。'],['看得到線上人數','主選單的角落會顯示現在有多少人在玩。'],['綁定 Google 才會上榜','為了防止洗分，沒綁定的新成績不會出現在排行榜。綁定後，本月和當天的成績會自動補上去。'],['綁定的玩家優先使用 ID','綁定 Google 後，你的 ID 不會被別人用走。'],['更新公告上線','以後每次更新了什麼，都可以在這裡看到。']]],
 ['12月24日',[['排行榜看得到縣市','ID 前面會顯示代表的縣市，前三名是金、銀、銅色，還沒選的顯示「流浪」。'],
 ['縣市大戰開打','選一個縣市，用月榜挑戰模式的成績幫它搶第一，每月重新開始。'],
 ['同分先到先贏','分數一樣時，先拿到的人排前面。'],
@@ -3748,6 +3783,11 @@ function showLog(btn){const d=document.createElement('dialog');d.setAttribute('a
 app.append(d);mem.set('logv',logV);btn.querySelector('i')?.remove();d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>{d.remove();if(btn.isConnected)btn.focus({preventScroll:true})};d.showModal();d.querySelector('.log').scrollTop=0}
 // 沒綁定 Google 的提示：首頁、排行榜、結算畫面都會出現，按了就開登入視窗
 const gbn=end=>!LIVE||google()?'':`<button class="gbn" type="button"><b>${end?'這局成績還沒上榜':'綁定 Google 才會上榜'}</b><span>${end?'綁定 Google，這局的分數就會補上排行榜。':'為了防止洗分，沒綁定的成績不會出現在排行榜。'}<u>按這裡綁定</u></span></button>`,wireG=()=>m.querySelectorAll('.gbn').forEach(b=>b.onclick=()=>login(b));
+// 沒綁定的人玩完，直接告訴他這個成績可以排第幾名。只看前 50 名，不用下載整個榜
+async function almost(day){const b=$('.gbn'),run=G;if(!b||!LIVE||google())return;try{await sent?.catch(()=>{});const me=mem.get('acct',null)?.uid,root=day?`days/d${G.day}`:`months/m${monNo()}/${G.lv}`,best=day?G.score:Math.max(G.score,pend().s[G.lv]||0),v=Object.entries(await hotGet(root,'orderBy="s"&limitToLast=50')||{}).filter(e=>e[0]!=me).map(e=>+e[1].s).sort((a,b)=>b-a);
+if(G!=run||!b.isConnected||!best||v.length<TOP)return;const at=v.filter(s=>s>=best).length+1,w=day?'今天':'本月',full=v.length>=49,t=b.querySelector('b'),u=b.querySelector('span').firstChild;
+if(full&&at>v.length){if(!day)u.data=`離${w}前 50 名還差 ${v.at(-1)+5-best} 分。綁定 Google，分數才會算進去。`;return}
+t.textContent=at<=TOP?`你可以排${w}第 ${at} 名，但還沒上榜`:`你可以排${w}第 ${at} 名`;u.data=at<=TOP?'綁定 Google，這個成績就會出現在排行榜。':`${day?'':`再多 ${v[TOP-1]+5-best} 分就能進前 ${TOP} 名。`}綁定 Google，分數才會算進去。`}catch{}}
 const acctRow=()=>!LIVE?'':google()?`<div class="row"><p class="hint" style="margin:0">進度已存到 Google 帳號<br>${esc(google())}</p><button class="rep" id="out" type="button">登出</button></div>`:'<button class="ghost" id="in" type="button">綁定 Google 帳號</button><p class="hint" style="margin:0">綁定後成績才會上榜。換手機、清除瀏覽資料，也找得回 ID、牌位和稱號。登入的玩家可以優先使用 ID，不會被別人用走。</p>';
 const kept=()=>google()?'進度會自動存到你的 Google 帳號。':'沒有登入 Google 時，進度只存在這個瀏覽器，清除瀏覽資料就會不見。';
 
@@ -3884,11 +3924,12 @@ const rankPanel=()=>`<div class="panel" id="lb"><h3>我的段位</h3><div id="mi
 const bound=async(u,e)=>{if(e.t<1798131600000&&monNo()<322||mem.get('gids',[]).includes(u))return true;try{if(!await hotGet('gid/'+u))return false}catch{return true}mem.set('gids',[...new Set([...mem.get('gids',[]),u])].slice(-300));return true};
 async function rankBoard(){const box=$('#board');if(!box)return;box.innerHTML='<p>排行榜載入中</p>';const uid=mem.get('acct',null)?.uid;
 try{const[top,my]=await Promise.all([hotGet('rank','orderBy="r"&limitToLast=60'),uid?hotGet('rank/'+uid):null]);const all=Object.entries(top||{}).sort((a,b)=>b[1].r-a[1].r||a[1].t-b[1].t),ok=await Promise.all(all.map(x=>bound(...x))),rows=await oneName(all.filter((x,i)=>ok[i]).slice(0,TOP));if(!box.isConnected)return;
+if(!google()&&my&&$('#gain .gbn')){const k=all.filter((x,i)=>ok[i]&&x[0]!=uid&&x[1].r>=my.r).length+1;if(my.r>0&&(all.length<60||my.r>all.at(-1)[1].r))$('#gain .gbn b').textContent=`你可以排第 ${k} 名，但還沒上榜`;else $('#gain .gbn b').textContent='你的牌位還沒上榜'}
 if($('#mine'))$('#mine').innerHTML=meter(my?.r||0)+`<p class="hint">${my&&(bump('hi',+my.r),bump('dw',+my.w)),my?`打過 ${+my.g} 場，贏了 ${+my.w} 場`:'還沒有對戰紀錄'}</p>`;
 box.innerHTML=rows.length?`<ol class="rank duel">${rows.map(([u,e],i)=>`<li class="${u==uid?'me':''}"><b>${i+1}</b>${badge(e.r,26)}<span>${tag(u,monNo()).replace(rkTag(u),'')}${esc(pub(e.n,u))}</span><span>${+e.r} 分</span></li>`).join('')}</ol>`:'<p>還沒有人打過排位，來當第一個。</p>';tags(box)}
 catch{if(!box.isConnected)return;if($('#mine'))$('#mine').innerHTML='<p>暫時讀不到。</p>';box.innerHTML='<p>排行榜暫時連不上。</p><button class="ghost" id="retry">再試一次</button>';$('#retry').onclick=rankBoard}}
 function rankBox(){const b=$('#gain'),k=G.rk;if(!b)return;if(k.gh){b.innerHTML=`<p>這是 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 之前的作答紀錄，不計段位分數。</p>`;return freshBox()}if(k.fr){const[w,l]=G.duel.tally;b.innerHTML=`<p><b>和 ${esc(pub(G.duel.foe.n,G.duel.foe.u))} 的戰績：你贏 ${w} 場，對方贏 ${l} 場</b></p><p class="hint">朋友對戰不計段位分數。</p>`;freshBox();return}if(k.err){b.innerHTML='<p>網路不穩，段位分數還沒存好。下次按「開始配對」時會自動補算。</p>';return}
-const x=k.was==null?null:k.r-k.was,up=x==null?0:tier(k.r)-tier(k.was);b.innerHTML=`${x==null?'':`<p class="delta">${x>0?'+':''}${x} 分</p>`}${up?`<p><b>${up>0?'升上':'降到'}${TIER[tier(k.r)][0]}了！</b></p>`:''}${meter(k.r)}`;if(up>0)Snd.fire('stamp');rankBoard();bump('hi',k.r);if(k.o=='w')bump('dw',1);freshBox()}
+const x=k.was==null?null:k.r-k.was,up=x==null?0:tier(k.r)-tier(k.was);b.innerHTML=`${x==null?'':`<p class="delta">${x>0?'+':''}${x} 分</p>`}${up?`<p><b>${up>0?'升上':'降到'}${TIER[tier(k.r)][0]}了！</b></p>`:''}${meter(k.r)}`;b.insertAdjacentHTML('beforeend',gbn(true));if($('.gbn'))$('.gbn span').firstChild.data='綁定 Google，你的牌位就會出現在對戰榜。';wireG();if(up>0)Snd.fire('stamp');rankBoard();bump('hi',k.r);if(k.o=='w')bump('dw',1);freshBox()}
 const freshBox=()=>{const b=$('#fresh');if(b)b.innerHTML+=achFresh(achCheck())};
 const side=(n,r,s,me,t='')=>`<div class="${me?'mine':''}">${badge(r,34)}<b>${esc(n)}</b><em ${me?'':'data-ft'}>${t}</em><span>${s}</span></div>`;
 function duelShow(){const d=D,s=G.scr,my=pub(mem.get('nick',''),d.uid);if(s!='wait')stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='ride'&&G.wheel)&&i==here())});
@@ -3942,19 +3983,24 @@ const RANK=n=>n==G.tour.length?'台灣通':n>=G.tour.length*.8?'資深旅行家'
 const label=()=>G.mode=='day'?`每日挑戰 ${dayText(G.day)}`:LEVEL[G.lv];
 const mine=()=>G.mode=='week'&&townOn&&townOf()!=null?`我代表${ST[townOf()].n}，`:'我';
 const shareText=()=>G.mode=='day'?`台灣知識王 ${label()}\n${G.res.map(x=>x.ok?'🟩':'🟥').join('')} ${G.score} 分${streak()>1?`，連續 ${streak()} 天`:''}${G.pct>=50?`\n贏過約 ${G.pct}% 的玩家`:''}\n今天同樣這 ${G.tour.length} 題，你能贏過我嗎？`:G.pct>=50?`${mine()}在「台灣知識王」拿到 ${G.score} 分，贏過約 ${G.pct}% 的玩家！（${label()}，答對 ${right()}／${G.tour.length} 題）不服來戰👇`:`${mine()}在「台灣知識王」拿到 ${G.score} 分，獲得「${RANK(right())}」稱號！（${label()}，答對 ${right()}／${G.tour.length} 題）你能贏過我嗎？`;
+const cardBg=x=>{x.fillStyle='#13879b';x.fillRect(0,0,1080,1350);
+x.strokeStyle='#0f7588';x.lineWidth=6;x.lineCap='round';for(let y=40,k=0;y<1200;y+=92,k++)for(let X=-60+(k&1)*110;X<1080;X+=220){x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+17,y-14,X+34,y);x.quadraticCurveTo(X+51,y+14,X+68,y);x.stroke()}};
+const cardMap=x=>{for(const y of[8,142]){x.beginPath();x.roundRect(10,y,162,122,12);x.fillStyle='#0f7588';x.fill();x.strokeStyle='#8fd3d6';x.lineWidth=2;x.stroke()}
+const land=new Path2D(COAST+ISLES),small=new Path2D(MATSU);small.addPath(new Path2D(KIN),new DOMMatrix([2.1,0,0,2.1,391,-218]));
+x.strokeStyle='rgba(143,211,214,.5)';x.lineWidth=17;x.stroke(land);for(const p of[land,small]){x.strokeStyle='#f3e3b3';x.lineWidth=5;x.stroke(p);x.fillStyle='#8fbf62';x.fill(p)}
+x.fillStyle='#6da34f';x.fill(new Path2D('M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z'));};
+const cardFoot=(x,txt,a,b)=>{x.fillStyle='#f6e9c6';x.fillRect(0,1166,1080,184);txt(a,60,1250,62,'#3a2412');txt(b,62,1306,34,'#7a4a22',700);
+const n=SITE.n,z=5,w=(n+8)*z,X0=1080-w-24,Y0=1150-(w-184)/2;x.fillStyle='#fff';x.beginPath();x.roundRect(X0,Y0,w,w,12);x.fill();x.fillStyle='#000';
+SITE.qr.split('.').forEach((h,j)=>{const row=BigInt('0x'+h).toString(2).padStart(n,'0');for(let i=0;i<n;i++)if(row[i]=='1')x.fillRect(X0+(i+4)*z,Y0+(j+4)*z,z,z)});};
 async function drawCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const nick=LIVE&&G.timed?pub(mem.get('nick',''),mem.get('acct',null)?.uid):'',rank=title()||RANK(right()),names=ST.map(s=>s.n).join('');
 // 先等字型載入，圖上的字才不會變成備用字型
 try{await Promise.race([Promise.all([900,700].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,names+rank+nick+title()+label()+TYPE.map(T=>T[1]).join('')+'台灣知識王答對題分新紀錄你能贏過我嗎掃描來挑戰0123456789／？'))),new Promise(r=>setTimeout(r,2500))])}catch{}
 const txt=(s,X,Y,size,color,w=900,align='left')=>{x.font=`${w} ${size}px ${F}`;x.textAlign=align;x.fillStyle=color;x.fillText(s,X,Y)};
-x.fillStyle='#13879b';x.fillRect(0,0,1080,1350);
-x.strokeStyle='#0f7588';x.lineWidth=6;x.lineCap='round';for(let y=40,k=0;y<1200;y+=92,k++)for(let X=-60+(k&1)*110;X<1080;X+=220){x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+17,y-14,X+34,y);x.quadraticCurveTo(X+51,y+14,X+68,y);x.stroke()}
+cardBg(x);
 // 地圖
 x.save();x.translate(462,300);x.scale(1.06,1.06);x.lineJoin='round';
-for(const y of[8,142]){x.beginPath();x.roundRect(10,y,162,122,12);x.fillStyle='#0f7588';x.fill();x.strokeStyle='#8fd3d6';x.lineWidth=2;x.stroke()}
-const land=new Path2D(COAST+ISLES),small=new Path2D(MATSU);small.addPath(new Path2D(KIN),new DOMMatrix([2.1,0,0,2.1,391,-218]));
-x.strokeStyle='rgba(143,211,214,.5)';x.lineWidth=17;x.stroke(land);for(const p of[land,small]){x.strokeStyle='#f3e3b3';x.lineWidth=5;x.stroke(p);x.fillStyle='#8fbf62';x.fill(p)}
-x.fillStyle='#6da34f';x.fill(new Path2D('M440 165Q340 215 325 330T262 560Q280 620 300 640 330 560 385 430T450 200Z'));
+cardMap(x);
 // 這趟走過的路線
 const go=G.tour.slice(0,G.res.length).map(i=>ST[i]);x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([3,8]);x.beginPath();go.forEach((s,i)=>{if(!i)return x.moveTo(s.x,s.y);const p=go[i-1],d=Math.hypot(s.x-p.x,s.y-p.y);x.quadraticCurveTo((s.x+p.x)/2,(s.y+p.y)/2-d*.18,s.x,s.y)});x.stroke();x.setLineDash([]);
 ST.forEach((s,i)=>{const g=G.res.find(a=>a.i==i);x.beginPath();x.arc(s.x,s.y,g?10:5,0,7);x.fillStyle=g?(g.ok?'#2f7d46':'#e0521c'):'#fff';x.fill();x.strokeStyle=g?'#fff':'#0c4a8a';x.lineWidth=3;x.stroke()});
@@ -3967,9 +4013,7 @@ txt(`答對 ${right()}／${G.tour.length} 題${G.mode=='day'?'':G.score>G.best?'
 G.res.forEach((a,k)=>{const y=618+k*56,q=ST[a.i].q[G.qs[a.i]];x.beginPath();x.arc(80,y-12,19,0,7);x.fillStyle=a.ok?'#2f7d46':'#e0521c';x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.lineCap=x.lineJoin='round';x.beginPath();if(a.ok){x.moveTo(71,y-12);x.lineTo(78,y-5);x.lineTo(90,y-19)}else{x.moveTo(73,y-19);x.lineTo(87,y-5);x.moveTo(87,y-19);x.lineTo(73,y-5)}x.stroke();
 txt(ST[a.i].n,114,y,34,'#fff');txt(TYPE.find(T=>T[0]==q[7])[1],196,y,28,'#d6f3f4',700)});
 // 底部邀請與 QR code
-x.fillStyle='#f6e9c6';x.fillRect(0,1166,1080,184);txt('你能贏過我嗎？',60,1250,62,'#3a2412');txt('掃描 QR code 來挑戰',62,1306,34,'#7a4a22',700);
-const n=SITE.n,z=5,w=(n+8)*z,X0=1080-w-24,Y0=1150-(w-184)/2;x.fillStyle='#fff';x.beginPath();x.roundRect(X0,Y0,w,w,12);x.fill();x.fillStyle='#000';
-SITE.qr.split('.').forEach((h,j)=>{const row=BigInt('0x'+h).toString(2).padStart(n,'0');for(let i=0;i<n;i++)if(row[i]=='1')x.fillRect(X0+(i+4)*z,Y0+(j+4)*z,z,z)});
+cardFoot(x,txt,'你能贏過我嗎？','掃描 QR code 來挑戰');
 return new Promise(r=>c.toBlob(r,'image/png'))}
 // 結算畫面的圖卡與按鈕
 async function wireShare(){const run=G,img=$('#card'),blob=await drawCard();if(G!=run||G.scr!='end'||!img.isConnected)return;const src=URL.createObjectURL(blob);img.src=src;
@@ -4087,7 +4131,7 @@ const T=G.tab||'play',got=mem.get('ach',[]);
 if(T=='rank'){m.innerHTML=`<h1>排行榜</h1>${nav()}${LIVE?`<div class="seg">${[['day','每日'],['week','月榜'],['duel','對戰'],['town','縣市']].map(([k,t])=>`<button data-rv="${k}">${t}</button>`).join('')}</div>`:''}${gbn()}<div id="slot">${LIVE?'':lbPanel()}</div>`;m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{G.rv=b.dataset.rv;rankUI()});if(LIVE)rankUI()}
 else if(T=='me'){m.innerHTML=`<h1>我的</h1>${nav()}<div class="panel" id="honn" hidden></div><div class="panel"><div class="pro"><b>${esc(mem.get('nick','')||'還沒取 ID')}</b><span class="ttl" id="ttl" hidden></span></div><dl class="nums tri">${[['每日連續',streak(),'天'],['紀念章',bk.length,`／${N}`],['成就',ACH.filter(a=>got.includes(a[0])).length,`／${ACH.length}`]].map(([t,v,u])=>`<div><dt>${t}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>${acctRow()}</div>
 ${mePanel()}<div class="panel"><h3>紀念章簿 ${bk.length}／${N}</h3>${stamps(bk)}</div>${achPanel()}`;wireAch();nameTag();if($('#in'))$('#in').onclick=e=>login(e.currentTarget);if($('#out'))$('#out').onclick=e=>logout(e.currentTarget)}
-else{m.innerHTML=`<div class="hd"><h1>台灣知識王</h1>${logBtn()}</div><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div>${gbn()}<button class="twh" id="twh" hidden></button>
+else{m.innerHTML=`<div class="hd"><h1>台灣知識王</h1>${logBtn()}</div><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div>${gbn()}<div id="twh" hidden></div>
 <div class="panel"><fieldset class="mode" aria-label="遊戲模式">${[['day','t3','每日挑戰',dayDone()?`今天 ${dayDone().s} 分，連續 ${streak()} 天`:streak()?`已連續 ${streak()} 天，今天還沒玩`:`今天大家同樣 ${DAYLV.length} 題`],['week','t1','月榜挑戰模式',`${TURNS} 題，越快越高分`],['free','t0','悠閒模式','不限時間，慢慢想'],...LIVE?[['duel','t2','排位對戰','隨機配對或邀朋友']]:[]].map(([v,i,b,t])=>`<label><input type="radio" name="t" id="${i}" value="${v}" ${G.mode==v?'checked':''}>${ico(v)}<b>${b}</b><small>${t}</small></label>`).join('')}</fieldset>
 <div id="lvs"><fieldset class="seg" aria-label="題目難度">${[1,2,3].map(k=>`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}>${LVN[k]}</label>`).join('')}</fieldset><p class="hint" id="lvt" role="status"></p></div>
 ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(G.nk??mem.get('nick',''))}"><p class="hint" id="tip" role="status">${mem.get('nick','')?'':'會公開顯示在排行榜上，請不要用真實姓名或電話。'}</p></div>`:''}
@@ -4114,7 +4158,7 @@ m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="�
 ${G.timed?gbn(true):''}${G.mode=='week'&&LIVE?'<div class="panel" id="twe" hidden></div>':''}${morePanel()}${day?nextPanel():''}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
-if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();wireG();if(day)countdown();beat();townEnd();if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
+if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();wireG();if(day)countdown();beat();townEnd();if(G.timed)almost(day);if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
 place()}
 
 let last=performance.now();
