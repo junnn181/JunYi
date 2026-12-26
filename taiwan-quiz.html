@@ -109,6 +109,8 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .twh{width:100%;border:0;border-radius:14px;background:light-dark(#ffe9b0,#5a4413);color:inherit;font:inherit;text-align:left;padding:9px 16px;min-height:48px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;cursor:pointer}
 .tabs.two{grid-template-columns:1fr 1fr}.vs em{font-style:normal;background:light-dark(#ffe9b0,#5a4413);border-radius:8px;padding:1px 8px;font-weight:700;font-size:13px;line-height:1.45}.vs em:empty{display:none}
 .follow{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.follow svg{flex:none;width:48px;height:48px}.follow div{flex:1;min-width:0;line-height:1.45}.follow b{display:block;font-size:18px}.follow small{color:var(--soft);font-size:15px}.follow span{flex:none;background:#c13584;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.fst{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 20px;border:2px solid #ffffffb3;border-radius:22px;background:#0d2c3666;color:#fff;font:inherit;font-weight:700;cursor:pointer}.fst svg{width:20px;height:20px;fill:currentColor}.fst[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#3d2a00}
+.cb{color:#ffe08a}.fact .cmb{font-size:24px;font-weight:900;line-height:1.2;transform-origin:0 50%;animation:cmb .4s ease-out}@keyframes cmb{from{transform:scale(1.5);opacity:0}}@media(prefers-reduced-motion:reduce){.fact .cmb{animation:none}}
 .nwb{border:0;background:none;color:#fff;font:inherit;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 /* 主選單：玩遊戲、排行榜、我的 */
 .ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -6286,7 +6288,9 @@ function put(x,y,a){spot=[x,y];plane.setAttribute('transform',`translate(${x} ${
 function park(j){cancelAnimationFrame(anim);trail.setAttribute('d','M0 0');if(ST[j].air){only('air');return put(ST[j].x,ST[j].y,-20)}
 const l=Object.values(line).find(l=>l.stop.includes(j));only(l.kind);roll(l,l.at[j],l.at[j]?1:-1)}
 const ease=k=>k<.5?2*k*k:1-(2-2*k)**2/2;
-function run(T,step,done){const t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T));step(ease(k));k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
+// 快轉：只加速抽籤、搭車和轉輪盤，作答時間不變。對戰兩邊要同步，一律原速
+const sp=()=>!G.duel&&mem.get('fast',false)?4:1;
+function run(T,step,done){let t0=performance.now(),k=0;const f=t=>{k=Math.min(1,k+Math.max(0,t-t0)*sp()/T);t0=t;step(ease(k));k<1?anim=requestAnimationFrame(f):done()};anim=requestAnimationFrame(f)}
 // 本島最快路線：高鐵速度算台鐵的 3 倍，回傳 {legs:[{l:路線, a, b}], cost}
 function route(a,b){const best={[a]:{cost:0,legs:[]}},todo=new Set([a]);while(todo.size){const i=[...todo].sort((x,y)=>best[x].cost-best[y].cost)[0];todo.delete(i);if(i==b)break;
 for(const l of Object.values(line)){const k=l.stop.indexOf(i);if(k<0)continue;for(const j of[l.stop[k-1],l.stop[k+1]]){if(j==null)continue;
@@ -6297,11 +6301,11 @@ function trip(a,b){const A=ST[a].air,B=ST[b].air;const M=a==MZ||b==MZ;if(A&&B)re
 const [p,w]=(M?[0]:PORTS).map(p=>[p,A?route(p,b):route(a,p)]).sort((x,y)=>x[1].cost-y[1].cost)[0];return A?[{a,b:p},...w.legs]:[...w.legs,{a:p,b}]}
 // fit：整趟最多幾毫秒（對戰用，超過就加快）；on：回傳 false 時中止
 function travel(a,b,say,done,fit=0,on=()=>true){if(a==b||calm.matches){if(a!=b)say(`${ST[a].n} → ${ST[b].n}`);park(b);return done()}
-const legs=trip(a,b),took=g=>{if(!g.l)return 700+Math.hypot(ST[g.b].x-ST[g.a].x,ST[g.b].y-ST[g.a].y)*1.6;return 500+Math.abs(g.l.at[g.b]-g.l.at[g.a])*(g.l.kind=='hsr'?1.8:2.8)},all=legs.reduce((t,g)=>t+took(g)+350,0),z=fit&&all>fit?fit/all:1,next=n=>{if(!on())return;const g=legs[n];if(!g)return done();const A=ST[g.a],B=ST[g.b],end=()=>setTimeout(()=>next(n+1),(legs[n+1]?350:150)*z);trail.setAttribute('d','M0 0');
+const legs=trip(a,b),took=g=>{if(!g.l)return 700+Math.hypot(ST[g.b].x-ST[g.a].x,ST[g.b].y-ST[g.a].y)*1.6;return 500+Math.abs(g.l.at[g.b]-g.l.at[g.a])*(g.l.kind=='hsr'?1.8:2.8)},all=legs.reduce((t,g)=>t+took(g)+350,0),z=fit&&all>fit?fit/all:1,next=n=>{if(!on())return;const g=legs[n];if(!g)return done();const A=ST[g.a],B=ST[g.b],end=()=>setTimeout(()=>next(n+1),(legs[n+1]?350:150)*z/sp());trail.setAttribute('d','M0 0');
 const nm=j=>!g.l&&j==0?'台北松山':ST[j].n;say(`${n?'轉乘':'搭'}${g.l?g.l.name:'飛機'}，${nm(g.a)} → ${nm(g.b)}`);
 if(!g.l){const D=Math.hypot(B.x-A.x,B.y-A.y),ms=took(g)*z;only('air');trail.setAttribute('d',`M${A.x} ${A.y}Q${(A.x+B.x)/2} ${(A.y+B.y)/2-D*.22} ${B.x} ${B.y}`);const l=trail.getTotalLength();
-Snd.fire('air',ms);return run(ms,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
-const x=g.l.at[g.a],y=g.l.at[g.b],ms=took(g)*z;only(g.l.kind);Snd.fire(g.l.kind,ms);run(ms,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
+Snd.fire('air',ms/sp());return run(ms,k=>{const d=k*l,p=trail.getPointAtLength(d),u=trail.getPointAtLength(Math.max(0,d-2)),v=trail.getPointAtLength(Math.min(l,d+2));put(p.x,p.y,Math.atan2(v.y-u.y,v.x-u.x)*180/Math.PI)},end)}
+const x=g.l.at[g.a],y=g.l.at[g.b],ms=took(g)*z;only(g.l.kind);Snd.fire(g.l.kind,ms/sp());run(ms,k=>roll(g.l,x+(y-x)*k,Math.sign(y-x)),end)};next(0)}
 
 // 縣市合併前的紀念章（舊編號 13 嘉義市、17 新竹縣）換算成新編號
 if(!mem.get('stamps2',0)){const was=[0,1,2,3,4,5,6,7,8,9,10,11,12,3,13,14,15,1,16,17,18,19];mem.set('stamps2',[...new Set(mem.get('stamps',[]).map(i=>was[i]))])}
@@ -6647,7 +6651,7 @@ app.append(d);let c='';d.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>
 function prac(j,c){const seen=mem.get('used3',{})[j]||[],all=mix(ST[j].q.map((q,k)=>k).filter(k=>ST[j].q[k][7]==c)),list=[...all.filter(k=>!seen.includes(k)),...all.filter(k=>seen.includes(k))].slice(0,TURNS);
 G={scr:'q',mode:'prac',was:G.mode=='prac'?G.was:G.mode,lv:G.lv,timed:false,type:c,list,tour:list.map(()=>j),qs:ST.map(()=>0),ord:ST.map(()=>[1,2,3,4]),i:0,res:[],score:0,hints:2,left:LAP,hid:[]};park(j);pracQ()}
 function pracQ(){const j=here();G.qs[j]=G.list[G.i];G.ord[j]=mix([1,2,3,4]);Object.assign(G,{scr:'q',type:cur()[7],pick:null,hid:[]});park(j);show()}
-const pracOut=()=>{const wb=G.mode=='wb';park(0);G={scr:'home',tab:wb?'play':'me',timed:G.was!='free',mode:G.was,lv:G.lv};show();wb?scrollTo(0,0):toAtlas()};
+const pracOut=()=>{const wb=G.mode!='prac';park(0);G={scr:'home',tab:wb?'play':'me',timed:G.was!='free',mode:G.was,lv:G.lv};show();wb?scrollTo(0,0):toAtlas()};
 const missList=miss=>miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[x.k??G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,x.k??G.qs[x.i])}</li>`}).join('')}</ul></div>`:'';
 function pracEnd(){const j=here(),c=G.type,n=atN(j,c),k=medOf(n),r=right(),miss=G.res.filter(x=>!x.ok);G.fresh??=achCheck();G.lvh??=lvEnd();
 m.innerHTML=`<div class="panel"><h2 tabindex="-1">圖鑑練習：${ST[j].n}「${TYPE.find(T=>T[0]==c)[1]}」</h2><p class="lead1" style="margin:0">這次答對 <b>${r}</b> 題，共 ${G.tour.length} 題</p><div class="xb" aria-hidden="true"><i style="width:${Math.min(100,n/MED[Math.min(2,k)]*100)}%"></i></div><p style="margin:0">${k==3?`累積 ${n} 題，三枚獎章都拿到了！`:`累積 ${n} 題，再 ${MED[k]-n} 題拿到${MEDN[k+1]}`}</p><div class="two"><button class="go" id="again">再練一次</button><button class="ghost" id="home">回到圖鑑</button></div></div>${G.lvh}${achFresh(G.fresh)}${missList(miss)}`;
@@ -6668,6 +6672,14 @@ const wbPanel=()=>{const L=wbOpen().sort((a,b)=>wbAt(a[1])-wbAt(b[1])),n=wbDue()
 function wbEnd(){const r=right(),n=G.tour.length,more=wbDue().length;G.fresh??=achCheck();G.lvh??=lvEnd();
 m.innerHTML=`<div class="panel"><h2 tabindex="-1">錯題本</h2><p class="lead1" style="margin:0">這次討回 <b>${r}</b> 題，共 ${n} 題</p>${G.got?`<p style="margin:0">${G.got} 題三次都答對，正式收服！</p>`:''}<p style="margin:0">${more?`還有 ${more} 題等著你。`:'今天的錯題都處理完了。'}</p><div class="two">${more?'<button class="go" id="again">繼續討回</button>':''}<button class="${more?'ghost':'go'}" id="home">回到首頁</button></div></div>${G.lvh}${nextPanel()}${achFresh(G.fresh)}${missList(G.res.filter(x=>!x.ok))}`;
 if(more)$('#again').onclick=wbGo;$('#home').onclick=pracOut;$('h2').focus({preventScroll:true});scrollTo(0,0)}
+
+/* ---------- 馬上重練：結算後把這局答錯的題目再答一次。只是練習，不給分數和經驗值，也不動錯題本和統計 ---------- */
+function redo(L){const was=G.mode=='redo'?G.was:G.mode;G={scr:'q',mode:'redo',was,lv:G.lv,timed:false,list:L.map(x=>x[1]),tour:L.map(x=>x[0]),qs:ST.map(()=>0),ord:ST.map(()=>[1,2,3,4]),i:0,res:[],score:0,hints:0,left:LAP,hid:[]};pracQ();scrollTo(0,0)}
+const redoBtn=n=>n?`<button class="go" id="redo" type="button">馬上重練這 ${n} 題</button><p class="hint" style="margin:0">只是練習，不影響分數。明天錯題本還是會再考你一次。</p>`:'';
+const wireRedo=miss=>{const b=$('#redo'),L=miss.map(x=>[x.i,x.k??G.qs[x.i]]);if(b)b.onclick=()=>redo(L)};
+function redoEnd(){const miss=G.res.filter(x=>!x.ok),n=G.tour.length;
+m.innerHTML=`<div class="panel"><h2 tabindex="-1">${miss.length?'重練完成':'全部答對了！'}</h2><p class="lead1" style="margin:0">這次答對 <b>${n-miss.length}</b> 題，共 ${n} 題</p><p style="margin:0">明天錯題本還會再考你一次，看你記不記得。</p><div class="two">${miss.length?`<button class="go" id="redo">再練 ${miss.length} 題</button>`:''}<button class="${miss.length?'ghost':'go'}" id="home">回到首頁</button></div></div>${missList(miss)}`;
+wireRedo(miss);$('#home').onclick=pracOut;$('h2').focus({preventScroll:true});scrollTo(0,0)}
 
 /* ---------- 回訪統計：每台裝置每天第一次答題時，把當天的幾個計數各加 1。只有人數，不記是誰 ---------- */
 // vd＝{f 第一次玩的日期, d 最近 8 天玩過的日期, n 已經送出的日期}，只留在裝置上，登出也不清，才不會重複算
@@ -6746,7 +6758,10 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月26日',[['錯題本','答錯的題目會在 1 天、3 天、7 天後回來找你，三次都答對就收服，拿 30 經驗值。','11:28'],
+const LOG=[['12月26日',[['快轉','抽籤、搭車和轉輪盤的畫面多了「快轉」，按一下就能更快開始答題。作答時間不變，對戰維持原速。','11:53'],
+['馬上重練','玩完一局，答錯的題目可以馬上再練一次。只是練習，不影響分數。','11:53'],
+['連續答對提示','連續答對 3 題以上，畫面會顯示你連對了幾題。','11:53'],
+['錯題本','答錯的題目會在 1 天、3 天、7 天後回來找你，三次都答對就收服，拿 30 經驗值。','11:28'],
 ['平安符','每日挑戰每連續 7 天拿一張，最多兩張。漏玩一天會自動用掉，連續天數不會斷。','11:28'],
 ['明日預告','玩完就能先看到明天的每日挑戰會去哪幾個縣市。第一次來的玩家，首頁也變簡單了。','11:28'],
 ['題庫增加到 5,996 題','一次加了 2,796 題，每個縣市和「什麼都考」都有，會優先抽你沒看過的。今天的每日挑戰不變。','01:48']]],
@@ -7087,7 +7102,11 @@ return{fire,level,get ac(){return ac},get out(){return out}}})();
 const here=()=>G.tour[G.i],cur=()=>ST[here()].q[G.qs[here()]],right=()=>G.res.filter(r=>r.ok).length;
 const stamps=got=>`<ul class="stamps">${ORDER.map(i=>[ST[i],i]).map(([s,i])=>`<li class="${got.includes(i)?'got':''}" ${vars(s)}><svg viewBox="0 0 84 84" class="ic" role="img" aria-label="${s.s}${got.includes(i)?'，已收集':'，未收集'}"><circle cx="42" cy="42" r="39" fill="${got.includes(i)?'light-dark(#e2f1f2,#1d4753)':'none'}" stroke="var(--a)" stroke-width="3" ${got.includes(i)?'':'stroke-dasharray="6 5"'}/>${icon(s,17,16,50)}</svg>${s.s}</li>`).join('')}</ul>`;
 const signNow=()=>`<div class="sign"><div class="big">${ST[here()].n}</div><div><span>${ST[here()].c}</span><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div></div>`;
-const qtop=()=>`<div class="qtop"><div><div class="plate"><b>${ST[here()].n}</b><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div><strong>${G.score} 分<small>答對 ${right()} 題</small></strong></div><ol class="prog" aria-hidden="true">${G.tour.map((_,k)=>`<li class="${G.res[k]?G.res[k].ok?'y':'n':k==G.i?'c':''}"></li>`).join('')}</ol></div>`;
+const qtop=()=>`<div class="qtop"><div><div class="plate"><b>${ST[here()].n}</b><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div><strong>${G.score} 分<small>${combo()>2?`<span class="cb">連對 ${combo()} 題</span>`:`答對 ${right()} 題`}</small></strong></div><ol class="prog" aria-hidden="true">${G.tour.map((_,k)=>`<li class="${G.res[k]?G.res[k].ok?'y':'n':k==G.i?'c':''}"></li>`).join('')}</ol></div>`;
+// 連對：這一局最後連續答對幾題
+const combo=()=>G.res.length-1-G.res.findLastIndex(x=>!x.ok);
+const fastBtn=()=>calm.matches?'':`<button class="fst" id="fst" type="button" aria-pressed="${mem.get('fast',false)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>${mem.get('fast',false)?'快轉中':'快轉'}</span></button>`;
+const wireFast=()=>{const b=$('#fst');if(b)b.onclick=()=>{const on=!mem.get('fast',false);mem.set('fast',on);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'快轉中':'快轉'}};
 const hud=()=>`<div class="hud"><span>答對 ${right()} 題</span><span>${G.score} 分</span></div>`;
 
 // 看過的題目記在 used3（{地點:[題號]}）。抽地點和轉輪盤都先挑還有新題目的，全部看完才重來
@@ -7097,9 +7116,9 @@ function freshType(){const j=here();let a=unseen(j,G.lv);if(!a.length){const u=m
 const c=mix(new Set(a.map(k=>ST[j].q[k][7])))[0];return TYPE.findIndex(T=>T[0]==c)}
 function start(){if(G.mode=='day')return dayStart();const qs=ST.map(()=>0),all=mix(ST.keys()),has=all.filter(j=>unseen(j,G.lv).length),go=[...has,...all.filter(j=>!has.includes(j))].slice(0,TURNS);
 G={scr:'go',lv:G.lv,mode:G.mode,tour:mix(go),timed:G.timed,i:0,qs,ord:ST.map(()=>mix([1,2,3,4])),res:[],score:0,hints:2,left:LAP,hid:[]};park(0);draw()}
-const drill=()=>G.mode=='prac'||G.mode=='wb';// 不搭車、不轉輪盤，一題接一題
+const drill=()=>G.mode=='prac'||G.mode=='wb'||G.mode=='redo';// 不搭車、不轉輪盤，一題接一題
 function answer(p){if(G.duel)return duelAnswer(p);if(G.scr!='q'||G.hid.includes(p))return;const ok=p===1,gain=ok?100+(G.timed?Math.ceil(G.left)*5:0):0;
-G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p,k:G.qs[here()]});G.scr='a';Snd.fire(ok?'ok':'no');if(ok)Snd.fire('stamp');
+G.pick=p;G.gain=gain;G.score+=gain;G.res.push({i:here(),ok,p,k:G.qs[here()]});G.scr='a';Snd.fire(ok?'ok':'no');if(G.mode=='redo')return show();if(ok)Snd.fire('stamp');
 if(ok){const b=new Set(mem.get('stamps2',[]));b.add(here());mem.set('stamps2',[...b]);tally(cur())}note(ok,G.pick);
 if(G.mode=='day'){dayLog(p,gain);if(G.i==G.tour.length-1)dayEnd()}
 else if(drill()){if(G.i==G.tour.length-1)played(G.mode)}
@@ -7109,15 +7128,15 @@ G.i++;if(drill())return pracQ();G.scr='go';draw()}
 // 抽籤：光點在還沒去過的地點之間跳動，慢慢停在抽中的地方，再出發前往
 function draw(){show();const pool=G.tour.slice(0,G.i),rest=[...ST.keys()].filter(j=>!pool.includes(j)),to=here(),from=G.i?G.tour[G.i-1]:0,big=$('#pick'),hops=calm.matches?0:15;let last=-1,k=0;
 const light=j=>{stops.forEach((e,i)=>e.classList.toggle('pick',i==j));big.textContent=ST[j].n;last=j};
-const hop=()=>{if(k++<hops){Snd.fire('hop');light(mix(rest.filter(j=>j!=last&&(k<hops||j!=to)))[0]??to);setTimeout(hop,60+k*k*1.3)}
-else{light(to);Snd.fire('land');$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');travel(from,to,s=>$('#told').textContent=s,arrive)},800)}};hop()}
+const hop=()=>{if(k++<hops){Snd.fire('hop');light(mix(rest.filter(j=>j!=last&&(k<hops||j!=to)))[0]??to);setTimeout(hop,(60+k*k*1.3)/sp())}
+else{light(to);Snd.fire('land');$('#told').textContent=`抽到${ST[to].n}，${ST[to].c}`;setTimeout(()=>{app.classList.remove('draw');travel(from,to,s=>$('#told').textContent=s,arrive)},800/sp())}};hop()}
 function arrive(){G.scr='spin';G.type=null;show()}
 // 轉輪盤：先隨機決定類型，再讓輪盤停在那一格，最後從該地點、難度、類型抽一題（沒看過的優先）
 let turning=false;
 function spin(){if(G.scr!='spin'||turning)return;turning=true;const k=G.mode=='day'?TYPE.findIndex(T=>T[0]==G.types[G.i]):freshType();turnWheel(k,3200,()=>{turning=false;ask(TYPE[k][0])},900)}
-function turnWheel(k,ms,done,hold=0,on=()=>true){const T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),t0=performance.now(),D=calm.matches?1:ms;let peg=0;
-const f=t=>{if(!on())return;const p=Math.min(1,Math.max(0,(t-t0)/D));const deg=end*(1-(1-p)**3);wh.setAttribute('transform',`rotate(${deg})`);if((deg/24|0)!=peg){peg=deg/24|0;Snd.fire('peg')}if(p<1)return requestAnimationFrame(f);
-$('#type').textContent=`轉到「${T[1]}」`;Snd.fire('land');setTimeout(done,hold)};requestAnimationFrame(f)}
+function turnWheel(k,ms,done,hold=0,on=()=>true){const T=TYPE[k],step=360/TYPE.length,end=360*5-k*step+(Math.random()-.5)*step*.7,wh=$('#wh'),D=calm.matches?1:ms;let peg=0,t0=performance.now(),p=0;
+const f=t=>{if(!on())return;p=Math.min(1,p+Math.max(0,t-t0)*sp()/D);t0=t;const deg=end*(1-(1-p)**3);wh.setAttribute('transform',`rotate(${deg})`);if((deg/24|0)!=peg){peg=deg/24|0;Snd.fire('peg')}if(p<1)return requestAnimationFrame(f);
+$('#type').textContent=`轉到「${T[1]}」`;Snd.fire('land');setTimeout(done,hold/sp())};requestAnimationFrame(f)}
 function ask(c){if(G.mode=='day'){G.type=c;G.scr='q';G.left=LAP;G.hid=[];G.pick=null;dayLog(0,0);return show()}
 const j=here(),pick=mix(unseen(j,G.lv).filter(k=>ST[j].q[k][7]==c))[0];saw(j,pick);
 G.qs[j]=pick;G.type=c;G.scr='q';G.left=LAP;G.hid=[];G.pick=null;show()}
@@ -7160,16 +7179,16 @@ ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlen
 m.querySelectorAll('[name=lv]').forEach(r=>r.onchange=()=>{G.lv=+r.value;mem.set('lv',G.lv);lvUI()});
 m.querySelectorAll('[name=t]').forEach(r=>r.onchange=()=>{G.mode=r.value;mem.set('mode',G.mode);modeUI()});$('#start').onclick=begin;$('#friend').onclick=()=>begin(true);if(LIVE)$('#nick').oninput=e=>G.nk=e.target.value;if(LIVE)$('#nick').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)begin()};modeUI();cupHome();townHome()}
 wireNav();wireG();honBox();honors()}
-else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div></div>`}
-else if(s=='spin'){m.innerHTML=qtop()+wheel();$('#type').focus({preventScroll:true});setTimeout(spin,500);if(narrow.matches)scrollTo(0,0)}
+else if(s=='go'){m.innerHTML=hud()+`<div class="sign"><div class="big" id="pick" aria-hidden="true">？</div><div><span id="told" role="status">抽籤中</span><span>第 ${G.i+1} 題，共 ${G.tour.length} 題</span></div></div>${fastBtn()}`;wireFast()}
+else if(s=='spin'){m.innerHTML=qtop()+wheel()+fastBtn();$('#type').focus({preventScroll:true});setTimeout(spin,500/sp());wireFast();if(narrow.matches)scrollTo(0,0)}
 else if(s=='q'||s=='a'){const ty=TYPE.find(T=>T[0]==G.type);const q=cur(),A=s=='a',ok=A&&G.pick===1;
 m.innerHTML=qtop()+`<div class="panel">${G.timed&&!A?`<div class="tm"><div class="bar" role="img" aria-label="剩餘時間"><i style="width:${G.left/LAP*100}%"></i></div><b aria-hidden="true">${Math.ceil(G.left)}</b></div>`:''}
 <div><span class="chip" style="background:${ty[2]}">${ty[1]}</span><h2 tabindex="-1">${q[0]}</h2></div><div class="opts">${G.ord[here()].map((o,k)=>`<button data-o="${o}" class="${G.hid.includes(o)?'hid':''} ${A&&o==1?'ok':A&&o==G.pick?'no':''}" ${A||G.hid.includes(o)?'disabled':''}><b>${k+1}</b>${q[o]}${A&&o==1?'<em>正確答案</em>':A&&o==G.pick?'<em>你的答案</em>':''}</button>`).join('')}</div>
-${A?`<div class="fact ${ok?'y':''}" role="status"><b>${ok?G.mode=='wb'?wbStep()>2?`收服了！+${WBX} 經驗值`:`答對了，${GAP[wbStep()]} 天後再來一次`:`答對了，+${G.gain} 分，收集到「${ST[here()].s}」紀念章`:G.pick?'答錯了':'時間到'}</b><p>${q[5]}</p><p class="hint">${ok?`圖鑑：${atText(here(),q[7])}`:'已收進錯題本，明天會回來找你。'}</p>${repBtn(here(),G.qs[here()])}</div><div class="row"><button class="go" id="next">${G.i==G.tour.length-1?'看成績':drill()?'下一題':'抽下一個地方'}</button>${drill()&&G.i<G.tour.length-1?'<button class="ghost" id="pout">結束練習</button>':''}</div>`
-:G.mode=='wb'?'':`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>求助：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
+${A?`<div class="fact ${ok?'y':''}" role="status">${ok&&combo()>2?`<strong class="cmb">連續答對 ${combo()} 題！</strong>`:''}<b>${G.mode=='redo'&&G.pick?ok?'這次答對了！':'還是答錯了':ok?G.mode=='wb'?wbStep()>2?`收服了！+${WBX} 經驗值`:`答對了，${GAP[wbStep()]} 天後再來一次`:`答對了，+${G.gain} 分，收集到「${ST[here()].s}」紀念章`:G.pick?'答錯了':'時間到'}</b><p>${q[5]}</p>${G.mode=='redo'?'':`<p class="hint">${ok?`圖鑑：${atText(here(),q[7])}`:'已收進錯題本，明天會回來找你。'}</p>`}${repBtn(here(),G.qs[here()])}</div><div class="row"><button class="go" id="next">${G.i==G.tour.length-1?'看成績':drill()?'下一題':'抽下一個地方'}</button>${drill()&&G.i<G.tour.length-1?'<button class="ghost" id="pout">結束練習</button>':''}</div>`
+:G.mode=='wb'||G.mode=='redo'?'':`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>求助：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
 if(A){const b=$('#next');b.onclick=next;if($('#pout'))$('#pout').onclick=pracOut;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 else{if($('#hint'))$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
-else if(G.mode=='prac')pracEnd();else if(G.mode=='wb')wbEnd();
+else if(G.mode=='prac')pracEnd();else if(G.mode=='redo')redoEnd();else if(G.mode=='wb')wbEnd();
 else{const r=right(),miss=G.res.filter(x=>!x.ok),day=G.mode=='day',fresh=G.fresh??=achCheck(),lvh=G.lvh??=lvEnd();old=false;
 const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
 m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${title()||RANK(r)}，${G.score} 分，${label()}，答對 ${r} 題，共 ${G.tour.length} 題"></div>
@@ -7177,10 +7196,10 @@ m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="�
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
 <p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
 <div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>
-${G.timed?gbn(true):''}${G.mode=='week'&&LIVE?'<div class="panel" id="cpe" hidden></div><div class="panel" id="twe" hidden></div>':''}${lvh}${morePanel()}${nextPanel()}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
+${G.timed?gbn(true):''}${G.mode=='week'&&LIVE?'<div class="panel" id="cpe" hidden></div><div class="panel" id="twe" hidden></div>':''}${miss.length?`<div class="panel">${redoBtn(miss.length)}</div>`:''}${lvh}${morePanel()}${nextPanel()}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
-if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();wireG();if(day)countdown();beat();townEnd();cupEnd();if(G.timed)almost(day);if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
+if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();wireRedo(miss);wireG();if(day)countdown();beat();townEnd();cupEnd();if(G.timed)almost(day);if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
 place()}
 
 let last=performance.now();
