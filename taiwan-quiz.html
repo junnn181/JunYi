@@ -6746,9 +6746,9 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月26日',[['錯題本','答錯的題目會在 1 天、3 天、7 天後回來找你，三次都答對就收服，拿 30 經驗值。','11:50'],
-['平安符','每日挑戰每連續 7 天拿一張，最多兩張。漏玩一天會自動用掉，連續天數不會斷。','11:50'],
-['明日預告','玩完就能先看到明天的每日挑戰會去哪幾個縣市。第一次來的玩家，首頁也變簡單了。','11:50'],
+const LOG=[['12月26日',[['錯題本','答錯的題目會在 1 天、3 天、7 天後回來找你，三次都答對就收服，拿 30 經驗值。','11:28'],
+['平安符','每日挑戰每連續 7 天拿一張，最多兩張。漏玩一天會自動用掉，連續天數不會斷。','11:28'],
+['明日預告','玩完就能先看到明天的每日挑戰會去哪幾個縣市。第一次來的玩家，首頁也變簡單了。','11:28'],
 ['題庫增加到 5,996 題','一次加了 2,796 題，每個縣市和「什麼都考」都有，會優先抽你沒看過的。今天的每日挑戰不變。','01:48']]],
 ['12月25日',[['賽前集訓和集合連結','12/26 到 12/31 每天打一場蓋一格，蓋滿 5 格拿稱號「開戰先鋒」。每個縣市也有自己的集合連結，還能設定開打提醒。','15:37'],
 ['錦標賽獎勵公布','參戰就有經驗值，前三名縣市還有稱號。「第一屆元老」只有 1 月拿得到。','15:11'],
