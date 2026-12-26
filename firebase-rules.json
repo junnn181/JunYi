@@ -268,6 +268,15 @@
         ".validate": "newData.isNumber() && $k.matches(/^[0-9]{7}$/) && (now - now % 180000) / 180000 + '' === $k"
       }
     },
+    "back": {
+      "$d": {
+        ".read": true,
+        "$k": {
+          ".write": "newData.exists() && newData.val() === (data.exists() ? data.val() : 0) + 1",
+          ".validate": "newData.isNumber() && $k.matches(/^(play|new|back1|back7|new1|new7|run3)$/) && 'd' + ((now + 28800000) - (now + 28800000) % 86400000) / 86400000 === $d"
+        }
+      }
+    },
     "gid": {
       "$uid": {
         ".read": true,
