@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <title>台灣知識王</title>
+<script>
+// 在 LINE、IG、Threads、FB 等 App 裡面打開時，改用手機的瀏覽器。LINE 認得 openExternalBrowser=1，沒在這裡玩過的人直接轉過去；其他 App 要玩家自己按，見 extDlg
+const EXT=(()=>{const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA),line=/ Line\//.test(UA),first=location.href,inApp=location.hostname.endsWith('github.io')&&(/ Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger|; wv\)/i.test(UA)||ios&&!/Safari\//.test(UA)&&!navigator.standalone);// Barcelona 是 Threads；後兩項是其他 App 內建瀏覽器的共同特徵
+const ext=u=>{u=new URL(u);u.searchParams.set('openExternalBrowser','1');return u.href};let played=true;try{played=['pd','nick','acct'].some(k=>localStorage['twquiz.'+k])}catch{}
+if(inApp&&line&&!played&&!/openExternalBrowser=1/.test(first))location.replace(ext(first));
+return{inApp,played,ext,first,open(u){const e=encodeURIComponent;if(line)location.href=ext(u);else if(!ios)location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;S.browser_fallback_url='+e(u)+';end';
+else if(/Instagram/.test(UA))location.href='instagram://extbrowser/?url='+e(u);else if(/FBAN|FBAV|Barcelona|Threads/.test(UA))window.open('x-safari-'+u);else location.href='x-safari-'+u}}})();
+</script>
 <meta name="claude:search" content="台灣知識問答小遊戲。隨機抽一個縣市，搭高鐵、火車或飛機過去，轉盤決定題目類型後作答，有三種難度、音樂音效和紀念章。結束時產生成績圖卡，可以分享到社群。A Taiwan trivia quiz game with an illustrated map, a topic wheel and a shareable score card.">
 <meta name="claude:search" content="台灣知識問答小遊戲。每題先從全台各縣市隨機抽一個，搭高鐵、台鐵或飛機過去後轉輪盤決定類型，回答當地的地理、歷史、美食、文化或景點選擇題，答對收集紀念章，可選三種難度，一局十題。插畫風台灣地圖，海洋藍綠色配橘色。Taiwan trivia quiz game with a random location draw.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6413,7 +6421,7 @@ btn.disabled=false;if(c==null||!btn.isConnected)return;const x=L.find(x=>x.c==c)
 function picDlg(btn,ttl,T,pic,text,alt,file){let i=0,url='',blob;const d=document.createElement('dialog');d.setAttribute('aria-labelledby','tst');
 d.innerHTML=`<form method="dialog" class="tsf"><h3 id="tst">${ttl}</h3><img width="1080" height="1350" alt=""><button class="ghost" type="button" id="tsn">換一句</button><div class="two"><a class="go" id="tsa" target="_blank" rel="noopener">發到 Threads</a><button class="ghost" type="button" id="tsi" hidden>分享圖片</button><button class="ghost" type="button" id="tsv">儲存圖片</button></div><p class="hint" role="status" id="tsm">Threads 不能直接帶圖，先存圖再加進去。</p><button class="ghost">關閉</button></form>`;
 app.append(d);const q=s=>d.querySelector(s);
-const draw=async()=>{const k=i,b=await pic(k);if(k!=i||!d.isConnected)return;blob=b;URL.revokeObjectURL(url);url=URL.createObjectURL(b);q('img').src=url;q('img').alt=alt(k);q('#tsa').href='https://www.threads.net/intent/post?text='+encodeURIComponent(text(i))+'%20'+encodeURIComponent(SITE.url);const f=new File([b],file,{type:'image/png'});if(navigator.canShare?.({files:[f]})){q('#tsi').hidden=false;q('#tsi').onclick=()=>navigator.share({files:[f],text:text(i)+' '+SITE.url}).catch(()=>{})}};
+const draw=async()=>{const k=i,b=await pic(k);if(k!=i||!d.isConnected)return;blob=b;URL.revokeObjectURL(url);url=URL.createObjectURL(b);q('img').src=url;q('img').alt=alt(k);q('#tsa').href='https://www.threads.net/intent/post?text='+encodeURIComponent(text(i))+'%20'+encodeURIComponent(SITE.url);const f=new File([b],file,{type:'image/png'});if(navigator.canShare?.({files:[f]})){q('#tsi').hidden=false;q('#tsi').onclick=()=>navigator.share({files:[f],text:text(i)+' '+(SITE==SITES.pages?EXT.ext(SITE.url):SITE.url)}).catch(()=>{})}};
 q('#tsn').onclick=()=>{i=(i+1)%T.length;draw()};q('#tsv').onclick=()=>{if(!blob)return;const a=document.createElement('a');a.href=url;a.download=file;a.click();q('#tsm').textContent='圖片已儲存。沒看到的話，長按上面的圖也可以存。'};
 d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>{d.remove();URL.revokeObjectURL(url);if(btn.isConnected)btn.focus({preventScroll:true})};d.showModal();draw()}
 async function drawTown(L,X,mine,line,N){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',n=ST[X.c].n,nick=mem.get('nick','')?pub(mem.get('nick',''),mem.get('acct',null)?.uid):'';
@@ -6472,7 +6480,7 @@ const cupArmy=async X=>{if(!X.k)try{X.L=await townSum(monNo())}catch{}return X};
 const cupVs=(X,x,c)=>{const S=X.R.at(-1).s,W=t=>X.L?.find(y=>y.c==t),A=[...x.t].sort((a,b)=>(b==c)-(a==c));return`<div class="cvs">${A.map(t=>`<div class="${t==c?'me':''}"><b>${ST[t].n}</b>${X.k?`<span>${A.length>2?cupPt(S,t).replace('平均 ',''):cupPt(S,t)}</span><small>${+S[t]?.n||0} 人參戰</small>`:W(t)?.n?`<span>${W(t).n} 人</span><small>平均 ${fmt(W(t).a)} 分</small>`:''}</div>`).join(A.length==2?'<i>VS</i>':'')}</div>`};
 const cupSay=(X,x,c)=>{if(X.k||!X.L)return'';const f=t=>X.L.find(y=>y.c==t),o=x.t.find(t=>t!=c),a=f(c),b=f(o),n=ST[c].n,O=ST[o].n;return`<p class="hint">上面是${monText(monNo())}縣市大戰的人數和平均。${a.n<b.n?`${n}比${O}少 ${b.n-a.n} 人，快去找同鄉。`:a.a<b.a?`${n}人比較多，但平均輸 ${fmt(b.a-a.a)} 分，趁現在練。`:`${n}現在占上風，別大意。`}</p>`};
 // 縣市集合連結：…/tw/tainan 是有預覽圖的小頁面，會轉到 taiwan-quiz.html?tainan。還沒選縣市的人點進來就先幫他選好，已經選過的不會被改掉
-const SLUG='taipei hsinchu taichung chiayi tainan kaohsiung pingtung taitung hualien yilan matsu kinmen penghu newtaipei keelung taoyuan miaoli changhua nantou yunlin'.split(' '),joinUrl=c=>'https://junnn181.github.io/JunYi/tw/'+SLUG[c];
+const SLUG='taipei hsinchu taichung chiayi tainan kaohsiung pingtung taitung hualien yilan matsu kinmen penghu newtaipei keelung taoyuan miaoli changhua nantou yunlin'.split(' '),joinUrl=c=>EXT.ext('https://junnn181.github.io/JunYi/tw/'+SLUG[c]);
 let from=(q=>SLUG.findIndex(s=>q.has(s)))(new URLSearchParams(location.search));
 const joinIn=()=>{if(from>=0&&townOf()==null&&mem.get('tno',null)!=from)townSet(from)};
 function joinHome(X){const b=$('#tjn');if(!b||from<0||mem.get('tno',null)==from)return;const n=ST[from].n,c=townOf(),me=c==from,x=X.alive.includes(from)?cupMine(X,from):null,U=x?x.t.filter(t=>t!=from).map(t=>ST[t].n).join('、'):'';if(c==null)return;
@@ -6725,11 +6733,17 @@ let saving=0,savedAs='';
 async function cloudPut(){const uid=google()&&mem.get('acct',null).uid;if(!uid)return;const v={n:mem.get('nick',''),p:JSON.stringify(pack())},k=uid+JSON.stringify(v);if(k==savedAs)return;await dbPut('users/'+uid,{...v,t:NOW});savedAs=k}
 function cloudSave(){if(!google())return;clearTimeout(saving);saving=setTimeout(()=>{cloudPut().catch(()=>{});lvPut()},1200)}
 async function cloudPull(){const uid=google()&&mem.get('acct',null).uid;if(!uid)return;const c=await dbAuth('users/'+uid);if(mem.get('acct',null)?.uid!=uid)return;if(c){unpack(JSON.parse(c.p));if(c.n)mem.set('nick',c.n)}cloudSave();return c}
+// 在 App 裡面打開時的提示。沒有 btn 是剛進來，有 btn 是按了登入。還沒加入的對戰邀請會把房號一起帶過去
+function extDlg(btn){const u=G.inv?EXT.first:location.href,d=document.createElement('dialog');d.setAttribute('aria-labelledby','xt');
+d.innerHTML=`<form method="dialog"><h3 id="xt">請用手機的瀏覽器玩</h3><p>${btn?'':G.inv?'朋友邀請你來對戰！':''}你現在是在 App 裡面打開遊戲，這裡不能登入 Google。改用 Safari 或 Chrome 就可以。</p>${EXT.played||btn?'<p class="q">你在這裡玩過的進度還在，但不會帶到瀏覽器，那邊會從新的 ID 開始。想用原本的進度，就回到這裡玩。</p>':''}<button class="go" type="button" id="xo">用瀏覽器打開</button><p class="hint" role="status" id="xm">沒有反應？按畫面角落的「⋯」，選「在瀏覽器開啟」，或複製連結貼到瀏覽器。</p><div class="two"><button class="ghost" type="button" id="xc">複製連結</button><button class="ghost">${btn?'取消':'先在這裡玩'}</button></div></form>`;
+app.append(d);const q=x=>d.querySelector(x);q('#xo').onclick=()=>EXT.open(u);
+q('#xc').onclick=async()=>{try{await navigator.clipboard.writeText(u);q('#xm').textContent='已複製，打開 Safari 或 Chrome 貼上就可以了。'}catch{q('#xm').innerHTML='<textarea rows="3" readonly aria-label="遊戲連結"></textarea>';const a=q('textarea');a.value=u;a.select()}};
+d.onclose=()=>{try{sessionStorage['twquiz.stay']=1}catch{}d.remove();if(btn?.isConnected)btn.focus({preventScroll:true})};d.showModal()}
 // 登入視窗。先載入 Firebase 登入套件，按下按鈕才能馬上開 Google 視窗，不會被瀏覽器擋掉
-function login(btn){const d=document.createElement('dialog');d.setAttribute('aria-labelledby','gt');const UA=navigator.userAgent,inApp=/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger|; wv\)/i.test(UA)||/iPhone|iPad|iPod/.test(UA)&&!/Safari\//.test(UA)&&!navigator.standalone;// Barcelona 是 Threads；後兩項是其他 App 內建瀏覽器的共同特徵
-d.innerHTML=`<form><h3 id="gt">綁定 Google 帳號</h3><p>綁定後成績才會出現在排行榜。ID、牌位、稱號、紀念章、成就和數據會跟著你的 Google 帳號，換手機或清除瀏覽器資料也找得回來。</p><p class="q">遊戲管理者看得到你的 Google 名稱和電子郵件，其他玩家看不到。</p><p role="status" id="gs">${inApp?'Google 不允許在 Threads、IG、LINE 或 FB 裡面登入。請從選單改用 Safari 或 Chrome 打開這個網頁再登入。這裡的進度不會自動帶過去，在那邊會從新的 ID 開始。':'準備中'}</p><div class="row"><button class="go" disabled ${inApp?'hidden':''}>用 Google 登入</button><button class="ghost" type="button">取消</button></div></form>`;
+function login(btn){if(EXT.inApp)return extDlg(btn);const d=document.createElement('dialog');d.setAttribute('aria-labelledby','gt');
+d.innerHTML=`<form><h3 id="gt">綁定 Google 帳號</h3><p>綁定後成績才會出現在排行榜。ID、牌位、稱號、紀念章、成就和數據會跟著你的 Google 帳號，換手機或清除瀏覽器資料也找得回來。</p><p class="q">遊戲管理者看得到你的 Google 名稱和電子郵件，其他玩家看不到。</p><p role="status" id="gs">準備中</p><div class="row"><button class="go" disabled>用 Google 登入</button><button class="ghost" type="button">取消</button></div></form>`;
 app.append(d);const go=d.querySelector('.go'),no=d.querySelector('.ghost'),say=t=>{d.querySelector('#gs').textContent=t};let A,auth,fb,known=false;
-d.onclose=()=>{d.remove();try{auth?.signOut().catch(()=>{}).finally(()=>fb.deleteApp(auth.app))}catch{}if(btn.isConnected)btn.focus({preventScroll:true})};no.onclick=()=>d.close();d.querySelector('form').onsubmit=e=>e.preventDefault();d.showModal();if(inApp)return;
+d.onclose=()=>{d.remove();try{auth?.signOut().catch(()=>{}).finally(()=>fb.deleteApp(auth.app))}catch{}if(btn.isConnected)btn.focus({preventScroll:true})};no.onclick=()=>d.close();d.querySelector('form').onsubmit=e=>e.preventDefault();d.showModal();
 (async()=>{try{const a=await account();[fb,A]=await Promise.all([import(SDK+'app.js'),import(SDK+'auth.js')]);if(!d.open)return;
 // 把目前的匿名身分交給登入套件，連結後才會是同一個 uid
 localStorage[`firebase:authUser:${FB.key}:quiz`]=JSON.stringify({uid:a.uid,emailVerified:false,isAnonymous:true,providerData:[],stsTokenManager:{refreshToken:a.again,accessToken:a.token,expirationTime:a.exp},apiKey:FB.key,appName:'quiz'});
@@ -6758,7 +6772,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月26日',[['快轉','抽籤、搭車和轉輪盤的畫面多了「快轉」，按一下就能更快開始答題。作答時間不變，對戰維持原速。','11:53'],
+const LOG=[['12月26日',[['連結改用瀏覽器打開','從 LINE 點遊戲連結，會直接用手機的瀏覽器打開，可以登入 Google。IG、Threads 和 FB 會出現按鈕，按一下再打開。之前在 App 裡玩的進度還在，但不會帶到瀏覽器。','13:13'],
+['快轉','抽籤、搭車和轉輪盤的畫面多了「快轉」，按一下就能更快開始答題。作答時間不變，對戰維持原速。','11:53'],
 ['馬上重練','玩完一局，答錯的題目可以馬上再練一次。只是練習，不影響分數。','11:53'],
 ['連續答對提示','連續答對 3 題以上，畫面會顯示你連對了幾題。','11:53'],
 ['錯題本','答錯的題目會在 1 天、3 天、7 天後回來找你，三次都答對就收服，拿 30 經驗值。','11:28'],
@@ -6962,7 +6977,7 @@ const freshBox=()=>{const b=$('#fresh');if(b)b.innerHTML+=lvEnd()+achFresh(achCh
 const side=(n,r,s,me,t='')=>`<div class="${me?'mine':''}">${badge(r,34)}<b>${esc(n)}</b><em ${me?'':'data-ft'}>${t}</em><span>${s}</span></div>`;
 function duelShow(){const d=D,s=G.scr,my=pub(mem.get('nick',''),d.uid);if(s!='wait')stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='ride'&&G.wheel)&&i==here())});
 const vs=()=>`<div class="vs">${side(my,d.r,G.score,1,title())}<i>${s=='end'?'比':`第 ${G.i+1} 題<br>共 ${DUEL} 題`}${d.gh?'<br>對手紀錄':''}</i>${side(pub(d.foe.n,d.foe.u),d.foe.r,G.os,0,d.ft)}</div>`;
-if(s=='wait'&&d.fr){const host=d.want=='a'&&!d.again,url=d.id?SITES.pages.url+'?room='+d.id+'.'+QV:'';
+if(s=='wait'&&d.fr){const host=d.want=='a'&&!d.again,url=d.id?EXT.ext(SITES.pages.url+'?room='+d.id+'.'+QV):'';
 m.innerHTML=`<div class="panel find"><h2 tabindex="-1" role="status">${d.again?'等朋友也按「再戰一場」':host?(url?'把連結傳給朋友':'開房間中'):d.id?'已經進入房間':'加入房間中'}</h2>
 ${host&&url?`<p>朋友打開連結、取好 ID，對戰就會自動開始。傳完連結請回到這個畫面等。</p><input class="link" id="link" readonly aria-label="邀請連結" value="${url}"><div class="tools"><button class="go" id="send">${navigator.share?'傳給朋友':'複製連結'}</button>${navigator.share?'<button class="ghost" id="cp">複製連結</button>':''}</div><p class="hint" id="note" role="status">一個連結只能讓一位朋友加入。</p>`:!host&&!d.again&&d.id?'<p>朋友回到遊戲畫面，對戰就會開始。</p>':''}
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="ghost" id="stop">取消</button></div>`;$('#stop').onclick=()=>quitQueue();$('h2').focus({preventScroll:true});
@@ -7049,11 +7064,11 @@ return new Promise(r=>c.toBlob(r,'image/png'))}
 // 結算畫面的圖卡與按鈕
 async function wireShare(){const run=G,img=$('#card'),blob=await drawCard();if(G!=run||G.scr!='end'||!img.isConnected)return;const src=URL.createObjectURL(blob);img.src=src;
 const file=new File([blob],`taiwan-quiz-${run.score}.png`,{type:'image/png'}),save=$('#save'),sys=$('#sys'),say=s=>$('#note').textContent=s;
-const copy=async done=>{const s=shareText()+' '+SITE.url;try{await navigator.clipboard.writeText(s);say(done)}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
+const copy=async done=>{const s=shareText()+' '+(SITE==SITES.pages?EXT.ext(SITE.url):SITE.url);try{await navigator.clipboard.writeText(s);say(done)}catch{const b=$('#copied');b.hidden=false;b.value=s;b.focus();b.select();say('請手動複製下面的文字。')}};
 $('#copy').onclick=()=>copy('已複製，貼到想分享的地方就可以了。');
 // IG 不能從網頁直接帶入圖文：手機可用系統分享就直接送圖，否則先複製文字再打開 IG
 [...m.querySelectorAll('.share a')].find(a=>a.textContent=='Instagram').onclick=e=>{if(!sys.hidden){e.preventDefault();sys.click()}else copy('文字和連結已複製。到 IG 發文時，選剛才儲存或截圖的成績圖卡，再貼上文字。')};
-if(!window.claude?.use){if(navigator.canShare?.({files:[file]})){sys.hidden=false;sys.onclick=()=>navigator.share({files:[file],text:shareText()+' '+SITE.url}).catch(()=>{})}
+if(!window.claude?.use){if(navigator.canShare?.({files:[file]})){sys.hidden=false;sys.onclick=()=>navigator.share({files:[file],text:shareText()+' '+(SITE==SITES.pages?EXT.ext(SITE.url):SITE.url)}).catch(()=>{})}
 save.hidden=false;save.onclick=()=>{const a=document.createElement('a');a.href=src;a.download=file.name;a.click()};return}
 const dl=await window.claude.use('downloads').catch(()=>null);if(!dl||!save.isConnected)return;save.hidden=false;save.onclick=async()=>{try{await dl.save({filename:file.name,data:blob});say('圖片已儲存。')}catch{say('沒有儲存成功，可以改用截圖。')}}}
 
@@ -7162,7 +7177,7 @@ if(G.duel)return duelShow();
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
 icons.forEach((e,i)=>e.classList.toggle('got',s=='home'||got.includes(i)));stops.forEach((e,i)=>{e.classList.remove('pick');e.classList.toggle('now',(s=='q'||s=='a'||s=='spin')&&i==here())});
 if(s=='home'&&G.inv){m.innerHTML=`<h1>台灣知識王</h1><div class="panel"><h2 tabindex="-1">朋友邀請你來對戰</h2><p>兩個人回答一樣的 ${DUEL} 題台灣知識，每題 ${LAP} 秒，答對而且答得快，分數就高。</p>
-<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(mem.get('nick',''))}"><p class="hint" id="tip" role="status">對手會看到這個 ID，請不要用真實姓名或電話。</p></div>
+<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(mem.get('nick',''))}"><p class="hint" id="tip" role="status">對手會看到這個 ID，請不要用真實姓名或電話。${!EXT.inApp&&!EXT.played&&/openExternalBrowser/.test(EXT.first)?'如果你在 LINE 裡面玩過，那邊的進度還在，只是不會帶到這裡。':''}</p></div>
 <div class="row"><button class="go" id="start">加入對戰</button><button class="ghost" id="skip">先逛逛遊戲</button></div></div>`;$('#start').onclick=begin;$('#skip').onclick=()=>toHome();$('#nick').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)begin()}}
 // 第一次來：只留標題、地圖和開始按鈕，直接玩今天的 5 題。玩過、登入過或從集合連結進來的人看到完整首頁
 else if(s=='home'&&newbie()){m.innerHTML=`<h1>台灣知識王</h1><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p><div class="panel"><button class="go" id="start">開始玩</button><p class="hint" style="margin:0;text-align:center">今天全台灣都玩這 ${DAYLV.length} 題，每題 ${LAP} 秒</p></div><button class="nwb" id="full" type="button">我玩過了，看全部玩法</button>`;$('#start').onclick=()=>{Object.assign(G,{mode:'day',timed:true});start()};$('#full').onclick=()=>{G.full=true;show();scrollTo(0,0)}}
@@ -7214,5 +7229,6 @@ let late='';const room=new URLSearchParams(location.search).get('room');if(room&
 Object.assign(G,{mode:'duel',timed:true});if(x&&x[2]==QV)G.inv=x[1];else late=x?'遊戲剛更新過。請你和朋友都重新整理網頁，再請朋友傳一次新的連結。':'這個邀請連結不完整，請朋友再傳一次。'}
 const boot=d=>{if(d?.scr&&d.lv&&(d.scr=='home'||d.qs?.length==N&&(d.type||d.scr=='go'||d.scr=='spin'||d.scr=='end')))G={mode:d.timed?'week':'free',...d};park(G.tour?here():0);G.scr=='go'?arrive():show();if(late)Object.assign($('#tip'),{textContent:late,className:'hint bad'});if(google())cloudPull().then(()=>{flush().catch(()=>{});if(G.scr=='home'&&!G.inv&&document.activeElement?.id!='nick'&&!$('dialog'))show()}).catch(()=>{})};
 hot?.ready?hot.ready(boot):boot(hot?.data);
+if(EXT.inApp){let stay;try{stay=sessionStorage['twquiz.stay']}catch{}if(!stay)extDlg()}
 }
 </script></body></html>
