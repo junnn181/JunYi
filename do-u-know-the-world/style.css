@@ -1,0 +1,86 @@
+/* 三種顏色：深藍 #141B2D、米白 #F4F1EA、金色 #E3B55B */
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: #F4F1EA;
+  color: #141B2D;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+img { display: block; width: 100%; }
+
+/* 單欄置中，內容最寬 960px */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ① 導覽列：固定在最上方 */
+.navbar {
+  position: sticky;
+  top: 0;
+  background: #141B2D;
+}
+.navbar .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar a {
+  display: inline-block;
+  padding: 14px 0;
+  color: #E3B55B;
+  text-decoration: none;
+}
+.navbar nav a { margin-left: 28px; }
+.navbar .logo { color: #F4F1EA; font-weight: bold; }
+.navbar a:hover { text-decoration: underline; }
+
+/* 每個區塊 */
+section {
+  padding: 32px 0;
+  scroll-margin-top: 56px;   /* 跳轉時留出導覽列的高度，標題才不會被蓋住 */
+}
+h1 { margin: 24px 0 0; font-size: 40px; line-height: 1.2; }
+h2 { margin: 0 0 20px; font-size: 28px; }
+h3 { margin: 12px 0 4px; font-size: 20px; }
+p  { margin: 0 0 14px; }
+
+/* ② 遊戲簡介 */
+.subtitle { font-size: 20px; }
+.tags { font-weight: bold; }
+
+/* ③ 角色卡、④ 截圖：用 Flexbox 並排 */
+.row { display: flex; flex-wrap: wrap; gap: 20px; }
+.card { flex: 1 1 200px; }
+.card img {
+  height: 380px;
+  padding: 16px 8px;
+  background: #141B2D;
+  object-fit: contain;       /* 完整顯示立繪，不裁切、不變形 */
+}
+figure { flex: 1 1 280px; margin: 0; }
+figcaption { margin-top: 8px; }
+
+/* ⑤ 製作團隊 */
+ul { margin: 0; padding: 0; list-style: none; }
+li strong { display: inline-block; width: 6em; }
+
+/* 頁尾 */
+footer {
+  margin-top: 32px;
+  padding: 24px 20px;
+  background: #141B2D;
+  color: #F4F1EA;
+  text-align: center;
+}
+footer p { margin: 0 0 8px; }
+footer a { color: #E3B55B; }
