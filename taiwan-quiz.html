@@ -157,6 +157,9 @@ summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}details>*+
 .atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px 8px}.atg button{border:2px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;padding:4px 4px 6px;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:baseline;line-height:1.3;cursor:pointer;text-align:left}.atg img{grid-column:1/-1;width:100%;height:auto;border-radius:7px;display:block}.atg b{padding-left:3px}.atg small{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;padding-right:3px}.atg .all{background:#ffc83d;border-color:#b87a00;color:#3d2a00}.atg .all small{color:#3d2a00;font-weight:700}
 .pcb{width:100%;height:auto;max-height:36vh;object-fit:contain;display:block}.pcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pcl figure{margin:0}.pcl img{width:100%;height:auto;border-radius:10px;border:2px solid var(--line);display:block}.pcl figcaption{font-size:15px;font-weight:700;line-height:1.4;padding-top:4px}dialog:has(.pcb) .atl{max-height:none;overflow:visible}dialog:has(.pcb) form>.go:last-child{position:sticky;bottom:0;box-shadow:0 0 0 20px var(--card)}
 .atl{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-height:min(58vh,480px);overflow:auto;overscroll-behavior:contain}.atl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;line-height:1.35}.atl div>b,.atl div>span{display:block}.atl div>span{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}.atl .xb{grid-column:1/-1}.mds{display:flex;gap:3px}.md{width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:2px dashed var(--line)}.m1{background:#b8743a;border:2px solid #8a5120}.m2{background:#cdd6da;border:2px solid #7f8f97}.m3{background:#ffc83d;border:2px solid #b87a00}
+/* 神秘縣市 */
+.myl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.myl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;line-height:1.5}.myl li>b{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px}.myl small{display:block;color:var(--soft);font-size:15px}
+.myg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.myg button{border:2px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;min-height:46px;padding:4px;cursor:pointer}.myg [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.myg :disabled{opacity:.4;text-decoration:line-through;cursor:default}#myok:disabled{opacity:.5;cursor:default}
 /* 作答畫面 */
 .qtop{display:grid;gap:10px}.qtop>div{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}
 .plate{background:#fff;color:#0d2c36;border-radius:12px;overflow:hidden;display:flex;align-items:stretch;box-shadow:0 5px 0 var(--sea2)}.plate b{font-size:26px;font-weight:900;line-height:1.2;padding:7px 16px}.plate span{background:#0c4a8a;color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center;padding:0 12px}
@@ -6959,7 +6962,7 @@ function pmSvg(w,cls=''){const[n,,,,ic]=thOf(w),k=pmOf(w).length,gold=k>=THG,c=g
 // 出題：只出難度 1、2，不出冷知識，沒看過的優先，盡量每題換一個縣市
 function themeGo(){const w=wkNo(),[,,re,no]=thOf(w),seen=mem.get('used3',{}),all=mix(ST.flatMap((s,j)=>s.q.flatMap((q,k)=>{const t=q[0]+' '+q[1];return q[6]<3&&re.test(t)&&!no?.test(t)?[[j,k,q[6]]]:[]}))),L=[],old=x=>(seen[x[0]]||[]).includes(x[1]);
 for(const lv of[1,1,2,2,2].slice(0,THN)){const c=all.filter(x=>!L.includes(x)),r=x=>(old(x)?4:0)+(L.some(y=>y[0]==x[0])?2:0)+(x[2]!=lv?1:0);L.push(c.reduce((a,b)=>r(b)<r(a)?b:a))}
-G={scr:'q',mode:'theme',wk:w,day:dayNo(),was:drill()?G.was:G.mode,lv:G.lv,timed:false,list:L.map(x=>x[1]),tour:L.map(x=>x[0]),qs:ST.map(()=>0),ord:ST.map(()=>[1,2,3,4]),i:0,res:[],score:0,hints:2,left:LAP,hid:[]};pracQ();scrollTo(0,0)}
+G={scr:'q',mode:'theme',wk:w,day:dayNo(),was:G.was??G.mode,lv:G.lv,timed:false,list:L.map(x=>x[1]),tour:L.map(x=>x[0]),qs:ST.map(()=>0),ord:ST.map(()=>[1,2,3,4]),i:0,res:[],score:0,hints:2,left:LAP,hid:[]};pracQ();scrollTo(0,0)}
 // 玩完一輪蓋章。日期用開始玩的那天，跨過午夜或週一也算原本那週
 function themeDone(){const a=pmAll(),l=a[G.wk]||[],d=G.day-wkDay(G.wk);if(l.includes(d)||l.length>=THG)return;a[G.wk]=[...l,d];mem.set('pm',a);G.pmk=l.length+1;if(G.pmk==1)addXp(THX[0]);if(G.pmk==THG)addXp(THX[1])}
 // 明天回來有什麼：還差幾天變金色，或明天換新主題
@@ -6978,6 +6981,64 @@ const wireRedo=miss=>{const b=$('#redo'),L=miss.map(x=>[x.i,x.k??G.qs[x.i]]);if(
 function redoEnd(){const miss=G.res.filter(x=>!x.ok),n=G.tour.length;
 m.innerHTML=`<div class="panel"><h2 tabindex="-1">${miss.length?'重練完成':'全部答對了！'}</h2><p class="lead1" style="margin:0">這次答對 <b>${n-miss.length}</b> 題，共 ${n} 題</p><p style="margin:0">明天錯題本還會再考你一次，看你記不記得。</p><div class="two">${miss.length?`<button class="go" id="redo">再練 ${miss.length} 題</button>`:''}<button class="${miss.length?'ghost':'go'}" id="home">回到首頁</button></div></div>${missList(miss)}`;
 wireRedo(miss);$('#home').onclick=pracOut;$('h2').focus({preventScroll:true});scrollTo(0,0)}
+
+/* ---------- 今天的神秘縣市：每天一個縣市、5 條線索，猜錯或放棄就看下一條。全台灣同一題，不進排行榜 ---------- */
+// MYS：每天一組 [縣市, 線索1（最難）…線索5（最簡單）]，從 MYS0 那天開始照順序輪。加新的接在最後面，不要改動順序
+// my＝{d 日期, g 猜過的地點（-1 是直接看下一條）, ok 猜中沒, run 連續猜中天數, n 總共猜中, p 總共玩完}
+const MYS0=20818,MYXP=[30,25,20,15,10],MYS=[
+['台南','古時候這裡的外海有一大片潟湖，後來慢慢淤積成陸地。','冬天會有一群黑臉的客人，從北方飛來過冬。','元宵節前後，有個小鎮會把蜂炮往人群裡射。','很多當地人的早餐，是一碗現燙的牛肉湯。','荷蘭人蓋的熱蘭遮城，就在這裡的安平。'],
+['花蓮','全台灣面積最大的鄉鎮，就在這裡。','每年夏天，這裡會舉辦盛大的原住民族聯合豐年節。','從這裡的港口出海，有機會看到鯨魚和海豚。','遊客常買的伴手禮，是麻糬和扁扁的番薯點心。','峭壁高聳的太魯閣峽谷，就在這裡。'],
+['彰化','清代在這裡開了一條大圳，引濁水溪的水灌溉平原。','有一條公路兩旁都是花園，全台灣很多花卉和盆栽從這裡出貨。','火車頭會在這裡的扇形車庫轉圈掉頭。','這裡最有名的小吃，是皮QQ的肉圓。','八卦山大佛和鹿港老街，都在這裡。'],
+['馬祖','這裡的方言跟閩南語不通，比較接近福州話。','老房子用花崗岩蓋成，屋瓦上還壓著石頭。','這裡過元宵不叫鬧元宵，叫「擺暝」。','春夏的夜晚，海邊會發出夢幻的藍光。','這裡由南竿、北竿、東引等島嶼組成，是台灣最北邊的離島。'],
+['屏東','1874 年日本出兵台灣，在這裡和原住民族打了一仗。','每年冬天到春天，會有強勁的「落山風」從山上吹下來。','海邊的小鎮每三年舉辦一次迎王，最後燒掉一艘王船。','每年初夏，漁港會因為黑鮪魚季熱鬧起來。','台灣最南端的墾丁，就在這裡。'],
+['新竹','秋天的九降風，很適合在這裡曬柿餅。','有一條鐵路支線，可以搭到山裡的內灣老街。','這裡的玻璃工藝很有名。','很多人來這裡，會買米粉和貢丸。','台灣第一座科學園區在這裡，外號叫「風城」。'],
+['雲林','這裡有一座紅色的長橋，橋上以前還跑過載甘蔗的小火車。','這裡用黑豆和陶甕，釀出有名的醬油。','台灣很多人喝的本土咖啡，產自這裡的山區。','這裡是布袋戲的故鄉，有許多知名的戲班。','香火鼎盛的北港朝天宮，就在這裡。'],
+['基隆','清法戰爭時，法軍曾經從這裡登陸。','農曆七月的中元祭，由各個姓氏輪流主辦。','山坡上留下許多砲台，因為這裡一直是防守的要地。','廟口夜市的營養三明治和鼎邊趖，很多人專程來吃。','這裡常常下雨，外號「雨都」，火車站旁邊就是港口。'],
+['台東','這裡挖出過大批史前時代的石板棺和玉器。','這裡的釋迦，產量是全台灣第一。','夏天的清晨，高台上會升起一顆顆熱氣球。','有一條穿過稻田的路，叫做伯朗大道。','蘭嶼和綠島，都屬於這裡。'],
+['苗栗','台灣最早開採石油的地方，就在這裡的山區。','有個山城以木雕聞名，街上到處是木雕店。','春天油桐花開的時候，山上像下了一場雪。','冬天大家會來這裡的大湖採草莓。','1935 年大地震震斷的龍騰斷橋，在這裡。'],
+['台北','清末的洋行，從這裡的碼頭把烏龍茶賣到國外。','市區旁邊就有火山，還聞得到硫磺味。','過年前，很多人會擠到這裡的迪化街辦年貨。','從動物園旁邊搭纜車，可以上山喝茶。','跨年夜，大家都在看這裡的 101 大樓放煙火。'],
+['澎湖','這裡的土地，大多是火山熔岩冷卻後的玄武岩。','冬天的風很大，農民用咾咕石堆成矮牆保護菜園。','這裡的仙人掌果實，可以做成紫紅色的冰。','每年從春天到夏天，會舉辦海上花火節。','兩顆心疊在一起的雙心石滬，就在這裡。'],
+['南投','1930 年，賽德克族人在這裡起身反抗日本統治。','台灣的地理中心碑，立在這裡的小鎮上。','有個小鎮水質好，以釀紹興酒聞名。','山上的清境農場，可以看綿羊奔跑。','台灣唯一不靠海的縣，日月潭就在這裡。'],
+['宜蘭','從前吳沙帶著一群移民，來這裡開墾。','這裡的冷泉很特別，泡下去會冒出小氣泡。','農曆七月底，有人會爬上塗滿牛油的高柱「搶孤」。','薄薄脆脆的牛舌餅和鴨賞，都是這裡的名產。','從海邊望出去，可以看到像烏龜的龜山島。'],
+['嘉義','北回歸線從這裡經過，還立了紀念的標塔。','沿海的漁村，以養殖牡蠣聞名。','有一座日治時期的監獄，保留下來變成博物館。','當地人吃火雞肉飯，從早餐吃到宵夜。','上阿里山看日出的森林鐵路，從這裡出發。'],
+['桃園','從前這裡到處是灌溉用的池塘，被稱為「千塘之鄉」。','有一個社區曾經住著滇緬來的軍民，到現在米干店還很多。','老街上的豆乾，是這裡有名的伴手禮。','北台灣重要的石門水庫，在這裡。','出國最常去的國際機場，就在這裡。'],
+['金門','海灘上還留著一排排斜斜的鐵樁，以前用來阻擋敵人登陸。','從前很多人到南洋打拼，回鄉蓋起漂亮的洋樓。','這裡的師傅，會把砲彈殼做成菜刀。','村子口常站著風獅爺，替大家擋風鎮煞。','八二三砲戰發生在這裡，高粱酒也很有名。'],
+['高雄','這裡有一片寸草難生的泥岩惡地，看起來像月球表面。','有個客家小鎮，以手工油紙傘聞名。','2009 年的世界運動會，在這裡舉行。','有一座捷運站的大廳，頭上是巨大的彩色玻璃「光之穹頂」。','愛河和駁二藝術特區，都在這裡。'],
+['台中','有一座地震博物館，蓋在斷層穿過的學校操場上。','這裡有一座歌劇院，整棟建築幾乎找不到直直的牆。','傍晚的高美濕地，風車和夕陽倒映在水面上。','這裡最有名的糕點，是包著麥芽糖餡的太陽餅。','逢甲夜市和彩虹眷村，都在這裡。'],
+['新北','考古學家在這裡的十三行遺址，發現古代人已經會煉鐵。','有個小鎮用陶土燒出碗盤和花瓶，老街上都是陶瓷店。','元宵節時，很多人來山裡的鐵道小鎮放天燈。','海邊有一顆像女王側臉的石頭。','九份老街和淡水老街，都在這裡。'],
+['台南','日本技師八田與一，在這裡規劃了一座大水庫。','海邊有像小山一樣的鹽堆，以前這裡曬了很多鹽。','有個山區小鎮，夏天滿街都是芒果冰。','擔仔麵和虱目魚粥，都是這裡的代表小吃。','赤崁樓和寫著「全臺首學」的孔廟，都在這裡。'],
+['花蓮','日治時期，日本人在這裡建立了官營的移民村。','這裡的大理石很多，連人行道和車站都看得到。','夏末秋初，山上會開滿一大片橘黃色的金針花。','七星潭其實不是潭，是一片鋪滿鵝卵石的海灣。','蘇花公路最壯觀的清水斷崖，在這裡。'],
+['台北','清代蓋的城門，有一座到現在還保留原本的樣子。','春天時，大家會上山到竹子湖採海芋。','這裡有日治時期的公共浴場，現在是溫泉博物館。','翠玉白菜和肉形石，收藏在這裡的博物館。','總統府在這裡，士林夜市也在這裡。'],
+['彰化','退潮時，有人會駕著牛車到海邊載牡蠣。','台灣很多襪子，是在這裡的工廠織出來的。','這裡的大村鄉，種了很多巨峰葡萄。','這裡的員林，以蜜餞聞名。','俗語「一府二鹿三艋舺」的「鹿」，就在這裡。'],
+['屏東','有些部落的傳統房子，是用一片片石板疊起來的。','有個客家鄉鎮，因為豬腳紅遍全台灣。','從這裡搭船，可以到一座珊瑚礁小島看海龜。','國立海洋生物博物館，在這裡的海邊。','鵝鑾鼻燈塔，就在這裡的最南邊。'],
+['基隆','海邊有一整片像豆腐切塊的岩石，叫做千疊敷。','這裡曾經有西班牙人蓋的城堡。','漁港邊有一排五顏六色的房子，常有人來拍照。','國立海洋科技博物館，在這裡的八斗子。','從台北往東北方搭火車，不到一小時就能到這個港口城市。'],
+['澎湖','1622 年，荷蘭人在這裡登陸，還蓋了城堡。','有一棵老榕樹，樹蔭大到像一座涼亭。','黑糖糕，是這裡最有名的伴手禮。','有一座跨海大橋，連起白沙和西嶼兩座島。','七美、望安和吉貝，都是這裡的島嶼。'],
+['高雄','有個山邊小鎮，以前靠香蕉外銷日本賺了很多錢。','岡山的羊肉爐和豆瓣醬，是這裡的名產。','蓮池潭邊，大家從龍的嘴巴走進去，從老虎的嘴巴走出來。','搭渡輪幾分鐘，就能到對面的旗津吃海鮮。','這裡是南台灣最大的城市，舊名叫「打狗」。'],
+['新竹','這裡的深山裡有巨大的神木群，附近是泰雅族的部落。','有一種被小綠葉蟬咬過的茶，叫東方美人茶，這裡是重要產地。','這裡有一座海邊的漁港，傍晚很多人來看夕陽、吃海鮮。','這裡的城隍廟周圍，擠滿了小吃攤。','清華大學、陽明交通大學，都在這裡有校區。'],
+['宜蘭','這裡的山上曾經是大林場，還留下運木材的蹦蹦車。','冬山河邊有一座園區，專門展示傳統工藝和戲曲。','這裡的三星蔥，做成蔥油餅特別香。','2006 年雪山隧道通車後，從台北來這裡快多了。','礁溪溫泉和蘭陽平原，都在這裡。']];
+const myOf=(d=dayNo())=>MYS[((d-MYS0)%MYS.length+MYS.length)%MYS.length],myAns=d=>{const n=myOf(d)[0];return ST.findIndex(s=>s.n==n)};
+const myRaw=()=>({d:0,g:[],ok:0,run:0,n:0,p:0,...mem.get('my',null)}),myNow=(d=dayNo())=>{const x=myRaw();return x.d==d?x:{...x,d,g:[],ok:0,run:x.d==d-1&&x.ok?x.run:0}},myEnd=x=>!!x.ok||x.g.length>=5;
+// 金門和馬祖在地圖上是小框，算方向時換回真正的位置
+const myXY=j=>({馬祖:[146,-135],金門:[-128,194]})[ST[j].n]||[ST[j].x,ST[j].y];
+function myWay(j,a){const p=myXY(j),q=myXY(a),x=q[0]-p[0],y=q[1]-p[1];if(Math.hypot(x,y)<96)return'很近了，答案就在附近';return`答案在${ST[j].n}的${['東邊','東南邊','南邊','西南邊','西邊','西北邊','北邊','東北邊'][(Math.round(Math.atan2(y,x)/Math.PI*4)+8)%8]}`}
+const myBtn=()=>{const x=myNow(),e=myEnd(x);return`<button class="twh" data-mys type="button"><b>今天的神秘縣市</b><span>${x.ok?`第 ${x.g.length} 條線索就猜中了，明天換新的`:e?'今天沒猜到，明天換新的':x.g.length?`還有 ${5-x.g.length} 次機會，繼續猜`:'5 條線索，你第幾條猜得到？'}</span></button>`};
+document.addEventListener('click',e=>{if(e.target.closest('[data-mys]'))mysGo()});
+function mysGo(){G={scr:'end',mode:'mys',was:['mys','prac','wb','redo','theme'].includes(G.mode)?G.was||'week':G.mode,lv:G.lv,timed:false,day:dayNo(),tour:[],qs:ST.map(()=>0),res:[],score:0,sel:-1};show();scrollTo(0,0);$('h2').focus({preventScroll:true})}
+function myGuess(j){const d=dayNo();if(d!=G.day)return mysGo();const x=myNow(),a=myAns(d);if(myEnd(x)||x.g.includes(j)&&j>=0)return;x.g.push(j);G.sel=-1;
+if(j==a){x.ok=1;x.n++;x.run++;addXp(MYXP[x.g.length-1])}if(myEnd(x)){x.p++;if(!x.ok)x.run=0}mem.set('my',x);visit();cloudSave();Snd.fire(j==a?'stamp':'tap');show();
+if(myEnd(x)){scrollTo(0,0);$('h2').focus({preventScroll:true})}else $('#myl li:last-child').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
+const myText=x=>`台灣知識王 神秘縣市 ${dayText(x.d)}\n${[0,1,2,3,4].map(i=>i>=x.g.length?'⬜':x.ok&&i==x.g.length-1?'🟩':x.g[i]<0?'🟨':'🟥').join('')}\n${x.ok?`我看到第 ${x.g.length} 條線索就猜中了，你呢？`:'5 條線索我都沒猜到，換你試試！'}`;
+function mysShow(){const x=myNow(G.day),end=myEnd(x),a=myAns(G.day),L=myOf(G.day).slice(1),n=end?5:x.g.length+1,url=SITE.url+(SITE==SITES.pages?'?mys':'');
+const li=i=>{const j=x.g[i];return`<li><b>${i+1}</b><div>${L[i]}${j==null?'':`<small>${j<0?'直接看下一條':j==a?`猜「${ST[j].n}」，答對了！`:`猜「${ST[j].n}」，不對。${end?'':myWay(j,a)}`}</small>`}</div></li>`};
+const clues=`<ol class="myl" id="myl">${L.slice(0,n).map((_,i)=>li(i)).join('')}</ol>`;
+if(!end){m.innerHTML=`<div class="panel"><h2 tabindex="-1">今天的神秘縣市</h2><p class="hint" style="margin:0">全台灣今天都猜同一個縣市。猜錯會多一條線索，越早猜中越厲害。</p>${clues}<p style="margin:0" role="status"><b>第 ${n} 條線索，還有 ${6-n} 次機會</b></p><div class="myg" role="group" aria-label="選一個縣市">${ORDER.map(j=>`<button type="button" data-my="${j}" aria-pressed="false" ${x.g.includes(j)?'disabled':''}>${ST[j].n}</button>`).join('')}</div><button class="go" id="myok" disabled>先選一個縣市</button><div class="two">${n<5?'<button class="ghost" id="mysk">不猜，看下一條</button>':''}<button class="ghost" id="home">回到首頁</button></div></div>`;
+const ok=$('#myok');m.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{G.sel=+b.dataset.my;m.querySelectorAll('[data-my]').forEach(e=>e.setAttribute('aria-pressed',e==b));ok.disabled=false;ok.textContent=`就猜${ST[G.sel].n}`});
+ok.onclick=()=>{if(G.sel>=0)myGuess(G.sel)};if($('#mysk'))$('#mysk').onclick=()=>myGuess(-1)}
+else{const e=encodeURIComponent,T=myText(x),lvh=G.lvh??=lvEnd();
+m.innerHTML=`<div class="panel"><h2 tabindex="-1">${x.ok?`猜中了！是${ST[a].n}`:`答案是${ST[a].n}`}</h2><img class="pcb" src="${pcSrc(a)}" width="1280" height="980" alt="${ST[a].n}明信片"><p class="lead1" style="margin:0">${x.ok?`你看到第 <b>${x.g.length}</b> 條線索就猜中，拿到 ${MYXP[x.g.length-1]} 經驗值`:'這次沒猜到，明天再來一次。'}</p><p style="margin:0">${x.run>1?`連續 ${x.run} 天猜中，`:''}總共猜中 ${x.n} 次，玩過 ${x.p} 天。</p><h3>問問朋友第幾條猜得到</h3><div class="share" style="grid-template-columns:repeat(3,1fr)">${[['LINE','#05803a','https://line.me/R/share?text='+e(T+'\n'+(SITE==SITES.pages?EXT.ext(url):url))],['Threads','#111','https://www.threads.net/intent/post?text='+e(T+'\n'+url)],['X','#333','https://x.com/intent/post?text='+e(T)+'&url='+e(url)]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div><button class="ghost" id="myc" type="button">複製文字和連結</button><p class="hint" id="myn" role="status" style="margin:0">分享的文字不會透露答案。</p></div>
+<div class="panel"><h3>今天的 5 條線索</h3>${clues}<p style="margin:0"><b id="cd"></b></p><button class="go" id="home">回到首頁</button></div>${lvh}`;
+$('#myc').onclick=async()=>{const s=T+'\n'+(SITE==SITES.pages?EXT.ext(url):url);try{await navigator.clipboard.writeText(s);$('#myn').textContent='已複製，貼到想分享的地方就可以了。'}catch{$('#myn').innerHTML='<textarea rows="4" readonly aria-label="要複製的文字" style="width:100%"></textarea>';const t=$('#myn textarea');t.value=s;t.select()}};countdown()}
+$('#home').onclick=()=>{toHome();scrollTo(0,0)}}
 
 /* ---------- 回訪統計：每台裝置每天第一次答題時，把當天的幾個計數各加 1。只有人數，不記是誰 ---------- */
 // vd＝{f 第一次玩的日期, d 最近 8 天玩過的日期, n 已經送出的日期}，只留在裝置上，登出也不清，才不會重複算
@@ -7008,7 +7069,7 @@ ${Object.keys(x.g).length?`<h4>玩過的場數</h4><p>${[['day','每日挑戰'],
 /* ---------- Google 登入與雲端存檔（users/玩家） ---------- */
 // 沒登入時只存在這台裝置。登入會把目前的匿名帳號接到 Google 上，uid 不變，週榜和段位都會留著
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-',google=()=>LIVE&&mem.get('acct',null)?.g;
-const pack=()=>({s:mem.get('stamps2',[]),b:[1,2,3].map(k=>mem.get('best.'+k,0)),st:stat(),dy:mem.get('dy',null),a:mem.get('ach',[]),ti:mem.get('title',''),h:mem.get('hon',[]),hc:mem.get('honc',[]),pd:mem.get('pd',null),uh:seenPack(mem.get('used3',{})),qx:mem.get('qx',0),tk:mem.get('tk',null),at:atl(),hm:mem.get('homes',{}),tr:trs(),wb:mem.get('wb',{}),pm:pmAll()});
+const pack=()=>({s:mem.get('stamps2',[]),b:[1,2,3].map(k=>mem.get('best.'+k,0)),st:stat(),dy:mem.get('dy',null),a:mem.get('ach',[]),ti:mem.get('title',''),h:mem.get('hon',[]),hc:mem.get('honc',[]),pd:mem.get('pd',null),uh:seenPack(mem.get('used3',{})),qx:mem.get('qx',0),tk:mem.get('tk',null),at:atl(),hm:mem.get('homes',{}),tr:trs(),wb:mem.get('wb',{}),pm:pmAll(),my:mem.get('my',null)});
 // 合併兩份進度：每一項都取比較多的那份，不會倒退
 function unpack(c){if(!c)return;const uni=(a,b)=>[...new Set([...a,...b||[]])],o=pack(),t={...o.st,c:{...o.st.c}};mem.set('stamps2',uni(o.s,c.s).filter(i=>i>=0&&i<N));[1,2,3].forEach((k,i)=>mem.set('best.'+k,Math.max(o.b[i],c.b?.[i]||0)));
 for(const k in c.st||{})if(k!='c')t[k]=Math.max(t[k]||0,c.st[k]);for(const k in c.st?.c||{})t.c[k]=Math.max(t.c[k]||0,c.st.c[k]);mem.set('st',t);
@@ -7018,7 +7079,7 @@ const a=o.dy,b=c.dy;if(b){let n=b;if(a){const[y,z]=b.d>a.d||b.d==a.d&&b.run>=a.r
 if(c.pd){const x=diary(),y=c.pd,more=(i,j)=>!i||j&&j[1]>i[1]?j:i;for(const k of['a','l','p'])for(const i in y[k]||{})x[k][i]=more(x[k][i],y[k][i]);for(const i in y.g||{})x.g[i]=Math.max(x.g[i]||0,y.g[i]);x.d={...x.d,...y.d};for(const i in x.d)if(i<dayNo()-30)delete x.d[i];if((y.t?.[1]||0)>x.t[1]){x.t=y.t;x.r=y.r}x.m=Math.max(x.m,y.m||0);x.s=Math.min(x.s,y.s||x.s);mem.set('pd',x)}
 mem.set('hon',uni(o.h,c.h).filter(k=>honOf(k)));mem.set('honc',uni(o.hc,c.hc).slice(-80));const u=mem.get('used3',{});for(const j in c.u||{})u[j]=uni(u[j]||[],c.u[j]);for(const j in c.uh||{})u[j]=uni(u[j]||[],seenOpen(c.uh[j]));mem.set('used3',u);
 mem.set('qx',Math.max(o.qx,c.qx||0));{const a=uni(o.tr||[],c.tr);mem.set('trn',a);if(a.length>=TRG)bump('tr',1)}{const a=o.at;for(const k in c.at||{})a[k]=Array.from({length:N},(_,i)=>Math.max(a[k]?.[i]||0,c.at[k][i]||0));mem.set('at',a);const t=tk(),y=c.tk;if(y?.d==t.d){for(const k in y.p)t.p[k]=Math.max(t.p[k]||0,y.p[k]);t.s=uni(t.s,y.s);mem.set('tk',t)}}
-{const a=o.wb;for(const k in c.wb||{}){const x=a[k],y=c.wb[k];if(!x||y[1]>x[1]||y[1]==x[1]&&y[0]>x[0])a[k]=y}mem.set('wb',wbTrim(a))}{const a=o.pm;for(const k in c.pm||{})a[k]=uni(a[k]||[],c.pm[k]).slice(0,THG);mem.set('pm',a)}mem.set('homes',{...o.hm,...c.hm});mem.set('ach',uni(o.a,c.a));if(!o.ti&&c.ti)mem.set('title',c.ti)}
+{const a=o.wb;for(const k in c.wb||{}){const x=a[k],y=c.wb[k];if(!x||y[1]>x[1]||y[1]==x[1]&&y[0]>x[0])a[k]=y}mem.set('wb',wbTrim(a))}if(c.my){const a=o.my,b=c.my;if(!a||b.d>a.d||b.d==a.d&&b.g.length>a.g.length)mem.set('my',{...b,n:Math.max(b.n,a?.n||0),p:Math.max(b.p,a?.p||0)})}{const a=o.pm;for(const k in c.pm||{})a[k]=uni(a[k]||[],c.pm[k]).slice(0,THG);mem.set('pm',a)}mem.set('homes',{...o.hm,...c.hm});mem.set('ach',uni(o.a,c.a));if(!o.ti&&c.ti)mem.set('title',c.ti)}
 let saving=0,savedAs='';
 async function cloudPut(){const uid=google()&&mem.get('acct',null).uid;if(!uid)return;const v={n:mem.get('nick',''),p:JSON.stringify(pack())},k=uid+JSON.stringify(v);if(k==savedAs)return;await dbPut('users/'+uid,{...v,t:NOW});savedAs=k}
 function cloudSave(){if(!google())return;clearTimeout(saving);saving=setTimeout(()=>{cloudPut().catch(()=>{});lvPut()},1200)}
@@ -7050,7 +7111,7 @@ mem.set('acct',n);say('同步進度中');await cloudPull().catch(()=>{});await c
 catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 帳號以前登入過，請再按一次「用 Google 登入」。','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試一次。','auth/operation-not-allowed':'Google 登入還沒開放。','auth/unauthorized-domain':'Google 登入還沒開放。'}[e.code]??'沒有登入成功，請再試一次。')}}}
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
-try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','cupb','cuph','ally','cupl','cupw','cupt','trn','tno','pend','dq','gid','qx','tk','at','lvs','lput','wb','pm'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
+try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','cupb','cuph','ally','cupl','cupw','cupt','trn','tno','pend','dq','gid','qx','tk','at','lvs','lput','wb','pm','my'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
 // 線上人數：每 3 分鐘算一格，開著遊戲的瀏覽器在那一格加 1，顯示剛結束那格和現在這格比較大的數字。只讀寫兩個數字，不耗流量；分頁沒在看就不算
 const ONT=18e4;let onAt=0,onBusy=false;
 async function online(){const k=Math.floor(Date.now()/ONT);if(!LIVE||document.hidden||onBusy||k==onAt)return;onBusy=true;const first=!onAt;try{const at=i=>`${FB.db}/on/${i}.json?`,read=async(i,o)=>{const q=await fetch(at(i),{signal:AbortSignal.timeout(9000),...o});if(!q.ok)throw Error('net');return+await q.json()||0};
@@ -7062,7 +7123,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月31日',[['每週主題和限定郵戳','每週換一個主題，這週是夜市週。玩完 5 題就能拿當週限定郵戳，同一週玩滿 3 天會變金色，在「我的」可以看收集了幾枚。','13:31'],
+const LOG=[['12月31日',[['每週主題和限定郵戳','每週換一個主題，這週是夜市週。玩完 5 題就能拿當週限定郵戳，同一週玩滿 3 天會變金色，在「我的」可以看收集了幾枚。','13:32'],
+['今天的神秘縣市','每天猜一個縣市，5 條線索一條一條給，越早猜中經驗值越多。全台灣同一題，可以分享給朋友比比看。','13:31'],
 ['參戰獎勵補發','錦標賽送出成績時剛好斷線，下次打開遊戲會自動補上參戰獎勵和稱號。','13:19']]],
 ['12月26日',[['縣市明信片','圖鑑變成 20 張明信片，答對題目就會從線稿慢慢上色，集滿一張可以分享或存成圖片。之前拿到的獎章都算，到「我的」就能看到。','13:47'],
 ['連結改用瀏覽器打開','從 LINE 點遊戲連結，會直接用手機的瀏覽器打開，可以登入 Google。IG、Threads 和 FB 會出現按鈕，按一下再打開。之前在 App 裡玩的進度還在，但不會帶到瀏覽器。','13:13'],
@@ -7299,9 +7361,9 @@ const MORE={day:['每日挑戰',()=>`今天的 ${DAYLV.length} 題還沒玩`],we
 const morePanel=()=>{const now=G.mode,L=['day','week','duel','free'].filter(k=>k!=now&&(k!='day'||!dayDone())&&(k!='duel'||LIVE)).map(k=>[k,G.lv,...MORE[k]]);
 if(now=='week'||now=='free'){const lv=G.lv%3+1;L.unshift([now,lv,`換難度：${LVN[lv]}`,()=>MORE[now][0]])}
 if(now!='theme'&&!pmOf(wkNo()).includes(dayNo()-wkDay(wkNo())))L.unshift(['theme',G.lv,`本週主題：${thOf(wkNo())[0]}`,themeSub]);
-return`<div class="panel" id="more"><h3>接著玩</h3>${L.map(([k,lv,t,f])=>`<button class="mv" data-go="${k}" data-lv="${lv}">${ico(k)}<b>${t}</b><small>${f()}</small></button>`).join('')}</div>`};
+return`<div class="panel" id="more"><h3>接著玩</h3>${L.map(([k,lv,t,f])=>`<button class="mv" data-go="${k}" data-lv="${lv}">${ico(k)}<b>${t}</b><small>${f()}</small></button>`).join('')}${myEnd(myNow())?'':`<button class="mv" data-mys type="button">${ico('free')}<b>今天的神秘縣市</b><small>5 條線索，猜一個縣市</small></button>`}</div>`};
 // 已經有 ID 就直接開始，還沒有就回首頁選好模式，請玩家先取 ID
-const wireMore=()=>m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,lv=+b.dataset.lv;if(k=='theme'){G.tab='play';toHome();return themeGo()}mem.set('mode',k);mem.set('lv',lv);G.mode=k;G.lv=lv;G.timed=k!='free';G.tab='play';toHome();if(!G.timed||!LIVE||mem.get('nick',''))$('#start').click();else $('#nick').focus()});
+const wireMore=()=>m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,lv=+b.dataset.lv;if(k=='theme'){G.mode=G.was??G.mode;toHome();return themeGo()}mem.set('mode',k);mem.set('lv',lv);G.mode=k;G.lv=lv;G.timed=k!='free';G.tab='play';toHome();if(!G.timed||!LIVE||mem.get('nick',''))$('#start').click();else $('#nick').focus()});
 // 明天每日挑戰會去的地方：跟 dayStart 同一條算式，只先透露 3 個
 const TMR=3,tmrw=()=>seeded('每日'+(dayNo()+1)).mix(ST.keys()).slice(0,DAYLV.length).slice(0,TMR).map(j=>ST[j].n).join('、');
 const nextPanel=()=>{const day=G.mode=='day',n=streak(),y=mem.get('dy',null),a=ACH.find(a=>/^d\d+$/.test(a[0])&&a[3]>(y?.max||0)&&a[3]>n),w=wbDue(dayNo()+1).length-wbDue().length,f=charm();
@@ -7465,7 +7527,7 @@ function lvUI(){const b=mem.get('best.'+G.lv,0);$('#lvt').textContent=`${LEVEL[G
 function modeUI(){const d=G.mode=='duel',day=G.mode=='day',ok=day&&dayDone(),same=mem.get('dg',null)?.d==dayNo();G.timed=G.mode!='free';$('#lvs').hidden=d||day;$('#start').disabled=!!ok&&!same;if(LIVE)$('#who').hidden=!G.timed;$('#friend').hidden=!d;$('#start').textContent=ok?same?'看今天的成績':`今天已完成，${ok.s} 分`:day?same?'繼續今天的挑戰':'開始今天的挑戰':d?'開始配對':'抽第一個地方'}
 // 排行榜頁：每日、週榜、對戰
 function rankUI(){const k=G.rv??=G.mode=='duel'||G.mode=='week'?G.mode:'day';old=k=='day'&&!dayDone()&&dayNo()>20811;m.querySelectorAll('[data-rv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rv==k));if(k=='town'){$('#slot').turn=0;return townUI()}if(k=='cup'){$('#slot').turn=0;return cupUI()}$('#slot').innerHTML=k=='duel'?rankPanel():k=='day'?dayPanel():lbPanel();if(LIVE)k=='duel'?rankBoard():board(k=='day'?'day':G.lv)}
-const newbie=()=>!G.full&&!G.tab&&from<0&&!late&&!google()&&!mem.get('nick','')&&!mem.get('dy',null)&&!mem.get('dg',null)&&!mem.get('pd',null)&&!mem.get('stamps2',[]).length;
+const newbie=()=>!G.full&&!G.tab&&from<0&&!late&&!google()&&!mem.get('nick','')&&!mem.get('dy',null)&&!mem.get('dg',null)&&!mem.get('my',null)&&!mem.get('pd',null)&&!mem.get('stamps2',[]).length;
 function show(){const s=G.scr;Snd.level();app.className=s=='home'?G.tab&&G.tab!='play'?'home page':'home':s=='end'?s:s=='go'?'play draw':s=='wait'?'home':'play';if(s!='wait'||!G.duel)app.classList.toggle('dl',!!G.duel);
 if(G.duel)return duelShow();
 const got=(G.res||[]).filter(r=>r.ok).map(r=>r.i);
@@ -7480,7 +7542,7 @@ const T=G.tab||'play',got=mem.get('ach',[]);
 if(T=='rank'){m.innerHTML=`<h1>排行榜</h1>${nav()}${LIVE?`<div class="seg">${[['day','每日'],['week','月榜'],['duel','對戰'],['town','縣市'],['cup','錦標賽']].map(([k,t])=>`<button data-rv="${k}">${t}</button>`).join('')}</div>`:''}${gbn()}<div id="slot">${LIVE?'':lbPanel()}</div>`;m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{G.rv=b.dataset.rv;rankUI()});if(LIVE)rankUI()}
 else if(T=='me'){m.innerHTML=`<h1>我的</h1>${nav()}<div class="panel" id="honn" hidden></div><div class="panel"><div class="pro"><b>${esc(mem.get('nick','')||'還沒取 ID')}</b><span class="ttl" id="ttl" hidden></span></div><dl class="nums tri">${[['每日連續',streak(),'天'],['紀念章',bk.length,`／${N}`],['成就',ACH.filter(a=>got.includes(a[0])).length,`／${ACH.length}`]].map(([t,v,u])=>`<div><dt>${t}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl><p class="hint" style="margin:0">平安符 ${charm()}／${FMAX} 張。每日挑戰每連續 7 天拿一張，漏玩一天會自動幫你擋掉。</p>${acctRow()}</div>
 ${lvPanel()}${pmPanel()}${wbPanel()}${atPanel()}${mePanel()}<div class="panel"><h3>紀念章簿 ${bk.length}／${N}</h3>${stamps(bk)}</div>${achPanel()}`;wireAch();wireLv();wireAt();wireWb();wireTheme();nameTag();if($('#in'))$('#in').onclick=e=>login(e.currentTarget);if($('#out'))$('#out').onclick=e=>logout(e.currentTarget)}
-else{m.innerHTML=`<div class="hd"><h1>台灣知識王</h1>${logBtn()}</div><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div><button class="upb" id="upb" type="button" hidden><b>有新版本</b><span>點這裡更新</span></button>${gbn()}${lvBtn()}${themeBtn()}${wbBtn()}${missed()&&streak()?`<p class="twh" style="margin:0;cursor:auto"><b>平安符幫你擋著</b><span>漏玩 ${missed()} 天，連續 ${streak()} 天還在。今天玩每日挑戰就能接下去</span></p>`:''}<div class="panel tjn" id="tjn" hidden></div><div class="panel cpw" id="cpw" hidden></div><div id="cph" hidden></div><div id="twh" hidden></div>
+else{m.innerHTML=`<div class="hd"><h1>台灣知識王</h1>${logBtn()}</div><p class="lead">抽到哪裡，就搭高鐵、火車或飛機去哪裡答題。</p>${nav()}<span class="ttl" id="ttl" hidden></span><div class="panel" id="honn" hidden></div><button class="upb" id="upb" type="button" hidden><b>有新版本</b><span>點這裡更新</span></button>${gbn()}${lvBtn()}${myBtn()}${themeBtn()}${wbBtn()}${missed()&&streak()?`<p class="twh" style="margin:0;cursor:auto"><b>平安符幫你擋著</b><span>漏玩 ${missed()} 天，連續 ${streak()} 天還在。今天玩每日挑戰就能接下去</span></p>`:''}<div class="panel tjn" id="tjn" hidden></div><div class="panel cpw" id="cpw" hidden></div><div id="cph" hidden></div><div id="twh" hidden></div>
 <div class="panel"><fieldset class="mode" aria-label="遊戲模式">${[['day','t3','每日挑戰',dayDone()?`今天 ${dayDone().s} 分，連續 ${streak()} 天`:streak()?`已連續 ${streak()} 天，今天還沒玩`:`今天大家同樣 ${DAYLV.length} 題`],['week','t1','月榜挑戰模式',`${TURNS} 題，越快越高分`],['free','t0','悠閒模式','不限時間，慢慢想'],...LIVE?[['duel','t2','排位對戰','隨機配對或邀朋友']]:[]].map(([v,i,b,t])=>`<label><input type="radio" name="t" id="${i}" value="${v}" ${G.mode==v?'checked':''}>${ico(v)}<b>${b}</b><small>${t}</small></label>`).join('')}</fieldset>
 <div id="lvs"><fieldset class="seg" aria-label="題目難度">${[1,2,3].map(k=>`<label><input type="radio" name="lv" id="lv${k}" value="${k}" ${G.lv==k?'checked':''}>${LVN[k]}</label>`).join('')}</fieldset><p class="hint" id="lvt" role="status"></p></div>
 ${LIVE?`<div id="who"><label for="nick">你的 ID</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="例如：環島小王" value="${esc(G.nk??mem.get('nick',''))}"><p class="hint" id="tip" role="status">${mem.get('nick','')?'':'會公開顯示在排行榜上，請不要用真實姓名或電話。'}</p></div>`:''}
@@ -7497,7 +7559,7 @@ ${A?`<div class="fact ${ok?'y':''}" role="status">${ok&&combo()>2?`<strong class
 :G.mode=='wb'||G.mode=='redo'?'':`<div class="row"><button class="ghost" id="hint" ${G.hints&&!G.hid.length?'':'disabled'}>求助：刪去兩個錯誤答案（剩 ${G.hints} 次）</button></div>`}</div>`;
 if(A){const b=$('#next');b.onclick=next;if($('#pout'))$('#pout').onclick=pracOut;b.focus({preventScroll:true});if(narrow.matches)b.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 else{if($('#hint'))$('#hint').onclick=hint;m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));$('h2').focus({preventScroll:true});if(narrow.matches)scrollTo(0,0)}}
-else if(G.mode=='prac')pracEnd();else if(G.mode=='redo')redoEnd();else if(G.mode=='wb')wbEnd();else if(G.mode=='theme')themeEnd();
+else if(G.mode=='mys')mysShow();else if(G.mode=='prac')pracEnd();else if(G.mode=='redo')redoEnd();else if(G.mode=='wb')wbEnd();else if(G.mode=='theme')themeEnd();
 else{const r=right(),miss=G.res.filter(x=>!x.ok),day=G.mode=='day',fresh=G.fresh??=achCheck(),lvh=G.lvh??=lvEnd();old=false;
 const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
 m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${title()||RANK(r)}，${G.score} 分，${label()}，答對 ${r} 題，共 ${G.tour.length} 題"></div>
@@ -7523,6 +7585,7 @@ let late='';const room=new URLSearchParams(location.search).get('room');if(room&
 Object.assign(G,{mode:'duel',timed:true});if(x&&x[2]==QV)G.inv=x[1];else late=x?'遊戲剛更新過。請你和朋友都重新整理網頁，再請朋友傳一次新的連結。':'這個邀請連結不完整，請朋友再傳一次。'}
 const boot=d=>{if(d?.scr&&d.lv&&(d.scr=='home'||d.qs?.length==N&&(d.type||d.scr=='go'||d.scr=='spin'||d.scr=='end')))G={mode:d.timed?'week':'free',...d};park(G.tour?here():0);G.scr=='go'?arrive():show();if(late)Object.assign($('#tip'),{textContent:late,className:'hint bad'});if(google())cloudPull().then(()=>{flush().catch(()=>{});if(G.scr=='home'&&!G.inv&&document.activeElement?.id!='nick'&&!$('dialog'))show()}).catch(()=>{})};
 hot?.ready?hot.ready(boot):boot(hot?.data);
+if(new URLSearchParams(location.search).has('mys')){history.replaceState(null,'',location.pathname);if(G.scr=='home')mysGo()}
 if(EXT.inApp){let stay;try{stay=sessionStorage['twquiz.stay']}catch{}if(!stay)extDlg()}
 }
 </script></body></html>
