@@ -6468,8 +6468,9 @@ let king=null,kingAt=0;async function cupKing(){const mo=cupNow().mo-1;if(mo<CUP
 // 我這一輪幫誰：自己的縣市還在就幫自己的；被淘汰了可以選一個還在的縣市。送出成績後這一輪就不能換
 const cupSide=X=>{const c=townOf(),key=X.mo+'_'+X.k,to=mem.get('cuph',{})[key]??(X.alive.includes(c)?c:mem.get('ally',{})[key]??null);return{c,to:X.alive.includes(to)?to:null,fix:mem.get('cuph',{})[key]!=null}};
 const cupAdd=(lv,s)=>{const{mo,k}=cupNow(),key=mo+'_'+k,b=mem.get('cupb',null);if(!k)return;const a=b?.key==key?b.a:[0,0,0];a[lv-1]=Math.max(a[lv-1],s);mem.set('cupb',{key,a})};
+// cupt：正要送出這一輪的第一筆。伺服器收到了、回應卻斷線時，下次靠它補發參戰獎勵
 async function cupPut(again){const{mo,k}=cupNow(),key=mo+'_'+k,b=mem.get('cupb',null);if(!LIVE||!k||!google()||b?.key!=key)return;const X=await cupLoad(),{uid}=await account(),B='cup/'+key,was=await dbGet(`${B}/home/${uid}`),c=was??cupSide(X).to;if(c==null)return;
-const lock=()=>mem.set('cuph',{[key]:c}),e=was==null?null:await dbGet(`${B}/u/${c}/${uid}`),a=b.a.map((v,i)=>Math.max(v,e?.['a'+(i+1)]||0)),s=a[0]+a[1]+a[2],inc=increment=>({'.sv':{increment}});if(was!=null)lock();if(!s||e?.s==s)return;
+const lock=()=>mem.set('cuph',{[key]:c}),e=was==null?null:await dbGet(`${B}/u/${c}/${uid}`),a=b.a.map((v,i)=>Math.max(v,e?.['a'+(i+1)]||0)),s=a[0]+a[1]+a[2],inc=increment=>({'.sv':{increment}}),sure=`${uid}/${key}`;if(was!=null){lock();if(mem.get('cupt','')==sure)cupIn(mo,k,c)}if(!s||e?.s==s)return;if(was==null)mem.set('cupt',sure);
 try{await dbPut(B,{['home/'+uid]:c,[`u/${c}/${uid}`]:{w:mo,k,s,a1:a[0],a2:a[1],a3:a[2]},[`sum/${c}/n`]:inc(e?0:1),[`sum/${c}/s`]:inc(s-(e?.s||0))},'PATCH')}catch(x){if(again===true||x.message!='denied')throw x;await keep();return cupPut(true)}lock();if(was==null)cupIn(mo,k,c)}
 const cupDay=(mo,i)=>{const d=monDay(mo)+7*(i-1);return`${dayText(d)}～${dayText(d+6)}`},cupLeft=X=>{const n=monDay(X.mo)+(X.k?7*X.k:0)-dayNo();return X.k?n<2?'今天最後一天':`還剩 ${n} 天`:n<2?'明天開打':`還有 ${n} 天開打`},cupOpen=mo=>`${monText(mo)}1日`;
 const fmt=n=>Math.round(n).toLocaleString('en'),avg=(S,c)=>S[c]?.n?S[c].s/S[c].n:0,cupPt=(S,c)=>(+S[c]?.n||0)>=CMIN?`平均 ${fmt(avg(S,c))} 分`:`還差 ${CMIN-(+S[c]?.n||0)} 人`;
@@ -7015,7 +7016,7 @@ mem.set('acct',n);say('同步進度中');await cloudPull().catch(()=>{});await c
 catch(e){go.disabled=false;say({'auth/credential-already-in-use':'這個 Google 帳號以前登入過，請再按一次「用 Google 登入」。','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試一次。','auth/operation-not-allowed':'Google 登入還沒開放。','auth/unauthorized-domain':'Google 登入還沒開放。'}[e.code]??'沒有登入成功，請再試一次。')}}}
 async function logout(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定登出？這台裝置的進度會清除，再登入就會回來';return}
 b.disabled=true;try{savedAs='';await cloudPut()}catch{b.disabled=false;b.textContent='現在連不上網路，進度還沒存好，請稍後再登出';return}
-try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','cupb','cuph','ally','cupl','cupw','trn','tno','pend','dq','gid','qx','tk','at','lvs','lput','wb'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
+try{for(const k of['acct','nick','duel','stamps','stamps2','st','dy','dg','ach','title','best.1','best.2','best.3','used3','pd','hon','honn','honc','tput','gq','homes','cupb','cuph','ally','cupl','cupw','cupt','trn','tno','pend','dq','gid','qx','tk','at','lvs','lput','wb'])localStorage.removeItem('twquiz.'+k)}catch{}location.reload()}
 // 線上人數：每 3 分鐘算一格，開著遊戲的瀏覽器在那一格加 1，顯示剛結束那格和現在這格比較大的數字。只讀寫兩個數字，不耗流量；分頁沒在看就不算
 const ONT=18e4;let onAt=0,onBusy=false;
 async function online(){const k=Math.floor(Date.now()/ONT);if(!LIVE||document.hidden||onBusy||k==onAt)return;onBusy=true;const first=!onAt;try{const at=i=>`${FB.db}/on/${i}.json?`,read=async(i,o)=>{const q=await fetch(at(i),{signal:AbortSignal.timeout(9000),...o});if(!q.ok)throw Error('net');return+await q.json()||0};
@@ -7027,7 +7028,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月26日',[['縣市明信片','圖鑑變成 20 張明信片，答對題目就會從線稿慢慢上色，集滿一張可以分享或存成圖片。之前拿到的獎章都算，到「我的」就能看到。','13:47'],
+const LOG=[['12月31日',[['參戰獎勵補發','錦標賽送出成績時剛好斷線，下次打開遊戲會自動補上參戰獎勵和稱號。','13:19']]],
+['12月26日',[['縣市明信片','圖鑑變成 20 張明信片，答對題目就會從線稿慢慢上色，集滿一張可以分享或存成圖片。之前拿到的獎章都算，到「我的」就能看到。','13:47'],
 ['連結改用瀏覽器打開','從 LINE 點遊戲連結，會直接用手機的瀏覽器打開，可以登入 Google。IG、Threads 和 FB 會出現按鈕，按一下再打開。之前在 App 裡玩的進度還在，但不會帶到瀏覽器。','13:13'],
 ['快轉','抽籤、搭車和轉輪盤的畫面多了「快轉」，按一下就能更快開始答題。作答時間不變，對戰維持原速。','11:53'],
 ['馬上重練','玩完一局，答錯的題目可以馬上再練一次。只是練習，不影響分數。','11:53'],
