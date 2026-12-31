@@ -7028,7 +7028,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月31日',[['參戰獎勵補發','錦標賽送出成績時剛好斷線，下次打開遊戲會自動補上參戰獎勵和稱號。','13:19']]],
+const LOG=[['12月31日',[['一命環島','新玩法：沿著台灣繞一圈，答錯就結束，看你能連過幾個縣市。越後面越難，會記下你的最高紀錄，還有 3 個新成就。','13:33'],
+['參戰獎勵補發','錦標賽送出成績時剛好斷線，下次打開遊戲會自動補上參戰獎勵和稱號。','13:19']]],
 ['12月26日',[['縣市明信片','圖鑑變成 20 張明信片，答對題目就會從線稿慢慢上色，集滿一張可以分享或存成圖片。之前拿到的獎章都算，到「我的」就能看到。','13:47'],
 ['連結改用瀏覽器打開','從 LINE 點遊戲連結，會直接用手機的瀏覽器打開，可以登入 Google。IG、Threads 和 FB 會出現按鈕，按一下再打開。之前在 App 裡玩的進度還在，但不會帶到瀏覽器。','13:13'],
 ['快轉','抽籤、搭車和轉輪盤的畫面多了「快轉」，按一下就能更快開始答題。作答時間不變，對戰維持原速。','11:53'],
