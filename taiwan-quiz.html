@@ -6437,7 +6437,7 @@ txt(n,56,390,150,'#ffe08a');txt(X.r?`全台第 ${X.r} 名`:`還差 ${TMIN-X.n} �
 const P=line.length>8&&/[，？]./.test(line)?line.split(/(?<=[，？])/):[line];P.forEach((s,i)=>txt(s,60,P.length>1?930+i*88:975,s.length>7?58:70,'#fff'));
 cardFoot(x,txt,'不服氣就來打','掃描 QR code 幫你的縣市加分');return new Promise(r=>c.toBlob(r,'image/png'))}
 async function townEnd(){const b=$('#twe'),run=G;if(!b||!LIVE||!google())return;try{await towned?.catch(()=>{});const mo=monNo(),L=await townSum(mo),c=townOf(),me=mem.get('acct',null)?.uid,x=L.find(x=>x.c==c),e=c==null?null:await hotGet(`towns/m${mo}/u/${c}/${me}`);if(!b.isConnected||G!=run)return;
-if(c==null){b.innerHTML=townPick();wireTown(()=>{townEnd();wireLinks()})}else if(!e)return;else b.innerHTML=`<h3>縣市大戰</h3><p class="lead1">你幫<b>${ST[c].n}</b>貢獻了 ${(+e.s).toLocaleString('en')} 分</p><p>${ST[c].n}目前${townRow(x)}。</p><p class="hint">三個難度的最高分會加起來，換個難度再玩一場，還能貢獻更多。</p><div class="two"><button class="ghost" id="twg">看縣市排名</button><button class="ghost" data-tws type="button">分享戰報</button></div>`;
+if(c==null){if(cupNow().k)return;b.innerHTML=townPick();wireTown(()=>{townEnd();wireLinks()})}else if(!e)return;else b.innerHTML=`<h3>縣市大戰</h3><p class="lead1">你幫<b>${ST[c].n}</b>貢獻了 ${(+e.s).toLocaleString('en')} 分</p><p>${ST[c].n}目前${townRow(x)}。</p><p class="hint">三個難度的最高分會加起來，換個難度再玩一場，還能貢獻更多。</p><div class="two"><button class="ghost" id="twg">看縣市排名</button><button class="ghost" data-tws type="button">分享戰報</button></div>`;
 b.hidden=false;if($('#twg'))$('#twg').onclick=()=>{G.tab='play';toHome();G.rv='town';tabTo('rank')};wireTws();wireLinks()}catch{}}
 // 排行榜 ID 前面的縣市標籤。每個月選定後就不會變，查過的存起來不重複下載；這個月還沒選的人先看上個月代表哪裡，都沒選過就顯示「流浪」
 // 還沒選的人隔半小時再查一次
@@ -6469,9 +6469,9 @@ let king=null,kingAt=0;async function cupKing(){const mo=cupNow().mo-1;if(mo<CUP
 const cupSide=X=>{const c=townOf(),key=X.mo+'_'+X.k,to=mem.get('cuph',{})[key]??(X.alive.includes(c)?c:mem.get('ally',{})[key]??null);return{c,to:X.alive.includes(to)?to:null,fix:mem.get('cuph',{})[key]!=null}};
 const cupAdd=(lv,s)=>{const{mo,k}=cupNow(),key=mo+'_'+k,b=mem.get('cupb',null);if(!k)return;const a=b?.key==key?b.a:[0,0,0];a[lv-1]=Math.max(a[lv-1],s);mem.set('cupb',{key,a})};
 // cupt：正要送出這一輪的第一筆。伺服器收到了、回應卻斷線時，下次靠它補發參戰獎勵
-async function cupPut(again){const{mo,k}=cupNow(),key=mo+'_'+k,b=mem.get('cupb',null);if(!LIVE||!k||!google()||b?.key!=key)return;const X=await cupLoad(),{uid}=await account(),B='cup/'+key,was=await dbGet(`${B}/home/${uid}`),c=was??cupSide(X).to;if(c==null)return;
-const lock=()=>mem.set('cuph',{[key]:c}),e=was==null?null:await dbGet(`${B}/u/${c}/${uid}`),a=b.a.map((v,i)=>Math.max(v,e?.['a'+(i+1)]||0)),s=a[0]+a[1]+a[2],inc=increment=>({'.sv':{increment}}),sure=`${uid}/${key}`;if(was!=null){lock();if(mem.get('cupt','')==sure)cupIn(mo,k,c)}if(!s||e?.s==s)return;if(was==null)mem.set('cupt',sure);
-try{await dbPut(B,{['home/'+uid]:c,[`u/${c}/${uid}`]:{w:mo,k,s,a1:a[0],a2:a[1],a3:a[2]},[`sum/${c}/n`]:inc(e?0:1),[`sum/${c}/s`]:inc(s-(e?.s||0))},'PATCH')}catch(x){if(again===true||x.message!='denied')throw x;await keep();return cupPut(true)}lock();if(was==null)cupIn(mo,k,c)}
+async function cupPut(again){const run=G,{mo,k}=cupNow(),key=mo+'_'+k,b=mem.get('cupb',null);if(!LIVE||!k||!google()||b?.key!=key)return;const X=await cupLoad(),{uid}=await account(),B='cup/'+key,was=await dbGet(`${B}/home/${uid}`),c=was??cupSide(X).to;if(c==null)return;
+const lock=()=>mem.set('cuph',{[key]:c}),e=was==null?null:await dbGet(`${B}/u/${c}/${uid}`),a=b.a.map((v,i)=>Math.max(v,e?.['a'+(i+1)]||0)),s=a[0]+a[1]+a[2],inc=increment=>({'.sv':{increment}}),sure=`${uid}/${key}`;if(was!=null){lock();if(mem.get('cupt','')==sure)cupIn(mo,k,c)}if(s)run.cg={s,add:0};if(!s||e?.s==s)return;if(was==null)mem.set('cupt',sure);
+try{await dbPut(B,{['home/'+uid]:c,[`u/${c}/${uid}`]:{w:mo,k,s,a1:a[0],a2:a[1],a3:a[2]},[`sum/${c}/n`]:inc(e?0:1),[`sum/${c}/s`]:inc(s-(e?.s||0))},'PATCH')}catch(x){if(again===true||x.message!='denied')throw x;await keep();return cupPut(true)}lock();run.cg={s,add:s-(e?.s||0),first:!e};if(was==null)cupIn(mo,k,c)}
 const cupDay=(mo,i)=>{const d=monDay(mo)+7*(i-1);return`${dayText(d)}～${dayText(d+6)}`},cupLeft=X=>{const n=monDay(X.mo)+(X.k?7*X.k:0)-dayNo();return X.k?n<2?'今天最後一天':`還剩 ${n} 天`:n<2?'明天開打':`還有 ${n} 天開打`},cupOpen=mo=>`${monText(mo)}1日`;
 const fmt=n=>Math.round(n).toLocaleString('en'),avg=(S,c)=>S[c]?.n?S[c].s/S[c].n:0,cupPt=(S,c)=>(+S[c]?.n||0)>=CMIN?`平均 ${fmt(avg(S,c))} 分`:`還差 ${CMIN-(+S[c]?.n||0)} 人`;
 const cupMine=(X,c)=>X.R.at(-1).ms.find(x=>x.t.includes(c));
@@ -6521,8 +6521,19 @@ ${trOn()?`<div class="panel"><h3>賽前集訓</h3><div class="trp">${trRow()}</d
 wireTown(cupUI);wireAlly(X,cupUI);wireCps(X);if($('#cpp'))$('#cpp').onclick=playWeek}
 catch(e){if(!ok())return;box.innerHTML=`<div class="panel"><h3>縣市錦標賽</h3><p>${e.no?'錦標賽準備中，晚點再來看看。':'錦標賽暫時連不上。'}</p><button class="ghost" id="retry">再試一次</button></div>`;$('#retry').onclick=cupUI}}
 // 月榜結算畫面
-let cuped=null;async function cupEnd(){const b=$('#cpe'),run=G;if(!b||!LIVE)return;try{await cuped?.catch(()=>{});const X=await cupLoad(),{c,to,fix}=cupSide(X);if(!b.isConnected||G!=run||c==null||X.k&&!google())return;const x=to==null?null:cupMine(X,to);await cupArmy(X);if(!b.isConnected||G!=run)return;
-b.innerHTML=`<h3>縣市錦標賽</h3>${x?`${cupVs(X,x,to)}<p class="nt2">${cupLine(X,to).t}</p>${(G.cx||[]).map(t=>`<p class="gift">${t}</p>`).join('')}<p class="hint">${!X.k?`${cupOpen(X.mo)}起，玩月榜挑戰就能幫${ST[to].n}打這一場。`:fix?`你這一輪的成績已經幫${ST[to].n}算進去了。`:'你的成績還沒送出去，下次連上網會再送。'}</p><div class="two"><button class="ghost" id="cpg" type="button">看對戰表</button><button class="ghost" data-cpj type="button">叫${ST[to].n}人集合</button></div>`:allyPick(X,c)}`;b.hidden=false;if($('#cpg'))$('#cpg').onclick=goCup;wireAlly(X,cupEnd);wireCps(X)}catch{}}
+let cuped=null;async function cupEnd(){const b=$('#cpe'),run=G,wk=G.mode=='week';if(!b||!LIVE)return;try{await cuped?.catch(()=>{});const X=await cupLoad(),{c,to,fix}=cupSide(X),ok=()=>b.isConnected&&G==run;if(!ok()||!X.k&&(!wk||c==null)||!wk&&fix)return;
+if(c==null){b.innerHTML=`<p class="lead1">縣市錦標賽開打中，${cupLeft(X)}</p>${townPick()}`;wireTown(()=>{if(wk)cuped=cupPut();townEnd();cupEnd().then(()=>b.scrollIntoView({block:'start'}))});b.hidden=false;return}
+const x=to==null?null:cupMine(X,to);await cupArmy(X);if(!ok())return;const n=to==null?'':ST[to].n;
+b.innerHTML=`<h3>縣市錦標賽</h3>${x?`${X.k?cupGave(X,to,fix,wk):''}${cupVs(X,x,to)}<p class="nt2">${cupLine(X,to).t}</p>${(G.cx||[]).map(t=>`<p class="gift">${t}</p>`).join('')}${X.k?'':`<p class="hint">${cupOpen(X.mo)}起，玩月榜挑戰就能幫${n}打這一場。</p>`}${X.k&&!wk?`<button class="go" id="cpl" type="button">幫${n}打一場</button>`:X.k&&!google()?`<button class="go" id="cpi" type="button">綁定 Google，算進${n}</button>`:''}<div class="two"><button class="ghost" id="cpg" type="button">看對戰表</button><button class="ghost" data-cpj type="button">叫${n}人集合</button></div>`:allyPick(X,c)}`;b.hidden=false;if($('#cpg'))$('#cpg').onclick=goCup;if($('#cpl'))$('#cpl').onclick=()=>cupGo(n);if($('#cpi'))$('#cpi').onclick=e=>login(e.currentTarget);wireAlly(X,cupEnd);wireCps(X)}catch{}}
+// 這一局幫縣市加了幾分。分數只有月榜挑戰、綁定 Google 才算，還沒算進去就直說
+const cupGave=(X,c,fix,wk)=>{const n=ST[c].n,g=G.cg,N=+X.R.at(-1).s[c]?.n||0,P=(a,h)=>`<p class="lead1">${a}</p>${h?`<p class="hint">${h}</p>`:''}`;
+if(!wk)return P(`接下來，幫<b>${n}</b>出力`,`玩一場月榜挑戰（${TURNS} 題），${google()?'':'再綁定 Google，'}分數就會算進${n}。`);
+if(!G.score&&!g)return P('這場 0 分，還沒幫上忙','再打一場，答對就有分數。');
+if(!google())return P(`這場 ${fmt(G.score)} 分，還沒算進<b>${n}</b>`,`綁定 Google 就會補上${N<CMIN?`，${n}也會多 1 人`:''}。`);
+if(!fix||!g)return fix?P(`你這一輪的成績已經算進<b>${n}</b>`):P('你的成績還沒送出去','下次連上網會再送。');
+return g.add>0?P(`你幫<b>${n}</b>加了 ${fmt(g.add)} 分`,`${g.first?N==CMIN?`你是第 ${N} 位，${n}人數達標了！`:`你是${n}第 ${N} 位參戰的人。`:`你這一輪總共貢獻 ${fmt(g.s)} 分。`}換個難度再打一場還能加分，明天回來看戰況。`):P(`你這一輪幫<b>${n}</b>貢獻了 ${fmt(g.s)} 分`,'這場沒有超過你這個難度的最高分。換個難度，還能再加分。')};
+// 從結算畫面直接去打月榜挑戰。還沒取 ID 就先請他取
+const cupGo=n=>{G.mode='week';mem.set('mode','week');G.tab='play';toHome();if(mem.get('nick',''))return begin();const f=$('#nick'),t=$('#tip');t.textContent=`先取一個 ID，就能幫${n}出戰。`;f.scrollIntoView({block:'center'});f.focus({preventScroll:true})};
 // 對戰表圖：上面是自己這一場，下面是這一輪全部的對戰
 const wireCps=X=>{m.querySelectorAll('[data-cpj]').forEach(b=>b.onclick=()=>{const{to}=cupSide(X);if(to!=null)joinDlg(b,X,to)});m.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>remDlg(b));wireCp2(X)},wireCp2=X=>m.querySelectorAll('[data-cps]').forEach(b=>b.onclick=()=>{const{to}=cupSide(X);if(to==null)return;const x=cupMine(X,to),n=ST[to].n,O=x.t.filter(t=>t!=to).map(t=>ST[t].n),U=O.join('、'),l=cupLine(X,to),day=cupOpen(X.mo);
 const T=!X.k?[`${U}，${day}見。`,`抽到${U}？穩了。`,`${n}人集合，${day}開打！`,`${U}人，準備好了嗎？`]:l.d>0?[`${U}，就這樣？`,`${U}人都還在睡嗎？`,`${n}要晉級了，誰來擋？`]:[`${n}快輸了，快回來救！`,`${U}先別得意。`,`${n}人都去哪了？出來打！`];
@@ -7031,7 +7042,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['12月31日',[['修正首頁沒選到模式','玩完神秘縣市回到首頁，會沒有選到遊戲模式，已經修好了。','13:39'],
+const LOG=[['1月1日',[['打完就看到你幫縣市加幾分','成績畫面最上面會顯示你幫縣市加了幾分、還差幾人達標。還沒選縣市的人，打完第一場就能選，馬上去幫忙。','22:53']]],
+['12月31日',[['修正首頁沒選到模式','玩完神秘縣市回到首頁，會沒有選到遊戲模式，已經修好了。','13:39'],
 ['今天的神秘縣市先休息','我們再調整一下，準備好會再開放。猜過的紀錄和拿到的經驗值都還在。','13:39'],
 ['每週主題先休息','我們再調整一下，準備好會再開放。拿到的郵戳和經驗值都還在。','13:39'],
 ['參戰獎勵補發','錦標賽送出成績時剛好斷線，下次打開遊戲會自動補上參戰獎勵和稱號。','13:19']]],
@@ -7471,11 +7483,12 @@ else if(G.mode=='prac')pracEnd();else if(G.mode=='redo')redoEnd();else if(G.mode
 else{const r=right(),miss=G.res.filter(x=>!x.ok),day=G.mode=='day',fresh=G.fresh??=achCheck(),lvh=G.lvh??=lvEnd();old=false;
 const e=encodeURIComponent,T=e(shareText()),U=e(SITE.url);
 m.innerHTML=`<div class="card"><img id="card" width="1080" height="1350" alt="成績圖卡：${title()||RANK(r)}，${G.score} 分，${label()}，答對 ${r} 題，共 ${G.tour.length} 題"></div>
+${LIVE?'<div class="panel" id="cpe" hidden></div>':''}
 <div class="panel"><p id="pct" role="status" hidden style="font-size:22px;font-weight:900;line-height:1.4"></p><h3>分享成績，找朋友來挑戰</h3><div class="share">${[['Threads','#111','https://www.threads.net/intent/post?text='+T+'%20'+U],['Instagram','#c13584','https://www.instagram.com/'],['Facebook','#1565d8','https://www.facebook.com/sharer/sharer.php?u='+U],['X','#333','https://x.com/intent/post?text='+T+'&url='+U]].map(([n,c,h])=>`<a href="${h}" target="_blank" rel="noopener" style="background:${c}">${n}</a>`).join('')}</div>
 <div class="tools"><button class="ghost" id="sys" hidden>分享圖片</button><button class="ghost" id="save" hidden>儲存圖片</button><button class="ghost" id="copy">複製文字和連結</button></div>
 <p class="hint" id="note" role="status">發 Instagram 前，請先截圖或長按上面的圖片儲存。</p><input id="copied" readonly hidden aria-label="分享文字">
 <div class="row">${day?'':'<button class="go" id="again">再抽一次</button>'}<button class="ghost" id="home">回到首頁</button></div></div>
-${G.timed?gbn(true):''}${G.mode=='week'&&LIVE?'<div class="panel" id="cpe" hidden></div><div class="panel" id="twe" hidden></div>':''}${miss.length?`<div class="panel">${redoBtn(miss.length)}</div>`:''}${lvh}${morePanel()}${nextPanel()}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
+${G.timed?gbn(true):''}${G.mode=='week'&&LIVE?'<div class="panel" id="twe" hidden></div>':''}${miss.length?`<div class="panel">${redoBtn(miss.length)}</div>`:''}${lvh}${morePanel()}${nextPanel()}${achFresh(fresh)}${follow()}${day?dayPanel():G.timed?lbPanel():''}
 <div class="panel"><h3>這趟收集的紀念章</h3>${stamps(got)}</div>
 ${miss.length?`<div class="panel"><h3>答錯的題目</h3><ul class="miss">${miss.map(x=>{const q=ST[x.i].q[G.qs[x.i]];return`<li><b>${q[0]}</b>正確答案：${q[1]}<br><span>${q[5]}</span>${repBtn(x.i,G.qs[x.i])}</li>`}).join('')}</ul></div>`:''}`;
 if(!day)$('#again').onclick=start;$('#home').onclick=()=>{park(0);G={scr:'home',timed:G.timed,mode:G.mode,lv:G.lv};show()};wireShare();wireMore();wireRedo(miss);wireG();if(day)countdown();beat();townEnd();cupEnd();if(G.timed)almost(day);if(LIVE&&G.timed)board(day?'day':G.lv,sent);scrollTo(0,0)}
