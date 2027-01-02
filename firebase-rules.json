@@ -288,7 +288,7 @@
       "$uid": {
         ".read": true,
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
-        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50 && newData.val() % 1 === 0"
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100 && newData.val() % 1 === 0"
       }
     },
     "users": {
