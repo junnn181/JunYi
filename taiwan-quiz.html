@@ -6554,7 +6554,7 @@ const tag=(u,mo)=>`<i class="tw" data-u="${esc(u)}" data-mo="${mo}" hidden></i>`
 const lvTag=u=>`<i class="lvt" data-l="${esc(u)}" hidden></i>`;let lvGate=null;
 const lvFill=async box=>{const me=mem.get('acct',null)?.uid,L=[...box.querySelectorAll('.lvt')],put=(e,n)=>{if(n>=1&&n<=LVMAX){e.textContent='Lv.'+n;e.hidden=false}},get=u=>keepGet('lcache',u,u=>hotGet('lv/'+u));
 L.filter(e=>e.dataset.l==me).forEach(e=>put(e,lvOf(xpNow())));const T=L.filter(e=>e.dataset.l!=me);if(!T.length)return;lvGate??=get(T[0].dataset.l).then(()=>true,e=>{if(!e.no)lvGate=null;return false});if(await lvGate)T.forEach(e=>get(e.dataset.l).then(n=>put(e,n),()=>{}))};
-let lvNo=false;async function lvPut(){const u=google()&&mem.get('acct',null).uid,n=lvOf(xpNow());if(!u||lvNo||mem.get('lput','')==u+n)return;try{await dbPut('lv/'+u,n);mem.set('lput',u+n)}catch(e){lvNo=e.message=='denied'}}
+let lvNo=false;async function lvPut(){const u=google()&&mem.get('acct',null).uid,n=lvOf(xpNow());if(!u||lvNo||mem.get('lput','')==u+n)return;try{await dbPut('lv/'+u,n);mem.set('lput',u+n)}catch(e){lvNo=e.message=='denied';/* 資料庫規則還停在 50 級：先放 50，下次打開再試 */if(lvNo&&n>50&&mem.get('lput','')!=u+50)try{await dbPut('lv/'+u,50);mem.set('lput',u+50)}catch{}}}
 const rkTag=u=>`<i class="rk" data-r="${esc(u)}" hidden></i>`,rkFill=box=>box.querySelectorAll('.rk').forEach(async e=>{try{const r=await keepGet('rcache',e.dataset.r,u=>hotGet(`rank/${u}/r`));if(typeof r=='number'){e.innerHTML=badge(r,18).replace('role="img"','aria-hidden="true"')+TIER[tier(r)][0];e.hidden=false}}catch{}});
 function tags(box){rkFill(box);lvFill(box);const me=mem.get('acct',null)?.uid;box.querySelectorAll('.tw').forEach(async e=>{const u=e.dataset.u,mo=+e.dataset.mo;try{const c=(u==me&&mo==monNo()?townOf():null)??await homeOf(u,mo)??(mo>321?await homeOf(u,mo-1):null);if(ST[c])e.dataset.c=c;e.textContent=ST[c]?.n||'流浪';e.classList.toggle('no',!ST[c]);e.hidden=false;paint()}catch{}});for(const mo of new Set([...box.querySelectorAll('.tw')].map(e=>+e.dataset.mo)))townSum(mo).catch(()=>{})}
 let old=false;// 排行榜現在看的是上一期（昨天、上個月）
@@ -6615,8 +6615,8 @@ const achNow=()=>({bk:mem.get('stamps2',[]),st:stat(),run:mem.get('dy',null)?.ma
 function achCheck(){const x=achNow(),got=mem.get('ach',[]),add=ACH.filter(a=>!got.includes(a[0])&&a[4](x)>=a[3]);if(add.length)mem.set('ach',[...got,...add.map(a=>a[0])]);cloudSave();return add}
 // 名次稱號：代號 d日期_名次 或 m月份_難度_名次，存在 hon。資料庫也只存代號，看的人自己換成文字並核對榜單，沒辦法假冒
 const LVN=['','學校有教','可能聽過','冷知識'],honOf=c=>{const q=/^c(\d+)_([123])_(\d+)_([1-4])$/.exec(c);if(q&&ST[q[3]]){const z=['','冠軍','亞軍','季軍'][q[2]];return{root:'cup',cup:q.slice(1).map(Number),r:+q[2],n:`${monText(+q[1])}${z}・${ST[q[3]].n}`,t:`縣市錦標賽${z}`}}const w=/^t(\d+)_(\d+)_(\d+)$/.exec(c);if(w&&ST[w[2]])return{root:`towns/m${w[1]}/u/${w[2]}`,r:+w[3],n:`${monText(+w[1])}${ST[w[2]].n}榜上有名`,t:`縣市大戰${ST[w[2]].n}第 ${w[3]} 名`};const x=/^(?:d(\d+)|m(\d+)_([123]))_(\d+)$/.exec(c);return x&&{root:x[1]?`days/d${x[1]}`:`months/m${x[2]}/${x[3]}`,r:+x[4],n:x[1]?`${dayText(+x[1]).replace('/','月')}號榜上有名`:`${monText(+x[2])}榜上有名`,t:x[1]?`每日挑戰第 ${x[4]} 名`:`月榜「${LEVEL[x[3]]}」第 ${x[4]} 名`}};
-const titleOf=c=>honOf(c)?.n||(/^lv\d$/.test(c)?LVT[c[2]][1]:'')||ACH.find(a=>a[0]==c)?.[1]||'';
-const title=()=>{const t=mem.get('title','');return[...mem.get('ach',[]),...mem.get('hon',[])].includes(t)||/^lv\d$/.test(t)&&lvOf(xpNow())>=LVT[t[2]][0]?titleOf(t):''};
+const titleOf=c=>honOf(c)?.n||(/^lv\d+$/.test(c)&&LVT[c.slice(2)]?.[1]||'')||ACH.find(a=>a[0]==c)?.[1]||'';
+const title=()=>{const t=mem.get('title','');return[...mem.get('ach',[]),...mem.get('hon',[])].includes(t)||/^lv\d+$/.test(t)&&lvOf(xpNow())>=LVT[t.slice(2)]?.[0]?titleOf(t):''};
 // 把裝備中的稱號代號放上資料庫，對戰時對手才看得到。失敗不影響遊戲
 async function shareTitle(){if(!LIVE)return;const t=title()?mem.get('title',''):'';if(mem.get('tput','')==t||!mem.get('acct',null))return;try{await dbPut('titles/'+(await account()).uid,t||null);mem.set('tput',t)}catch{}}
 async function foeTitle(d){try{const c=await dbGet('titles/'+d.foe.u);if(typeof c!='string')return;const h=honOf(c);if(h?.cup){const[mo,r,t,k]=h.cup;if(mo>=cupNow().mo||(await cupLoad(mo,5)).place[r]!=t||!await dbGet(`cup/${mo}_${k}/u/${t}/${d.foe.u}`))return}else if(h&&(!ended(h.root)||(await topOf(h.root))[h.r-1]?.[0]!=d.foe.u))return;d.ft=titleOf(c);const e=$('.vs [data-ft]');if(D==d&&e)e.textContent=d.ft}catch{}}
@@ -6637,9 +6637,9 @@ function wireAch(){const box=$('#ach');if(!box)return;box.querySelectorAll('[dat
 const nameTag=()=>{const e=$('#ttl');if(e){e.textContent=title();e.hidden=!title()}};
 
 /* ---------- 等級、每日任務、台灣圖鑑：只存在手機裡，登入後跟著雲端存檔 ---------- */
-// 經驗值 = 總答對題數×5 + qx（任務、圖鑑獎章拿到的）。升到 L 級總共要 100(L-1)+10(L-1)(L-2)，最高 50 級
+// 經驗值 = 總答對題數×5 + qx（任務、圖鑑獎章拿到的）。升到 L 級總共要 100(L-1)+10(L-1)(L-2)，最高 100 級
 // 稱號代號是 lv0～lv9，會存進玩家紀錄，順序不能改
-const LVT=[[1,'觀光客'],[3,'背包客'],[6,'夜市常客'],[10,'環島騎士'],[15,'在地人'],[20,'巷口老闆'],[26,'地頭蛇'],[33,'里長伯'],[41,'廟口耆老'],[50,'台灣活字典']],LVMAX=50;
+const LVT=[[1,'觀光客'],[3,'背包客'],[6,'夜市常客'],[10,'環島騎士'],[15,'在地人'],[20,'巷口老闆'],[26,'地頭蛇'],[33,'里長伯'],[41,'廟口耆老'],[50,'台灣活字典'],[55,'夜市傳說'],[60,'老街掌櫃'],[65,'鐵道通'],[70,'步道高手'],[75,'百岳好手'],[80,'離島船長'],[85,'文史老師'],[90,'鎮島之寶'],[95,'國寶級玩家'],[100,'台灣知識王']],LVMAX=100;
 const xpAt=L=>100*(L-1)+10*(L-1)*(L-2),xpNow=()=>stat().n*5+mem.get('qx',0),lvOf=x=>{let L=1;while(L<LVMAX&&x>=xpAt(L+1))L++;return L},lvT=L=>LVT.findLastIndex(t=>L>=t[0]),addXp=n=>mem.set('qx',mem.get('qx',0)+n);
 // 每日任務：每天三個，大家都一樣。tk＝{d 日期, p 進度, r 目前連對, s 今天答對過的縣市}
 const TXP=60,TALL=70,TASK={n15:['答對 15 題',15],run5:['連續答對 5 題',5],fast:['10 秒內答對 5 題',5,'week'],l3:['答對 3 題「冷知識」難度',3,'week'],p8:['在 8 個不同的縣市答對',8],prac:['完成 1 次圖鑑練習',1,'prac'],day:['玩完今天的每日挑戰',1,'day'],week:['玩完 1 場月榜挑戰',1,'week'],duel:['打完 1 場對戰',1,'duel'],...Object.fromEntries(TYPE.map(T=>['c'+T[0],[`答對 5 題「${T[1]}」`,5,'prac']]))};
@@ -7042,7 +7042,8 @@ let newer=false,upAt=0;const upUI=()=>{const b=$('#upb');if(b){b.hidden=!newer;b
 async function upCheck(){if(newer||document.hidden||!location.hostname.endsWith('github.io')||Date.now()-upAt<3e5)return;upAt=Date.now();try{const r=await fetch('taiwan-quiz-version.txt',{cache:'no-cache',signal:AbortSignal.timeout(9000)});if(r.ok&&+await r.text()>logV){newer=true;upUI()}}catch{}}
 setTimeout(upCheck,4000);setInterval(upCheck,6e4);document.addEventListener('visibilitychange',upCheck);
 // 更新公告：新的放最上面，[日期, [[標題, 說明, 上線時間（台灣）], …]]。有新內容時按鈕會出現「新」，打開看過就消失
-const LOG=[['1月1日',[['打完就看到你幫縣市加幾分','成績畫面最上面會顯示你幫縣市加了幾分、還差幾人達標。還沒選縣市的人，打完第一場就能選，馬上去幫忙。','22:53']]],
+const LOG=[['1月2日',[['等級上限提高到 Lv.100','原本最高 Lv.50，現在可以一路升到 Lv.100，多了 10 個新稱號，最後一個是「台灣知識王」。之前滿級後多拿的經驗值也會算進去。','16:32']]],
+['1月1日',[['打完就看到你幫縣市加幾分','成績畫面最上面會顯示你幫縣市加了幾分、還差幾人達標。還沒選縣市的人，打完第一場就能選，馬上去幫忙。','22:53']]],
 ['12月31日',[['修正首頁沒選到模式','玩完神秘縣市回到首頁，會沒有選到遊戲模式，已經修好了。','13:39'],
 ['今天的神秘縣市先休息','我們再調整一下，準備好會再開放。猜過的紀錄和拿到的經驗值都還在。','13:39'],
 ['每週主題先休息','我們再調整一下，準備好會再開放。拿到的郵戳和經驗值都還在。','13:39'],
